@@ -1,0 +1,16 @@
+{
+  "id": "22e959a1-e470-4ce4-b4fd-b98edafb2f68",
+  "family": "xgboost",
+  "symbol": "TCS.NS",
+  "version_tag": "20260911T162253439059Z",
+  "trained_at": "2026-09-11T16:22:53.797886+00:00",
+  "training_data_range_start": "2025-08-07T18:30:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "validation_metrics": {
+    "accuracy": 0.2,
+    "directional_accuracy": 0.2
+  },
+  "status": "active",
+  "artifact_location": "data/models/xgboost/TCS.NS/20260911T162253439059Z.pkl",
+  "rollout_percentage": 100
+}

@@ -53,15 +53,28 @@ async def seed() -> None:
             currency="INR",
             is_active=True,
         ),
+        InstrumentModel(
+            id=uuid.uuid4(),
+            symbol="HDFCBANK.NS",
+            exchange="NSE",
+            name="HDFC Bank",
+            asset_type="equity",
+            currency="INR",
+            is_active=True,
+        ),
+        InstrumentModel(
+            id=uuid.uuid4(),
+            symbol="ICICIBANK.NS",
+            exchange="NSE",
+            name="ICICI Bank",
+            asset_type="equity",
+            currency="INR",
+            is_active=True,
+        ),
     ]
 
     async with session_factory() as session:
         for instrument in instruments:
-            existing = await session.get(
-                InstrumentModel,
-                instrument.id,
-            )
-
             # Avoid inserting duplicates by symbol + exchange.
             from sqlalchemy import select
 

@@ -27,8 +27,12 @@ Important design rules
 7. Input OHLCV data is validated and sorted chronologically.
 8. Feature names are deterministic.
 9. Random Forest and XGBoost use binary movement labels:
+
        1 = future price goes up
        0 = future price stays the same or goes down.
+
+10. Every generated feature is explicitly aligned to the canonical
+    OHLCV index.
 """
 
 from __future__ import annotations
@@ -147,7 +151,13 @@ class FeatureEngineer:
         Indicator warm-up NaNs are intentionally preserved here.
         """
 
-        df = self._validate_and_prepare_ohlcv(ohlcv)
+        # --------------------------------------------------------------------
+        # CANONICAL OHLCV
+        # --------------------------------------------------------------------
+
+        df = self._validate_and_prepare_ohlcv(
+            ohlcv
+        )
 
         n_rows = len(df)
 
@@ -158,21 +168,30 @@ class FeatureEngineer:
         # --------------------------------------------------------------------
 
         if n_rows >= _INDICATOR_MIN_ROWS["sma_20"]:
-            candidate_columns["sma_20"] = indicators.sma(
-                df["close"],
-                20,
+
+            candidate_columns["sma_20"] = (
+                indicators.sma(
+                    df["close"],
+                    20,
+                )
             )
 
         if n_rows >= _INDICATOR_MIN_ROWS["sma_50"]:
-            candidate_columns["sma_50"] = indicators.sma(
-                df["close"],
-                50,
+
+            candidate_columns["sma_50"] = (
+                indicators.sma(
+                    df["close"],
+                    50,
+                )
             )
 
         if n_rows >= _INDICATOR_MIN_ROWS["sma_200"]:
-            candidate_columns["sma_200"] = indicators.sma(
-                df["close"],
-                200,
+
+            candidate_columns["sma_200"] = (
+                indicators.sma(
+                    df["close"],
+                    200,
+                )
             )
 
         # --------------------------------------------------------------------
@@ -180,15 +199,21 @@ class FeatureEngineer:
         # --------------------------------------------------------------------
 
         if n_rows >= _INDICATOR_MIN_ROWS["ema_12"]:
-            candidate_columns["ema_12"] = indicators.ema(
-                df["close"],
-                12,
+
+            candidate_columns["ema_12"] = (
+                indicators.ema(
+                    df["close"],
+                    12,
+                )
             )
 
         if n_rows >= _INDICATOR_MIN_ROWS["ema_26"]:
-            candidate_columns["ema_26"] = indicators.ema(
-                df["close"],
-                26,
+
+            candidate_columns["ema_26"] = (
+                indicators.ema(
+                    df["close"],
+                    26,
+                )
             )
 
         # --------------------------------------------------------------------
@@ -196,9 +221,12 @@ class FeatureEngineer:
         # --------------------------------------------------------------------
 
         if n_rows >= _INDICATOR_MIN_ROWS["rsi_14"]:
-            candidate_columns["rsi_14"] = indicators.rsi(
-                df["close"],
-                14,
+
+            candidate_columns["rsi_14"] = (
+                indicators.rsi(
+                    df["close"],
+                    14,
+                )
             )
 
         # --------------------------------------------------------------------
@@ -206,11 +234,14 @@ class FeatureEngineer:
         # --------------------------------------------------------------------
 
         if n_rows >= _INDICATOR_MIN_ROWS["atr_14"]:
-            candidate_columns["atr_14"] = indicators.atr(
-                df["high"],
-                df["low"],
-                df["close"],
-                14,
+
+            candidate_columns["atr_14"] = (
+                indicators.atr(
+                    df["high"],
+                    df["low"],
+                    df["close"],
+                    14,
+                )
             )
 
         # --------------------------------------------------------------------
@@ -218,11 +249,14 @@ class FeatureEngineer:
         # --------------------------------------------------------------------
 
         if n_rows >= _INDICATOR_MIN_ROWS["vwap"]:
-            candidate_columns["vwap"] = indicators.vwap(
-                df["high"],
-                df["low"],
-                df["close"],
-                df["volume"],
+
+            candidate_columns["vwap"] = (
+                indicators.vwap(
+                    df["high"],
+                    df["low"],
+                    df["close"],
+                    df["volume"],
+                )
             )
 
         # --------------------------------------------------------------------
@@ -230,9 +264,12 @@ class FeatureEngineer:
         # --------------------------------------------------------------------
 
         if n_rows >= _INDICATOR_MIN_ROWS["obv"]:
-            candidate_columns["obv"] = indicators.obv(
-                df["close"],
-                df["volume"],
+
+            candidate_columns["obv"] = (
+                indicators.obv(
+                    df["close"],
+                    df["volume"],
+                )
             )
 
         # --------------------------------------------------------------------
@@ -240,9 +277,12 @@ class FeatureEngineer:
         # --------------------------------------------------------------------
 
         if n_rows >= _INDICATOR_MIN_ROWS["roc_12"]:
-            candidate_columns["roc_12"] = indicators.roc(
-                df["close"],
-                12,
+
+            candidate_columns["roc_12"] = (
+                indicators.roc(
+                    df["close"],
+                    12,
+                )
             )
 
         # --------------------------------------------------------------------
@@ -250,11 +290,14 @@ class FeatureEngineer:
         # --------------------------------------------------------------------
 
         if n_rows >= _INDICATOR_MIN_ROWS["adx_14"]:
-            candidate_columns["adx_14"] = indicators.adx(
-                df["high"],
-                df["low"],
-                df["close"],
-                14,
+
+            candidate_columns["adx_14"] = (
+                indicators.adx(
+                    df["high"],
+                    df["low"],
+                    df["close"],
+                    14,
+                )
             )
 
         # --------------------------------------------------------------------
@@ -265,6 +308,15 @@ class FeatureEngineer:
             df["close"]
         )
 
+        if not isinstance(
+            macd_df,
+            pd.DataFrame,
+        ):
+
+            raise TypeError(
+                "MACD indicator must return a pandas DataFrame."
+            )
+
         # --------------------------------------------------------------------
         # BOLLINGER BANDS
         # --------------------------------------------------------------------
@@ -272,6 +324,16 @@ class FeatureEngineer:
         bb_df = indicators.bollinger_bands(
             df["close"]
         )
+
+        if not isinstance(
+            bb_df,
+            pd.DataFrame,
+        ):
+
+            raise TypeError(
+                "Bollinger Bands indicator must return "
+                "a pandas DataFrame."
+            )
 
         # --------------------------------------------------------------------
         # ASSEMBLE FEATURES
@@ -282,7 +344,10 @@ class FeatureEngineer:
         included: list[str] = []
         omitted: list[str] = []
 
-        # Candidate scalar indicators.
+        # --------------------------------------------------------------------
+        # CANDIDATE SCALAR INDICATORS
+        # --------------------------------------------------------------------
+
         for name in (
             "sma_20",
             "sma_50",
@@ -301,16 +366,23 @@ class FeatureEngineer:
 
             if n_rows >= minimum_rows:
 
-                series = candidate_columns.get(name)
+                series = candidate_columns.get(
+                    name
+                )
 
                 if series is None:
+
                     raise RuntimeError(
                         f"Feature '{name}' was expected "
                         "but was not calculated."
                     )
 
                 feature_frames.append(
-                    series.rename(name)
+                    self._align_feature_series(
+                        series=series,
+                        index=df.index,
+                        name=name,
+                    )
                 )
 
                 included.append(name)
@@ -337,7 +409,11 @@ class FeatureEngineer:
             ):
 
                 feature_frames.append(
-                    macd_df[name].rename(name)
+                    self._align_feature_series(
+                        series=macd_df[name],
+                        index=df.index,
+                        name=name,
+                    )
                 )
 
                 included.append(name)
@@ -364,7 +440,11 @@ class FeatureEngineer:
             ):
 
                 feature_frames.append(
-                    bb_df[name].rename(name)
+                    self._align_feature_series(
+                        series=bb_df[name],
+                        index=df.index,
+                        name=name,
+                    )
                 )
 
                 included.append(name)
@@ -388,6 +468,35 @@ class FeatureEngineer:
 
             raw = pd.DataFrame(
                 index=df.index
+            )
+
+        # --------------------------------------------------------------------
+        # CRITICAL INDEX ALIGNMENT
+        # --------------------------------------------------------------------
+        #
+        # The feature matrix must use EXACTLY the same index as the
+        # canonical OHLCV dataframe.
+        #
+        # We explicitly reindex here rather than silently accepting a
+        # different indicator index.
+        # --------------------------------------------------------------------
+
+        raw = raw.reindex(
+            df.index
+        )
+
+        # --------------------------------------------------------------------
+        # FINAL INDEX SAFETY CHECK
+        # --------------------------------------------------------------------
+
+        if not raw.index.equals(
+            df.index
+        ):
+
+            raise RuntimeError(
+                "Feature engineering produced "
+                "a feature index that does not match "
+                "the canonical OHLCV index."
             )
 
         # --------------------------------------------------------------------
@@ -417,12 +526,92 @@ class FeatureEngineer:
             raw
         )
 
+        # --------------------------------------------------------------------
+        # FINAL SCALED INDEX CHECK
+        # --------------------------------------------------------------------
+
+        if not scaled.index.equals(
+            raw.index
+        ):
+
+            raise RuntimeError(
+                "Scaled feature matrix index does not "
+                "match raw feature matrix index."
+            )
+
         return FeatureMatrix(
             raw=raw,
             scaled=scaled,
-            included_columns=tuple(included),
-            omitted_columns=tuple(omitted),
+            included_columns=tuple(
+                included
+            ),
+            omitted_columns=tuple(
+                omitted
+            ),
         )
+
+    # ========================================================================
+    # FEATURE SERIES ALIGNMENT
+    # ========================================================================
+
+    @staticmethod
+    def _align_feature_series(
+        series: pd.Series,
+        index: pd.DatetimeIndex,
+        name: str,
+    ) -> pd.Series:
+        """
+        Safely align one indicator output to the canonical OHLCV index.
+
+        Indicators are calculated directly from the canonical OHLCV series,
+        so they must contain exactly one observation for every OHLCV row.
+
+        If an indicator changes the number of observations, training is
+        stopped rather than silently pairing the wrong observations.
+        """
+
+        if not isinstance(
+            series,
+            pd.Series,
+        ):
+
+            raise TypeError(
+                f"Feature '{name}' must be a pandas Series."
+            )
+
+        if len(series) != len(index):
+
+            raise ValueError(
+                f"Feature '{name}' returned "
+                f"{len(series)} rows, but the canonical "
+                f"OHLCV dataframe contains {len(index)} rows."
+            )
+
+        values = pd.to_numeric(
+            series,
+            errors="coerce",
+        ).to_numpy(
+            dtype=float
+        )
+
+        if len(values) != len(index):
+
+            raise RuntimeError(
+                f"Feature '{name}' could not be aligned "
+                "to the canonical OHLCV index."
+            )
+
+        # The indicator was calculated from the same chronological
+        # canonical dataframe. We preserve its positional observations
+        # and attach the canonical timestamps explicitly.
+        aligned = pd.Series(
+            values,
+            index=index,
+            name=name,
+            dtype=float,
+        )
+
+        return aligned
 
     # ========================================================================
     # OHLCV VALIDATION
@@ -539,20 +728,32 @@ class FeatureEngineer:
             "volume",
         ]
 
-        if df[numeric_columns].isna().any().any():
+        if (
+            df[
+                numeric_columns
+            ]
+            .isna()
+            .any()
+            .any()
+        ):
 
             raise ValueError(
                 "OHLCV dataframe contains "
                 "missing or non-numeric values."
             )
 
-        values = df[
-            numeric_columns
-        ].to_numpy(
-            dtype=float
+        values = (
+            df[
+                numeric_columns
+            ]
+            .to_numpy(
+                dtype=float
+            )
         )
 
-        if not np.isfinite(values).all():
+        if not np.isfinite(
+            values
+        ).all():
 
             raise ValueError(
                 "OHLCV dataframe contains "
@@ -621,7 +822,9 @@ class FeatureEngineer:
         # VOLUME
         # --------------------------------------------------------------------
 
-        if (df["volume"] < 0).any():
+        if (
+            df["volume"] < 0
+        ).any():
 
             raise ValueError(
                 "OHLCV volume cannot be negative."
@@ -719,7 +922,9 @@ class FeatureEngineer:
             scaler = StandardScaler()
 
             values = (
-                series[valid_mask]
+                series[
+                    valid_mask
+                ]
                 .to_numpy(
                     dtype=float
                 )
@@ -731,8 +936,12 @@ class FeatureEngineer:
 
             scaled_values = (
                 scaler
-                .fit_transform(values)
-                .reshape(-1)
+                .fit_transform(
+                    values
+                )
+                .reshape(
+                    -1
+                )
             )
 
             scaled.loc[
@@ -763,16 +972,6 @@ class FeatureEngineer:
 
         y:
             Future close price at t + horizon_days.
-
-        This method is intended for models that predict an actual
-        numerical future price.
-
-        Example:
-
-            X(t) -> 308.26
-
-        It is NOT the method Random Forest/XGBoost should use when those
-        models are configured as binary movement classifiers.
         """
 
         if horizon_days <= 0:
@@ -788,7 +987,9 @@ class FeatureEngineer:
                 "have the same number of rows."
             )
 
-        if not raw_features.index.equals(close.index):
+        if not raw_features.index.equals(
+            close.index
+        ):
 
             raise ValueError(
                 "raw_features and close must "
@@ -815,7 +1016,9 @@ class FeatureEngineer:
 
         target = (
             close_numeric
-            .shift(-horizon_days)
+            .shift(
+                -horizon_days
+            )
         )
 
         combined = raw_features.copy()
@@ -863,19 +1066,6 @@ class FeatureEngineer:
             1 -> future close > current close
 
             0 -> future close <= current close
-
-        The final horizon_days observations are removed because their
-        future direction is unavailable.
-
-        Example:
-
-            Today close   = 100
-            Tomorrow      = 105
-            Label         = 1
-
-            Today close   = 100
-            Tomorrow      = 95
-            Label         = 0
         """
 
         if horizon_days <= 0:
@@ -891,7 +1081,9 @@ class FeatureEngineer:
                 "have the same number of rows."
             )
 
-        if not raw_features.index.equals(close.index):
+        if not raw_features.index.equals(
+            close.index
+        ):
 
             raise ValueError(
                 "raw_features and close must "
@@ -927,7 +1119,9 @@ class FeatureEngineer:
 
         target = (
             combined
-            .pop("_label")
+            .pop(
+                "_label"
+            )
             .astype(int)
         )
 
@@ -957,8 +1151,7 @@ def classification_labels_from_returns(
     NaN:
         Future price does not exist yet.
 
-    No future observation is used to construct the feature values
-    themselves. Future data is used ONLY to create the training target.
+    Future data is used ONLY to create the training target.
     """
 
     if horizon_days <= 0:
@@ -990,7 +1183,9 @@ def classification_labels_from_returns(
 
     future = (
         close_numeric
-        .shift(-horizon_days)
+        .shift(
+            -horizon_days
+        )
     )
 
     labels = pd.Series(

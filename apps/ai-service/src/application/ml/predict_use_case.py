@@ -7,14 +7,15 @@ Responsibilities
 ----------------
 1. Validate prediction input.
 2. Fetch real OHLCV market data.
-3. Build the OHLCV DataFrame.
-4. Load the active trained models for the requested symbol.
-5. Preserve the exact ModelVersion IDs used by those models.
-6. Configure the inference-only DecisionEngine.
-7. Execute the DecisionEngine.
-8. Create a PredictionRun domain entity.
-9. Persist the PredictionRun.
-10. Return the DecisionEngineResult.
+3. Fetch real company news when news is not explicitly supplied.
+4. Build the OHLCV DataFrame.
+5. Load the active trained models for the requested symbol.
+6. Preserve the exact ModelVersion IDs used by those models.
+7. Configure the inference-only DecisionEngine.
+8. Execute the DecisionEngine.
+9. Create a PredictionRun domain entity.
+10. Persist the PredictionRun.
+11. Return the DecisionEngineResult.
 
 Architecture
 ------------
@@ -22,24 +23,27 @@ Architecture
     API
       ↓
     PredictUseCase
-      ↓
-    MarketDataRepository
-      ↓
-    real OHLCV
-      ↓
-    ModelLoader
-      ↓
-    LoadedModels
-      ├── model instances
-      └── real ModelVersion IDs
-      ↓
-    DecisionEngine
-      ↓
-    Recommendation + Forecasts
-      ↓
-    PredictionRun
-      ↓
-    PredictionRunRepository
+      ├── MarketDataRepository
+      │       ↓
+      │   real OHLCV
+      │
+      ├── YahooFinanceNewsRepository
+      │       ↓
+      │   real company news
+      │
+      ├── ModelLoader
+      │       ↓
+      │   LoadedModels
+      │       ├── model instances
+      │       └── real ModelVersion IDs
+      │
+      └── DecisionEngine
+              ↓
+        Recommendation + Forecasts
+              ↓
+        PredictionRun
+              ↓
+        PredictionRunRepository
 
 
 Important
@@ -48,6 +52,8 @@ Important
 Training is NOT performed here.
 
 Model loading is NOT performed inside DecisionEngine.
+
+DecisionEngine performs inference only.
 
 The ModelLoader is responsible for:
 
@@ -67,7 +73,19 @@ PredictUseCase is responsible for connecting:
               ↓
         DecisionEngine
 
-This preserves complete model lineage for every prediction.
+Real news flow:
+
+    Yahoo Finance
+          ↓
+    YahooFinanceNewsRepository
+          ↓
+    real news text
+          ↓
+    FinBERT
+          ↓
+    sentiment signal
+          ↓
+    DecisionEngine ensemble
 """
 
 from __future__ import annotations
@@ -80,6 +98,9 @@ import pandas as pd
 from src.application.ml.decision_engine import DecisionEngine
 from src.domain.ml.entities import PredictionRun
 from src.domain.ml.value_objects import ModelVersionId
+from src.infrastructure.http.news_repository import (
+    YahooFinanceNewsRepository,
+)
 from src.infrastructure.ml.model_registry.model_loader import (
     LoadedModels,
 )
@@ -99,8 +120,15 @@ class PredictUseCase:
         - perform ensemble mathematics
         - perform sentiment inference directly
         - create fake model versions
+        - generate fake news
 
     It delegates:
+
+        Market data
+            → MarketDataRepository
+
+        News data
+            → YahooFinanceNewsRepository
 
         Model loading
             → ModelLoader
@@ -118,7 +146,11 @@ class PredictUseCase:
         prediction_run_repository: Any,
         decision_engine: DecisionEngine,
         model_loader: Any,
+        news_repository: YahooFinanceNewsRepository | None = None,
     ) -> None:
+        """
+        Initialize PredictUseCase.
+        """
 
         self._market_data_repository = (
             market_data_repository
@@ -134,6 +166,21 @@ class PredictUseCase:
 
         self._model_loader = (
             model_loader
+        )
+
+        # ====================================================================
+        # REAL NEWS PROVIDER
+        # ====================================================================
+        #
+        # No mock or synthetic news is created.
+        #
+        # The default provider uses Yahoo Finance through yfinance.
+        # ====================================================================
+
+        self._news_repository = (
+            news_repository
+            if news_repository is not None
+            else YahooFinanceNewsRepository()
         )
 
     # ========================================================================
@@ -154,15 +201,13 @@ class PredictUseCase:
         symbol:
             Stock ticker.
 
-            Examples:
-
-                AAPL
-                MSFT
-                GOOGL
-                RELIANCE.NS
-
         news_texts:
-            Financial news/social-media text passed to FinBERT.
+            Optional real financial news text.
+
+            If usable news is supplied, it is used directly.
+
+            If no usable news is supplied, real recent Yahoo Finance
+            company news is fetched automatically.
 
         lookback_days:
             Number of calendar days of historical market data requested.
@@ -171,29 +216,6 @@ class PredictUseCase:
         -------
         DecisionEngineResult
             Complete prediction result generated by DecisionEngine.
-
-        Flow
-        ----
-
-            input
-              ↓
-            validate
-              ↓
-            real market data
-              ↓
-            OHLCV DataFrame
-              ↓
-            ModelLoader
-              ↓
-            LoadedModels
-              ↓
-            DecisionEngine
-              ↓
-            PredictionRun
-              ↓
-            persistence
-              ↓
-            result
         """
 
         # ====================================================================
@@ -215,53 +237,107 @@ class PredictUseCase:
         )
 
         if not symbol:
-
             raise ValueError(
                 "symbol must not be empty."
             )
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # LOOKBACK VALIDATION
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         if not isinstance(
             lookback_days,
             int,
         ):
-
             raise TypeError(
                 "lookback_days must be an integer."
             )
 
         if lookback_days <= 0:
-
             raise ValueError(
                 "lookback_days must be greater than zero."
             )
 
-        # --------------------------------------------------------------------
-        # NEWS VALIDATION
-        # --------------------------------------------------------------------
+        # ====================================================================
+        # 1A. NEWS VALIDATION + REAL NEWS FETCH
+        # ====================================================================
 
-        if news_texts is None:
+        if news_texts is not None:
 
-            news_texts = []
+            if not isinstance(
+                news_texts,
+                list,
+            ):
+                raise TypeError(
+                    "news_texts must be a list of strings."
+                )
 
-        if not isinstance(
-            news_texts,
-            list,
-        ):
+            clean_news_texts = [
+                text.strip()
+                for text in news_texts
+                if isinstance(text, str)
+                and text.strip()
+            ]
 
-            raise TypeError(
-                "news_texts must be a list of strings."
+        else:
+
+            clean_news_texts = []
+
+        # ====================================================================
+        # FETCH REAL NEWS WHEN NO NEWS WAS SUPPLIED
+        # ====================================================================
+
+        if not clean_news_texts:
+
+            try:
+
+                fetched_news = (
+                    self._news_repository.get_news_texts(
+                        symbol
+                    )
+                )
+
+                if not isinstance(
+                    fetched_news,
+                    list,
+                ):
+                    raise RuntimeError(
+                        "YahooFinanceNewsRepository "
+                        "must return a list of strings."
+                    )
+
+                clean_news_texts = [
+                    text.strip()
+                    for text in fetched_news
+                    if isinstance(text, str)
+                    and text.strip()
+                ]
+
+                print(
+                    "📰 REAL NEWS FETCH:",
+                    f"{len(clean_news_texts)} articles "
+                    f"for {symbol}",
+                )
+
+            except Exception as exc:
+
+                # Never fabricate news.
+                # DecisionEngine will exclude FinBERT if no real news exists.
+
+                clean_news_texts = []
+
+                print(
+                    "⚠️ REAL NEWS FETCH FAILED:",
+                    f"{type(exc).__name__}: {exc}",
+                )
+
+        else:
+
+            print(
+                "📰 USING PROVIDED NEWS:",
+                f"{len(clean_news_texts)} articles "
+                f"for {symbol}",
             )
-
-        clean_news_texts = [
-            text.strip()
-            for text in news_texts
-            if isinstance(text, str)
-            and text.strip()
-        ]
 
         # ====================================================================
         # 2. DATE RANGE
@@ -341,26 +417,26 @@ class PredictUseCase:
             ],
         )
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # DATETIME INDEX
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         ohlcv.index = pd.to_datetime(
             timestamps
         )
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # SORT CHRONOLOGICALLY
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         ohlcv = (
             ohlcv
             .sort_index()
         )
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # REMOVE DUPLICATE TIMESTAMPS
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         ohlcv = ohlcv[
             ~ohlcv.index.duplicated(
@@ -387,9 +463,9 @@ class PredictUseCase:
             "volume",
         }
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # REQUIRED COLUMNS
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         if not required_columns.issubset(
             ohlcv.columns
@@ -405,9 +481,9 @@ class PredictUseCase:
                 f"required columns: {sorted(missing)}"
             )
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # NUMERIC CONVERSION
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         for column in required_columns:
 
@@ -416,9 +492,9 @@ class PredictUseCase:
                 errors="coerce",
             )
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # NaN VALIDATION
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         if (
             ohlcv[
@@ -434,9 +510,9 @@ class PredictUseCase:
                 "contains missing or non-numeric values."
             )
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # PRICE POSITIVITY
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         if (
             ohlcv[
@@ -455,9 +531,9 @@ class PredictUseCase:
                 f"{symbol} must be positive."
             )
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # VOLUME VALIDATION
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         if (
             ohlcv["volume"]
@@ -469,11 +545,9 @@ class PredictUseCase:
                 "cannot be negative."
             )
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # HIGH VALIDATION
-        #
-        # High must be >= Open and Close.
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         invalid_high = (
             ohlcv["high"]
@@ -485,11 +559,9 @@ class PredictUseCase:
             ].max(axis=1)
         )
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # LOW VALIDATION
-        #
-        # Low must be <= Open and Close.
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         invalid_low = (
             ohlcv["low"]
@@ -514,25 +586,6 @@ class PredictUseCase:
         # ====================================================================
         # 6. LOAD ACTIVE TRAINED MODELS
         # ====================================================================
-        #
-        # ModelLoader performs:
-        #
-        #     Model Registry
-        #          ↓
-        #     active ModelVersion
-        #          ↓
-        #     artifact
-        #          ↓
-        #     model instance
-        #
-        # It also returns:
-        #
-        #     model_version_ids
-        #
-        # containing the REAL registry IDs.
-        #
-        # No model is trained here.
-        # ====================================================================
 
         loaded_models = (
             await self._model_loader.load_all_models(
@@ -540,9 +593,9 @@ class PredictUseCase:
             )
         )
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # LOADER RESULT VALIDATION
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         if loaded_models is None:
 
@@ -572,10 +625,6 @@ class PredictUseCase:
         model_version_ids = (
             loaded_models.model_version_ids
         )
-
-        # --------------------------------------------------------------------
-        # BASIC VALIDATION
-        # --------------------------------------------------------------------
 
         if not isinstance(
             models,
@@ -631,6 +680,14 @@ class PredictUseCase:
             version_id,
         ) in model_version_ids.items():
 
+            if version_id is None:
+
+                print(
+                    f"   ├── {family}: NONE"
+                )
+
+                continue
+
             print(
                 f"   ├── {family}: "
                 f"{version_id.value}"
@@ -642,15 +699,6 @@ class PredictUseCase:
 
         # ====================================================================
         # 9. CONFIGURE DECISION ENGINE
-        # ====================================================================
-        #
-        # Two things are injected:
-        #
-        #     1. actual trained model instances
-        #
-        #     2. actual ModelVersion IDs
-        #
-        # This is the critical lineage fix.
         # ====================================================================
 
         self._configure_decision_engine(
@@ -670,19 +718,15 @@ class PredictUseCase:
             )
         )
 
-        # --------------------------------------------------------------------
-        # RESULT VALIDATION
-        # --------------------------------------------------------------------
-
         if result is None:
 
             raise RuntimeError(
                 "DecisionEngine returned None."
             )
 
-        # --------------------------------------------------------------------
+        # ====================================================================
         # RECOMMENDATION VALIDATION
-        # --------------------------------------------------------------------
+        # ====================================================================
 
         recommendation = (
             result.recommendation
@@ -697,12 +741,6 @@ class PredictUseCase:
 
         # ====================================================================
         # 11. VERIFY FORECAST ENTITIES
-        # ====================================================================
-        #
-        # PredictionRun requires member forecasts.
-        #
-        # These forecasts must carry the actual model version IDs injected
-        # above.
         # ====================================================================
 
         member_forecasts = (
@@ -720,15 +758,6 @@ class PredictUseCase:
         # ====================================================================
         # 12. VERIFY FORECAST MODEL LINEAGE
         # ====================================================================
-        #
-        # This is an explicit safety check.
-        #
-        # Every forecast generated by a trained registry model should
-        # reference the corresponding real ModelVersion ID.
-        #
-        # FinBERT does not generate a price Forecast, so it does not need
-        # to appear here.
-        # ====================================================================
 
         for forecast in member_forecasts:
 
@@ -741,10 +770,6 @@ class PredictUseCase:
                     family
                 )
             )
-
-            # --------------------------------------------------------------
-            # If the model is a registry-backed model, verify its lineage.
-            # --------------------------------------------------------------
 
             if expected_version_id is not None:
 
@@ -828,25 +853,7 @@ class PredictUseCase:
         Configure DecisionEngine with:
 
             1. already-loaded trained model instances
-
             2. real ModelVersion IDs from the registry
-
-        DecisionEngine remains responsible for:
-
-            - feature engineering
-            - model inference
-            - signal generation
-            - confidence calculation
-            - ensemble weighting
-            - recommendation
-            - explainability
-
-        PredictUseCase remains responsible for:
-
-            - orchestration
-            - model loading
-            - model/version wiring
-            - persistence
         """
 
         # ====================================================================
@@ -880,20 +887,7 @@ class PredictUseCase:
         }
 
         # ====================================================================
-        # MODEL INSTANCE INJECTION
-        # ====================================================================
-        #
-        # DecisionEngine stores the model instances internally.
-        #
-        # We deliberately do NOT instantiate:
-        #
-        #     LstmModel()
-        #     ArimaModel()
-        #     ProphetModel()
-        #     RandomForestModel()
-        #     XgboostModel()
-        #
-        # here because those would be untrained model instances.
+        # LSTM
         # ====================================================================
 
         if hasattr(
@@ -905,6 +899,10 @@ class PredictUseCase:
                 model_mapping["lstm"]
             )
 
+        # ====================================================================
+        # ARIMA
+        # ====================================================================
+
         if hasattr(
             self._decision_engine,
             "_arima",
@@ -913,6 +911,10 @@ class PredictUseCase:
             self._decision_engine._arima = (
                 model_mapping["arima"]
             )
+
+        # ====================================================================
+        # PROPHET
+        # ====================================================================
 
         if hasattr(
             self._decision_engine,
@@ -923,16 +925,22 @@ class PredictUseCase:
                 model_mapping["prophet"]
             )
 
+        # ====================================================================
+        # RANDOM FOREST
+        # ====================================================================
+
         if hasattr(
             self._decision_engine,
             "_random_forest",
         ):
 
             self._decision_engine._random_forest = (
-                model_mapping[
-                    "random_forest"
-                ]
+                model_mapping["random_forest"]
             )
+
+        # ====================================================================
+        # XGBOOST
+        # ====================================================================
 
         if hasattr(
             self._decision_engine,
@@ -940,10 +948,12 @@ class PredictUseCase:
         ):
 
             self._decision_engine._xgboost = (
-                model_mapping[
-                    "xgboost"
-                ]
+                model_mapping["xgboost"]
             )
+
+        # ====================================================================
+        # FINBERT
+        # ====================================================================
 
         if hasattr(
             self._decision_engine,
@@ -951,35 +961,11 @@ class PredictUseCase:
         ):
 
             self._decision_engine._finbert = (
-                model_mapping[
-                    "finbert"
-                ]
+                model_mapping["finbert"]
             )
 
         # ====================================================================
         # REAL MODEL VERSION ID INJECTION
-        # ====================================================================
-        #
-        # DecisionEngine already contains:
-        #
-        #     self._model_version_ids
-        #
-        # and its:
-        #
-        #     _model_version_id()
-        #
-        # method first checks this dictionary.
-        #
-        # Therefore:
-        #
-        #     configured real ID
-        #             ↓
-        #     _model_version_id()
-        #             ↓
-        #     Forecast
-        #
-        # The old deterministic fallback ID will only be used if a model
-        # family has no configured registry ID.
         # ====================================================================
 
         if hasattr(
@@ -1033,6 +1019,14 @@ class PredictUseCase:
                 family,
                 version_id,
             ) in model_version_ids.items():
+
+                if version_id is None:
+
+                    print(
+                        f"   ├── {family}: NONE"
+                    )
+
+                    continue
 
                 print(
                     f"   ├── {family}: "

@@ -1,0 +1,16 @@
+{
+  "id": "4c0c5324-a06b-4700-8c20-408c7bd10a3c",
+  "family": "prophet",
+  "symbol": "ICICIBANK.NS",
+  "version_tag": "20260913T091856446342Z",
+  "trained_at": "2026-09-13T09:18:56.730995+00:00",
+  "training_data_range_start": "2025-08-10T18:30:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "validation_metrics": {
+    "rmse": 110.02137700179858,
+    "mae": 107.73943569968168
+  },
+  "status": "active",
+  "artifact_location": "data/models/prophet/ICICIBANK.NS/20260913T091856446342Z.pkl",
+  "rollout_percentage": 100
+}

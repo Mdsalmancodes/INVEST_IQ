@@ -1,0 +1,16 @@
+{
+  "id": "659dff17-7164-4d98-83a7-9f91179cd36f",
+  "family": "lstm",
+  "symbol": "INFY.NS",
+  "version_tag": "20260911T162546766235Z",
+  "trained_at": "2026-09-11T16:25:47.620504+00:00",
+  "training_data_range_start": "2025-08-06T18:30:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "validation_metrics": {
+    "rmse": 45.87949062516377,
+    "mae": 37.78555908268182
+  },
+  "status": "active",
+  "artifact_location": "data/models/lstm/INFY.NS/20260911T162546766235Z.pt",
+  "rollout_percentage": 100
+}

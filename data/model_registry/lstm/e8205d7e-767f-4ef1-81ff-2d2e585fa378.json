@@ -1,0 +1,16 @@
+{
+  "id": "e8205d7e-767f-4ef1-81ff-2d2e585fa378",
+  "family": "lstm",
+  "symbol": "HDFCBANK.NS",
+  "version_tag": "20260913T091249567653Z",
+  "trained_at": "2026-09-13T09:12:51.603686+00:00",
+  "training_data_range_start": "2025-08-10T18:30:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "validation_metrics": {
+    "rmse": 31.977060709189598,
+    "mae": 27.41866233163068
+  },
+  "status": "active",
+  "artifact_location": "data/models/lstm/HDFCBANK.NS/20260913T091249567653Z.pt",
+  "rollout_percentage": 100
+}

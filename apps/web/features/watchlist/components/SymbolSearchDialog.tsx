@@ -12,11 +12,8 @@ export interface SymbolSearchDialogProps {
 }
 
 /**
- * SymbolSearchDialog — a generic modal wrapper around Phase 4's
- * StockSearch component. Kept separate from AddSymbolDialog (which also
- * performs the actual "add to this watchlist" mutation) so this dialog
- * can be reused anywhere a symbol needs to be picked, not only when
- * adding to a watchlist.
+ * SymbolSearchDialog — a generic modal wrapper around the StockSearch
+ * component. It can be reused anywhere a stock symbol needs to be selected.
  */
 export function SymbolSearchDialog({
   isOpen,
@@ -46,17 +43,22 @@ export function SymbolSearchDialog({
           className="w-full max-w-md rounded-lg bg-surface p-6 shadow-lg"
           onClick={(e) => e.stopPropagation()}
         >
-          <h2 id="symbol-search-title" className="text-lg font-semibold text-text-primary">
+          <h2
+            id="symbol-search-title"
+            className="text-lg font-semibold text-text-primary"
+          >
             {title}
           </h2>
+
           <div className="mt-4">
             <StockSearch
-              onSelect={(symbol) => {
-                onSelect(symbol);
+              onSelect={(instrument) => {
+                onSelect(instrument.symbol);
                 onClose();
               }}
             />
           </div>
+
           <button
             type="button"
             onClick={onClose}

@@ -1,0 +1,16 @@
+{
+  "id": "fe93098f-34e7-4356-8140-4a6d4defb9c2",
+  "family": "prophet",
+  "symbol": "TCS.NS",
+  "version_tag": "20260911T162201353257Z",
+  "trained_at": "2026-09-11T16:22:01.623786+00:00",
+  "training_data_range_start": "2025-08-07T18:30:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "validation_metrics": {
+    "rmse": 381.2518584372231,
+    "mae": 319.72495744099314
+  },
+  "status": "active",
+  "artifact_location": "data/models/prophet/TCS.NS/20260911T162201353257Z.pkl",
+  "rollout_percentage": 100
+}

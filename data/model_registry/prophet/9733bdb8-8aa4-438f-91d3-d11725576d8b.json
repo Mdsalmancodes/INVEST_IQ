@@ -1,0 +1,16 @@
+{
+  "id": "9733bdb8-8aa4-438f-91d3-d11725576d8b",
+  "family": "prophet",
+  "symbol": "INFY.NS",
+  "version_tag": "20260911T162633222315Z",
+  "trained_at": "2026-09-11T16:26:33.487382+00:00",
+  "training_data_range_start": "2025-08-07T18:30:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "validation_metrics": {
+    "rmse": 100.52149090039966,
+    "mae": 80.50424328838604
+  },
+  "status": "active",
+  "artifact_location": "data/models/prophet/INFY.NS/20260911T162633222315Z.pkl",
+  "rollout_percentage": 100
+}

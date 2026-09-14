@@ -70,15 +70,11 @@ from src.domain.ml.value_objects import (
 from src.infrastructure.ml.features.engineer import FeatureEngineer
 from src.infrastructure.ml.models.arima_model import ArimaModel
 from src.infrastructure.ml.models.lstm_model import LstmModel
-from src.infrastructure.ml.models.prophet_model import (
-    ProphetModel,
-)
+from src.infrastructure.ml.models.prophet_model import ProphetModel
 from src.infrastructure.ml.models.random_forest_model import (
     RandomForestModel,
 )
-from src.infrastructure.ml.models.xgboost_model import (
-    XgboostModel,
-)
+from src.infrastructure.ml.models.xgboost_model import XgboostModel
 
 
 # ============================================================================
@@ -123,13 +119,12 @@ class TrainModelCommand:
 # ============================================================================
 # RESULT
 # ============================================================================
+
+
 @dataclass(frozen=True, slots=True)
 class TrainModelResult:
     """
     Result returned after successful model training.
-
-    The commonly accessed application-level fields are exposed directly
-    so callers do not have to navigate through ModelVersion.
 
     Available fields:
 
@@ -153,7 +148,6 @@ class TrainModelResult:
     model_version: ModelVersion
 
 
-
 # ============================================================================
 # TRAIN MODEL USE CASE
 # ============================================================================
@@ -170,6 +164,8 @@ class TrainModelUseCase:
         MarketDataRepository
                 ↓
               OHLCV
+                ↓
+        canonical validation
                 ↓
         model-specific training
                 ↓
@@ -345,6 +341,37 @@ class TrainModelUseCase:
 
         print(
             "✅ OHLCV validation passed."
+        )
+
+        # --------------------------------------------------------------------
+        # CANONICALIZE INDEX
+        # --------------------------------------------------------------------
+        #
+        # FeatureEngineer performs the same normalization internally.
+        #
+        # We perform it here as well so that the dataframe passed into
+        # FeatureEngineer and the dataframe used for target construction
+        # have exactly the same chronological datetime index.
+        #
+        # This does NOT fabricate or alter market observations.
+        # It only normalizes the timestamp representation.
+        # --------------------------------------------------------------------
+
+        ohlcv = self._canonicalize_ohlcv_index(
+            ohlcv
+        )
+
+        # --------------------------------------------------------------------
+        # SECOND VALIDATION AFTER INDEX NORMALIZATION
+        # --------------------------------------------------------------------
+
+        self._validate_ohlcv(
+            ohlcv=ohlcv,
+            symbol=symbol,
+        )
+
+        print(
+            "✅ Canonical OHLCV index validated."
         )
 
         print(
@@ -540,10 +567,6 @@ class TrainModelUseCase:
 
         print("=" * 78)
 
-        # --------------------------------------------------------------------
-        # RETURN COMPLETE APPLICATION RESULT
-        # --------------------------------------------------------------------
-
         return TrainModelResult(
             symbol=symbol,
             family=command.family,
@@ -663,6 +686,85 @@ class TrainModelUseCase:
         ]
 
     # ========================================================================
+    # CANONICALIZE OHLCV INDEX
+    # ========================================================================
+
+    @staticmethod
+    def _canonicalize_ohlcv_index(
+        ohlcv: pd.DataFrame,
+    ) -> pd.DataFrame:
+        """
+        Normalize the OHLCV index exactly as required by FeatureEngineer.
+
+        Operations:
+
+            1. Ensure DatetimeIndex.
+            2. Remove timezone information.
+            3. Sort chronologically.
+            4. Reject duplicate timestamps.
+
+        No prices, volumes, or observations are fabricated.
+        """
+
+        if not isinstance(
+            ohlcv.index,
+            pd.DatetimeIndex,
+        ):
+
+            try:
+
+                ohlcv = ohlcv.copy()
+
+                ohlcv.index = pd.to_datetime(
+                    ohlcv.index,
+                    errors="raise",
+                )
+
+            except Exception as exc:
+
+                raise ValueError(
+                    "OHLCV index must contain valid "
+                    "datetime values."
+                ) from exc
+
+        else:
+
+            ohlcv = ohlcv.copy()
+
+        # --------------------------------------------------------------------
+        # TIMEZONE
+        # --------------------------------------------------------------------
+
+        if ohlcv.index.tz is not None:
+
+            ohlcv.index = (
+                ohlcv.index
+                .tz_convert(None)
+            )
+
+        # --------------------------------------------------------------------
+        # SORT
+        # --------------------------------------------------------------------
+
+        ohlcv = (
+            ohlcv
+            .sort_index()
+        )
+
+        # --------------------------------------------------------------------
+        # DUPLICATE TIMESTAMPS
+        # --------------------------------------------------------------------
+
+        if ohlcv.index.has_duplicates:
+
+            raise ValueError(
+                "OHLCV dataframe contains duplicate "
+                "bar timestamps."
+            )
+
+        return ohlcv
+
+    # ========================================================================
     # VALIDATE OHLCV
     # ========================================================================
 
@@ -709,6 +811,31 @@ class TrainModelUseCase:
             raise InsufficientDataError(
                 f"No usable OHLCV rows available "
                 f"for {symbol}."
+            )
+
+        # --------------------------------------------------------------------
+        # DATETIME INDEX
+        # --------------------------------------------------------------------
+
+        if not isinstance(
+            ohlcv.index,
+            pd.DatetimeIndex,
+        ):
+
+            raise ValueError(
+                f"OHLCV data for {symbol} "
+                "must use a DatetimeIndex."
+            )
+
+        # --------------------------------------------------------------------
+        # DUPLICATES
+        # --------------------------------------------------------------------
+
+        if ohlcv.index.has_duplicates:
+
+            raise ValueError(
+                f"OHLCV data for {symbol} "
+                "contains duplicate timestamps."
             )
 
         # --------------------------------------------------------------------
@@ -1019,6 +1146,27 @@ class TrainModelUseCase:
             )
 
             # ----------------------------------------------------------------
+            # INDEX SAFETY CHECK
+            # ----------------------------------------------------------------
+            #
+            # Both feature_matrix.raw and ohlcv were constructed from the
+            # same canonical dataframe above.
+            #
+            # Keep this explicit check. It prevents accidental misalignment
+            # between features and future-price labels.
+            # ----------------------------------------------------------------
+
+            if not feature_matrix.raw.index.equals(
+                ohlcv.index
+            ):
+
+                raise RuntimeError(
+                    "Feature engineering produced "
+                    "an index that does not match "
+                    "the canonical OHLCV index."
+                )
+
+            # ----------------------------------------------------------------
             # CLASSIFICATION DATASET
             # ----------------------------------------------------------------
 
@@ -1277,9 +1425,6 @@ class RetrainModelUseCase:
         Compatibility fallback:
 
             get_active_for_family()
-
-        The fallback protects compatibility with older test fakes and
-        repository implementations.
         """
 
         repository = (

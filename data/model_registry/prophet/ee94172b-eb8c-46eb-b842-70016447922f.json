@@ -1,0 +1,16 @@
+{
+  "id": "ee94172b-eb8c-46eb-b842-70016447922f",
+  "family": "prophet",
+  "symbol": "HDFCBANK.NS",
+  "version_tag": "20260913T091346218123Z",
+  "trained_at": "2026-09-13T09:13:46.991704+00:00",
+  "training_data_range_start": "2025-08-10T18:30:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "validation_metrics": {
+    "rmse": 35.63832650301064,
+    "mae": 30.26862730011396
+  },
+  "status": "active",
+  "artifact_location": "data/models/prophet/HDFCBANK.NS/20260913T091346218123Z.pkl",
+  "rollout_percentage": 100
+}

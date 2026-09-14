@@ -12,7 +12,7 @@ Application Use Case
   ↓
 Infrastructure
   ↓
-real market data / trained model artifacts
+real market data / real company news / trained model artifacts
   ↓
 DecisionEngine
   ↓
@@ -34,13 +34,20 @@ ModelLoader is responsible for:
     - loading trained model instances
     - returning real ModelVersion IDs
 
+YahooFinanceNewsRepository is responsible for:
+
+    - fetching real recent company news
+    - using Yahoo Finance through yfinance
+    - returning actual article text
+    - never generating fake/synthetic news
+
 PredictUseCase is the canonical single-symbol ML inference pipeline.
 
 PortfolioRecommendationUseCase deliberately reuses PredictUseCase so
 that portfolio recommendations and single-symbol recommendations use
 exactly the same trained-model loading and inference architecture.
 
-No synthetic/fake market data is used in this application path.
+No synthetic/fake market data or news is used in this application path.
 
 Filesystem repositories are used for:
 
@@ -117,6 +124,10 @@ from src.domain.ml.repositories import (
 
 from src.infrastructure.http.market_data_repository import (
     HttpMarketDataRepository,
+)
+
+from src.infrastructure.http.news_repository import (
+    YahooFinanceNewsRepository,
 )
 
 from src.infrastructure.ml.model_registry.model_loader import (
@@ -332,6 +343,41 @@ def get_decision_engine() -> DecisionEngine:
 
 
 # ============================================================================
+# NEWS REPOSITORY
+# ============================================================================
+
+
+def get_news_repository() -> YahooFinanceNewsRepository:
+    """
+    Provide the real Yahoo Finance news repository.
+
+    Runtime flow:
+
+        stock symbol
+            ↓
+        YahooFinanceNewsRepository
+            ↓
+        yfinance
+            ↓
+        Yahoo Finance
+            ↓
+        real company news
+            ↓
+        FinBERT
+            ↓
+        sentiment signal
+
+    No mock, fake, hard-coded, or synthetic news is generated.
+
+    If Yahoo Finance has no usable news, the repository returns an empty
+    list and PredictUseCase allows DecisionEngine to exclude FinBERT
+    honestly rather than fabricating sentiment data.
+    """
+
+    return YahooFinanceNewsRepository()
+
+
+# ============================================================================
 # PREDICT USE CASE
 # ============================================================================
 
@@ -348,6 +394,10 @@ def get_predict_use_case(
     model_loader: Annotated[
         ModelLoader,
         Depends(get_model_loader),
+    ],
+    news_repository: Annotated[
+        YahooFinanceNewsRepository,
+        Depends(get_news_repository),
     ],
 ) -> PredictUseCase:
     """
@@ -367,6 +417,10 @@ def get_predict_use_case(
           ↓
         real ModelVersion IDs
           ↓
+        real Yahoo Finance news
+          ↓
+        FinBERT sentiment
+          ↓
         DecisionEngine
           ↓
         ensemble recommendation
@@ -383,6 +437,7 @@ def get_predict_use_case(
         prediction_run_repository=prediction_run_repository,
         decision_engine=get_decision_engine(),
         model_loader=model_loader,
+        news_repository=news_repository,
     )
 
 
@@ -480,6 +535,10 @@ def get_portfolio_recommendation_use_case(
         active trained model artifacts
                 ↓
         real ModelVersion IDs
+                ↓
+        real Yahoo Finance news
+                ↓
+        FinBERT
                 ↓
         DecisionEngine
                 ↓

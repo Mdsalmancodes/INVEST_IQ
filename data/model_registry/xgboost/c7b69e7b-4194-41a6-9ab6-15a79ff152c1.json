@@ -1,0 +1,16 @@
+{
+  "id": "c7b69e7b-4194-41a6-9ab6-15a79ff152c1",
+  "family": "xgboost",
+  "symbol": "INFY.NS",
+  "version_tag": "20260911T162716127817Z",
+  "trained_at": "2026-09-11T16:27:16.447381+00:00",
+  "training_data_range_start": "2025-08-07T18:30:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "validation_metrics": {
+    "accuracy": 0.6,
+    "directional_accuracy": 0.6
+  },
+  "status": "active",
+  "artifact_location": "data/models/xgboost/INFY.NS/20260911T162716127817Z.pkl",
+  "rollout_percentage": 100
+}
