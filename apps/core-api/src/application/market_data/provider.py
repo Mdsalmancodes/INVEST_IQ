@@ -62,6 +62,7 @@ class BarResult:
     volume: int
     is_closed: bool
     source: str
+    adjusted_close: Price | None = None
 
 
 class HistoricalDataProvider(Protocol):

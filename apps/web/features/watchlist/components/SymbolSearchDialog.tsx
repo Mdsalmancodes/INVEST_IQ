@@ -53,8 +53,11 @@ export function SymbolSearchDialog({
           <div className="mt-4">
             <StockSearch
               onSelect={(instrument) => {
-                onSelect(instrument.symbol);
-                onClose();
+                const sym = typeof instrument === "string" ? instrument : instrument?.symbol;
+                if (sym) {
+                  onSelect(sym);
+                  onClose();
+                }
               }}
             />
           </div>

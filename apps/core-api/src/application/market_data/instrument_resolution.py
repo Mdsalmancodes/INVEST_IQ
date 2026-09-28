@@ -14,7 +14,8 @@ from src.domain.market_data.repositories import InstrumentRepository
 async def get_instrument_by_symbol_or_raise(
     instrument_repository: InstrumentRepository, symbol: str
 ) -> Instrument:
-    instrument = await instrument_repository.get_by_symbol(symbol)
+    normalized_symbol = symbol.strip().upper()
+    instrument = await instrument_repository.get_by_symbol(normalized_symbol)
     if instrument is None:
         raise InstrumentNotFoundError(f"No instrument found for symbol {symbol!r}")
     return instrument

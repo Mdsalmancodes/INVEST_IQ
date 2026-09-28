@@ -253,6 +253,8 @@ class YFinanceProvider:
                 low_price = float(row["Low"])
                 close_price = float(row["Close"])
                 volume = int(row["Volume"])
+                adj_close_raw = row.get("Adj Close")
+                adj_close_price = float(adj_close_raw) if adj_close_raw is not None else close_price
             except (TypeError, ValueError) as exc:
                 raise ValueError(
                     f"Invalid OHLCV data returned by yfinance for "
@@ -275,6 +277,7 @@ class YFinanceProvider:
                     volume=volume,
                     is_closed=True,
                     source=self.name,
+                    adjusted_close=_float_to_price(adj_close_price),
                 )
             )
 

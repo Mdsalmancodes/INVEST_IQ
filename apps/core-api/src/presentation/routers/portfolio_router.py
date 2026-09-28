@@ -16,6 +16,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+# pyrefly: ignore [missing-import]
 from src.application.portfolio.add_transaction_use_case import (
     AddTransactionCommand,
 )
@@ -50,9 +51,19 @@ from src.application.portfolio.update_portfolio_use_case import (
 from src.application.portfolio.update_portfolio_use_case import (
     UpdatePortfolioUseCase as UpdatePortfolioUseCaseType,
 )
+from sqlalchemy.ext.asyncio import AsyncSession
+from src.application.ai_proxy.ai_service_client import AiServiceClient
 from src.domain.portfolio.entities import Portfolio, TransactionType
 from src.domain.portfolio.exceptions import InvalidTransactionError, PortfolioDomainError
 from src.domain.portfolio.value_objects import InstrumentId, Money, PortfolioId, Quantity
+from src.infrastructure.persistence.postgres.repositories.instrument_repository import (
+    SqlAlchemyInstrumentRepository,
+)
+from src.infrastructure.persistence.postgres.repositories.user_repository import (
+    SqlAlchemyUserRepository,
+)
+from src.infrastructure.persistence.postgres.session import get_db_session
+from src.presentation.dependencies.ai_proxy_use_cases import get_ai_service_client
 from src.presentation.dependencies.auth import CurrentUser, get_current_user
 from src.presentation.dependencies.portfolio_use_cases import (
     get_add_transaction_use_case,
@@ -68,12 +79,22 @@ from src.presentation.dependencies.portfolio_use_cases import (
 from src.presentation.dto.portfolio_dto import (
     AddTransactionRequest,
     CreatePortfolioRequest,
+    HoldingAllocationItemResponse,
     HoldingListResponse,
     HoldingResponse,
     HoldingSummaryResponse,
+    PerformancePointResponse,
+    PortfolioAllocationResponse,
+    PortfolioAnalyticsResponse,
     PortfolioListResponse,
+    PortfolioPerformanceResponse,
+    PortfolioRecommendationResponse,
     PortfolioResponse,
     PortfolioSummaryResponse,
+    RebalancingTargetResponse,
+    RecommendationItemResponse,
+    RiskMetricsSummaryResponse,
+    SectorAllocationResponse,
     TransactionListResponse,
     TransactionResponse,
     UpdatePortfolioRequest,
@@ -209,6 +230,7 @@ async def add_transaction(
     body: AddTransactionRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     use_case: Annotated[AddTransactionUseCaseType, Depends(get_add_transaction_use_case)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> TransactionResponse:
     try:
         transaction_type = TransactionType(body.type)
@@ -252,10 +274,23 @@ async def add_transaction(
         raise
 
     tx = result.transaction
+    tx_symbol = None
+    tx_name = None
+    if tx.instrument_id:
+        try:
+            inst = await SqlAlchemyInstrumentRepository(session).get_by_id(tx.instrument_id)
+            if inst:
+                tx_symbol = inst.symbol
+                tx_name = inst.name
+        except Exception:
+            pass
+
     return TransactionResponse(
         id=str(tx.id),
         portfolio_id=str(tx.portfolio_id),
         instrument_id=str(tx.instrument_id) if tx.instrument_id else None,
+        symbol=tx_symbol,
+        name=tx_name,
         type=tx.type.value,
         quantity=str(tx.quantity.value) if tx.quantity else None,
         price=str(tx.price.amount) if tx.price else None,
@@ -274,6 +309,7 @@ async def list_transactions(
     portfolio_id: str,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     use_case: Annotated[ListTransactionsUseCaseType, Depends(get_list_transactions_use_case)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
     instrument_id: Annotated[str | None, Query()] = None,
     type_: Annotated[list[str] | None, Query(alias="type")] = None,
     executed_after: Annotated[str | None, Query()] = None,
@@ -308,12 +344,29 @@ async def list_transactions(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
         ) from exc
 
-    return TransactionListResponse(
-        items=[
+    inst_repo = SqlAlchemyInstrumentRepository(session)
+    cached_insts: dict[str, tuple[str | None, str | None]] = {}
+    items: list[TransactionResponse] = []
+    for tx in result.items:
+        sym = None
+        nm = None
+        if tx.instrument_id:
+            key = str(tx.instrument_id)
+            if key not in cached_insts:
+                try:
+                    inst = await inst_repo.get_by_id(tx.instrument_id)
+                    cached_insts[key] = (inst.symbol, inst.name) if inst else (None, None)
+                except Exception:
+                    cached_insts[key] = (None, None)
+            sym, nm = cached_insts[key]
+
+        items.append(
             TransactionResponse(
                 id=str(tx.id),
                 portfolio_id=str(tx.portfolio_id),
                 instrument_id=str(tx.instrument_id) if tx.instrument_id else None,
+                symbol=sym,
+                name=nm,
                 type=tx.type.value,
                 quantity=str(tx.quantity.value) if tx.quantity else None,
                 price=str(tx.price.amount) if tx.price else None,
@@ -326,8 +379,10 @@ async def list_transactions(
                 executed_at=tx.executed_at.isoformat(),
                 created_at=tx.created_at.isoformat(),
             )
-            for tx in result.items
-        ],
+        )
+
+    return TransactionListResponse(
+        items=items,
         total_count=result.total_count,
         page=result.page,
         page_size=result.page_size,
@@ -339,6 +394,7 @@ async def get_holdings(
     portfolio_id: str,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     use_case: Annotated[GetHoldingsUseCaseType, Depends(get_get_holdings_use_case)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> HoldingListResponse:
     try:
         holdings = await use_case.execute(
@@ -347,17 +403,32 @@ async def get_holdings(
     except PortfolioDomainError as exc:
         raise_portfolio_exception_as_http(exc)
         raise
-    return HoldingListResponse(
-        items=[
+
+    inst_repo = SqlAlchemyInstrumentRepository(session)
+    items: list[HoldingResponse] = []
+    for h in holdings:
+        sym = None
+        nm = None
+        try:
+            inst = await inst_repo.get_by_id(h.instrument_id)
+            if inst:
+                sym = inst.symbol
+                nm = inst.name
+        except Exception:
+            pass
+
+        items.append(
             HoldingResponse(
                 id=str(h.id),
                 instrument_id=str(h.instrument_id),
+                symbol=sym,
+                name=nm,
                 quantity=str(h.quantity.value),
                 average_cost=str(h.average_cost.amount),
             )
-            for h in holdings
-        ]
-    )
+        )
+
+    return HoldingListResponse(items=items)
 
 
 @router.get("/{portfolio_id}/summary", response_model=PortfolioSummaryResponse)
@@ -385,9 +456,15 @@ async def get_portfolio_summary(
         unrealized_gain=str(summary.unrealized_gain.amount),
         dividend_income=str(summary.dividend_income.amount),
         daily_gain=str(summary.daily_gain.amount),
+        cash_balance=str(summary.cash_balance.amount),
+        total_portfolio_value=str(summary.total_portfolio_value.amount),
         holdings=[
             HoldingSummaryResponse(
                 instrument_id=str(h.instrument_id),
+                symbol=h.symbol,
+                name=h.name,
+                sector=h.sector,
+                asset_type=h.asset_type,
                 quantity=str(h.quantity),
                 average_buy_price=str(h.average_buy_price.amount),
                 current_price=str(h.current_price.amount) if h.current_price else None,
@@ -399,4 +476,354 @@ async def get_portfolio_summary(
             for h in summary.holdings
         ],
         holdings_missing_price=list(summary.holdings_missing_price),
+        sector_allocation=[
+            SectorAllocationResponse(
+                sector=entry[0],
+                market_value=str(entry[1]),
+                allocation_pct=f"{entry[2]:.2f}",
+            )
+            for entry in summary.sector_allocation
+        ],
     )
+
+
+@router.get("/{portfolio_id}/allocation", response_model=PortfolioAllocationResponse)
+async def get_portfolio_allocation(
+    portfolio_id: str,
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    use_case: Annotated[GetPortfolioSummaryUseCaseType, Depends(get_get_portfolio_summary_use_case)],
+) -> PortfolioAllocationResponse:
+    try:
+        summary = await use_case.execute(
+            PortfolioId.from_string(portfolio_id), str(current_user.user_id)
+        )
+    except PortfolioDomainError as exc:
+        raise_portfolio_exception_as_http(exc)
+        raise
+
+    total_val = summary.total_portfolio_value.amount
+    cash_val = summary.cash_balance.amount
+    cash_pct = (cash_val / total_val * Decimal("100")) if total_val > Decimal("0") else Decimal("0")
+
+    holdings_items: list[HoldingAllocationItemResponse] = []
+    for h in summary.holdings:
+        if h.market_value is not None:
+            pct = (
+                (h.market_value.amount / total_val * Decimal("100"))
+                if total_val > Decimal("0")
+                else Decimal("0")
+            )
+            holdings_items.append(
+                HoldingAllocationItemResponse(
+                    instrument_id=str(h.instrument_id),
+                    symbol=h.symbol or str(h.instrument_id)[:8],
+                    name=h.name or h.symbol or "Unknown",
+                    sector=h.sector or "Unknown",
+                    market_value=str(h.market_value.amount),
+                    allocation_pct=f"{pct:.2f}",
+                    quantity=str(h.quantity),
+                )
+            )
+
+    sectors: list[SectorAllocationResponse] = [
+        SectorAllocationResponse(
+            sector=entry[0],
+            market_value=str(entry[1]),
+            allocation_pct=f"{entry[2]:.2f}",
+        )
+        for entry in summary.sector_allocation
+    ]
+
+    sorted_holdings = sorted(holdings_items, key=lambda x: Decimal(x.market_value), reverse=True)
+    top_3_pct = sum([Decimal(x.allocation_pct) for x in sorted_holdings[:3]], Decimal("0"))
+    top_sector_pct = Decimal(sectors[0].allocation_pct) if sectors else Decimal("0")
+
+    return PortfolioAllocationResponse(
+        portfolio_id=summary.portfolio_id,
+        total_value=str(total_val),
+        cash_balance=str(cash_val),
+        cash_allocation_pct=f"{cash_pct:.2f}",
+        holdings=holdings_items,
+        sectors=sectors,
+        top_holdings_concentration_pct=f"{top_3_pct:.2f}",
+        top_sector_concentration_pct=f"{top_sector_pct:.2f}",
+        number_of_sectors=len(sectors),
+        number_of_holdings=len(holdings_items),
+    )
+
+
+@router.get("/{portfolio_id}/performance", response_model=PortfolioPerformanceResponse)
+async def get_portfolio_performance(
+    portfolio_id: str,
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    use_case: Annotated[GetPortfolioSummaryUseCaseType, Depends(get_get_portfolio_summary_use_case)],
+    tx_use_case: Annotated[ListTransactionsUseCaseType, Depends(get_list_transactions_use_case)],
+) -> PortfolioPerformanceResponse:
+    try:
+        summary = await use_case.execute(
+            PortfolioId.from_string(portfolio_id), str(current_user.user_id)
+        )
+        tx_result = await tx_use_case.execute(
+            ListTransactionsQuery(
+                portfolio_id=PortfolioId.from_string(portfolio_id),
+                requesting_user_id=str(current_user.user_id),
+                page=1,
+                page_size=100,
+            )
+        )
+    except PortfolioDomainError as exc:
+        raise_portfolio_exception_as_http(exc)
+        raise
+
+    total_inv = summary.total_investment.amount
+    cur_val = summary.current_value.amount
+    cash = summary.cash_balance.amount
+    total_val = summary.total_portfolio_value.amount
+    pnl = summary.profit_loss.amount
+    pnl_pct = summary.profit_loss_pct
+    daily = summary.daily_gain.amount
+    prev_val = total_val - daily
+    daily_pct = (daily / prev_val * Decimal("100")) if prev_val > Decimal("0") else Decimal("0")
+
+    sorted_txs = sorted(tx_result.items, key=lambda t: t.executed_at)
+    history: list[PerformancePointResponse] = []
+    running_inv = Decimal("0")
+    for tx in sorted_txs:
+        if tx.type == TransactionType.BUY and tx.quantity and tx.price:
+            running_inv += (tx.quantity.value * tx.price.amount) + tx.fees.amount
+        elif tx.type == TransactionType.SELL and tx.quantity and tx.price:
+            running_inv -= (tx.quantity.value * tx.price.amount)
+        elif tx.type == TransactionType.DEPOSIT and tx.cash_amount:
+            running_inv += tx.cash_amount.amount
+        history.append(
+            PerformancePointResponse(
+                date=tx.executed_at.strftime("%Y-%m-%d"),
+                portfolio_value=str(max(running_inv, Decimal("0"))),
+                invested_capital=str(running_inv),
+                profit_loss="0.00",
+            )
+        )
+
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    if not history or history[-1].date != today_str:
+        history.append(
+            PerformancePointResponse(
+                date=today_str,
+                portfolio_value=str(total_val),
+                invested_capital=str(total_inv),
+                profit_loss=str(pnl),
+            )
+        )
+
+    return PortfolioPerformanceResponse(
+        portfolio_id=summary.portfolio_id,
+        total_invested=str(total_inv),
+        current_value=str(cur_val),
+        cash_balance=str(cash),
+        total_portfolio_value=str(total_val),
+        total_profit_loss=str(pnl),
+        total_return_pct=f"{pnl_pct:.2f}",
+        daily_gain=str(daily),
+        daily_return_pct=f"{daily_pct:.2f}",
+        history=history,
+    )
+
+
+@router.get("/{portfolio_id}/analytics", response_model=PortfolioAnalyticsResponse)
+async def get_portfolio_analytics(
+    portfolio_id: str,
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    use_case: Annotated[GetPortfolioSummaryUseCaseType, Depends(get_get_portfolio_summary_use_case)],
+    ai_client: Annotated[AiServiceClient, Depends(get_ai_service_client)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> PortfolioAnalyticsResponse:
+    try:
+        summary = await use_case.execute(
+            PortfolioId.from_string(portfolio_id), str(current_user.user_id)
+        )
+    except PortfolioDomainError as exc:
+        raise_portfolio_exception_as_http(exc)
+        raise
+
+    active_holdings = [h for h in summary.holdings if h.market_value is not None and h.market_value.amount > 0]
+    if not active_holdings:
+        return PortfolioAnalyticsResponse(
+            portfolio_id=summary.portfolio_id,
+            status="empty",
+            message="No active priced holdings in this portfolio to analyze.",
+        )
+
+    risk_profile = "moderate"
+    try:
+        user_repo = SqlAlchemyUserRepository(session)
+        user = await user_repo.get_by_id(current_user.user_id)
+        if user and user.risk_profile:
+            risk_profile = user.risk_profile.value
+    except Exception:
+        pass
+
+    payload = {
+        "holdings": [
+            {
+                "symbol": h.symbol or str(h.instrument_id)[:8],
+                "quantity": float(h.quantity),
+                "market_value": float(h.market_value.amount),
+                "sector": h.sector or "Unknown",
+            }
+            for h in active_holdings
+        ],
+        "lookback_days": 400,
+    }
+
+    try:
+        ai_resp = await ai_client.analyze_portfolio_intelligence(payload)
+        data = (
+            ai_resp.body
+            if hasattr(ai_resp, "body")
+            else (
+                ai_resp.data
+                if hasattr(ai_resp, "data")
+                else (ai_resp if isinstance(ai_resp, dict) else {})
+            )
+        )
+        if isinstance(data, dict):
+            analytics = data.get("analytics") or {}
+            risk_metrics = data.get("risk_metrics") or {}
+            return PortfolioAnalyticsResponse(
+                portfolio_id=summary.portfolio_id,
+                status="ready",
+                health_score=analytics.get("health_score"),
+                diversification_score=analytics.get("diversification_score"),
+                risk_score=analytics.get("risk_score"),
+                risk_profile=risk_profile,
+                risk_metrics=RiskMetricsSummaryResponse(
+                    sharpe_ratio=risk_metrics.get("sharpe_ratio"),
+                    beta=risk_metrics.get("beta"),
+                    alpha_pct=risk_metrics.get("alpha_pct"),
+                    treynor_ratio=risk_metrics.get("treynor_ratio"),
+                    volatility_pct=risk_metrics.get("volatility_pct") or risk_metrics.get("standard_deviation_pct"),
+                    max_drawdown_pct=risk_metrics.get("max_drawdown_pct"),
+                    var_95_pct=risk_metrics.get("var_95_pct") or risk_metrics.get("value_at_risk_95_pct"),
+                    cvar_95_pct=risk_metrics.get("cvar_95_pct") or risk_metrics.get("conditional_value_at_risk_95_pct"),
+                ),
+            )
+    except Exception as exc:
+        return PortfolioAnalyticsResponse(
+            portfolio_id=summary.portfolio_id,
+            status="unavailable",
+            risk_profile=risk_profile,
+            message=f"AI Portfolio Analytics service is unavailable ({exc}).",
+        )
+
+    return PortfolioAnalyticsResponse(
+        portfolio_id=summary.portfolio_id,
+        status="unavailable",
+        risk_profile=risk_profile,
+        message="AI analytics could not be retrieved.",
+    )
+
+
+@router.get("/{portfolio_id}/recommendations", response_model=PortfolioRecommendationResponse)
+async def get_portfolio_recommendations(
+    portfolio_id: str,
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    use_case: Annotated[GetPortfolioSummaryUseCaseType, Depends(get_get_portfolio_summary_use_case)],
+    ai_client: Annotated[AiServiceClient, Depends(get_ai_service_client)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> PortfolioRecommendationResponse:
+    try:
+        summary = await use_case.execute(
+            PortfolioId.from_string(portfolio_id), str(current_user.user_id)
+        )
+    except PortfolioDomainError as exc:
+        raise_portfolio_exception_as_http(exc)
+        raise
+
+    active_holdings = [h for h in summary.holdings if h.market_value is not None and h.market_value.amount > 0]
+    if not active_holdings:
+        return PortfolioRecommendationResponse(
+            portfolio_id=summary.portfolio_id,
+            status="empty",
+            message="Add stock holdings to receive AI-powered allocation and rebalancing recommendations.",
+        )
+
+    risk_profile = "moderate"
+    try:
+        user_repo = SqlAlchemyUserRepository(session)
+        user = await user_repo.get_by_id(current_user.user_id)
+        if user and user.risk_profile:
+            risk_profile = user.risk_profile.value
+    except Exception:
+        pass
+
+    payload = {
+        "holdings": [
+            {
+                "symbol": h.symbol or str(h.instrument_id)[:8],
+                "quantity": float(h.quantity),
+                "market_value": float(h.market_value.amount),
+                "sector": h.sector or "Unknown",
+            }
+            for h in active_holdings
+        ],
+        "lookback_days": 400,
+    }
+
+    try:
+        ai_resp = await ai_client.analyze_portfolio_intelligence(payload)
+        data = (
+            ai_resp.body
+            if hasattr(ai_resp, "body")
+            else (
+                ai_resp.data
+                if hasattr(ai_resp, "data")
+                else (ai_resp if isinstance(ai_resp, dict) else {})
+            )
+        )
+        if isinstance(data, dict):
+            recs_raw = data.get("recommendations") or []
+            recs = [
+                RecommendationItemResponse(
+                    type=r.get("type", "recommendation"),
+                    reason=r.get("reason", ""),
+                    risk_impact=r.get("risk_impact", ""),
+                    expected_improvement=r.get("expected_improvement", ""),
+                    confidence=float(r.get("confidence", 0.0)),
+                    affected_assets=r.get("affected_assets", []),
+                )
+                for r in recs_raw
+            ]
+            opt = data.get("optimization") or {}
+            rebal_raw = opt.get("suggested_rebalancing") or []
+            rebalancing = [
+                RebalancingTargetResponse(
+                    symbol=s.get("symbol", ""),
+                    current_weight_pct=float(s.get("current_weight_pct", 0.0)),
+                    suggested_weight_pct=float(s.get("suggested_weight_pct", 0.0)),
+                    weight_delta_pct=float(s.get("weight_delta_pct") or s.get("delta_pct") or 0.0),
+                )
+                for s in rebal_raw
+            ]
+            return PortfolioRecommendationResponse(
+                portfolio_id=summary.portfolio_id,
+                status="ready",
+                overall_verdict="rebalance" if len(rebalancing) > 0 else "hold",
+                user_risk_profile=risk_profile,
+                recommendations=recs,
+                suggested_rebalancing=rebalancing,
+            )
+    except Exception as exc:
+        return PortfolioRecommendationResponse(
+            portfolio_id=summary.portfolio_id,
+            status="unavailable",
+            user_risk_profile=risk_profile,
+            message=f"AI recommendations service is currently unavailable ({exc}).",
+        )
+
+    return PortfolioRecommendationResponse(
+        portfolio_id=summary.portfolio_id,
+        status="unavailable",
+        user_risk_profile=risk_profile,
+        message="AI recommendations could not be computed.",
+    )
+

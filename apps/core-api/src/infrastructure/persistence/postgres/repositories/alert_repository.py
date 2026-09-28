@@ -10,6 +10,7 @@ from src.domain.alerts.entities import Alert
 from src.domain.alerts.repositories import AlertListFilter, AlertPageResult
 from src.domain.alerts.value_objects import AlertId, InstrumentId
 from src.infrastructure.persistence.postgres.alert_models import AlertModel
+from src.infrastructure.persistence.postgres.portfolio_models import InstrumentModel
 from src.infrastructure.persistence.postgres.repositories.alert_mappers import (
     alert_to_domain,
     alert_to_model,
@@ -99,3 +100,14 @@ class SqlAlchemyAlertRepository:
             stmt = stmt.where(AlertModel.id != exclude_alert_id.value)
         result = await self._session.execute(stmt)
         return result.scalar_one() > 0
+
+    async def list_active_symbols(self) -> tuple[str, ...]:
+        stmt = (
+            select(InstrumentModel.symbol)
+            .join(AlertModel, AlertModel.instrument_id == InstrumentModel.id)
+            .where(AlertModel.is_active.is_(True))
+            .distinct()
+        )
+        result = await self._session.execute(stmt)
+        return tuple(result.scalars().all())
+

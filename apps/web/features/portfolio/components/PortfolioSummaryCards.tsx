@@ -12,15 +12,15 @@ import { summaryKeys, usePortfolioSummary } from "../hooks/useTransactions";
 
 export interface PortfolioSummaryCardsProps {
   portfolioId: string;
-  currency: string;
+  currency?: string;
 }
 
-function formatMoney(value: string, currency: string): string {
+function formatMoney(value: string, currency: string = "USD"): string {
   const amount = Number.parseFloat(value);
 
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency,
+    currency: currency || "USD",
   }).format(amount);
 }
 
@@ -53,7 +53,7 @@ function gainColorClass(value: string): string {
  */
 export function PortfolioSummaryCards({
   portfolioId,
-  currency,
+  currency = "USD",
 }: PortfolioSummaryCardsProps) {
   const {
     data: summary,
@@ -102,29 +102,27 @@ export function PortfolioSummaryCards({
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
         {Array.from({ length: 4 }).map((_, i) => (
-          <Card
+          <div
             key={i}
-            className="h-24 animate-pulse bg-primary-50"
+            className="h-28 rounded-xl border border-cyan-500/10 bg-[#061521]/60 animate-pulse"
             aria-hidden="true"
           />
         ))}
 
-        <span className="sr-only">
-          Loading portfolio summary…
-        </span>
+        <span className="sr-only">Loading portfolio summary…</span>
       </div>
     );
   }
 
   if (isError) {
     return (
-      <Card
+      <div
         role="alert"
-        className="border-danger/40 bg-danger/5 text-danger"
+        className="rounded-xl border border-red-500/30 bg-red-950/20 p-4 text-red-400"
       >
         Failed to load portfolio summary
         {error instanceof Error ? `: ${error.message}` : "."}
-      </Card>
+      </div>
     );
   }
 
@@ -133,6 +131,15 @@ export function PortfolioSummaryCards({
   }
 
   const cards = [
+    ...(summary.total_portfolio_value !== undefined && summary.total_portfolio_value !== null
+      ? [
+          {
+            label: "Total Portfolio Value",
+            value: Number.parseFloat(summary.total_portfolio_value),
+            colorClass: "text-cyan-300",
+          },
+        ]
+      : []),
     {
       label: "Total Investment",
       value: Number.parseFloat(summary.total_investment),
@@ -141,6 +148,15 @@ export function PortfolioSummaryCards({
       label: "Current Value",
       value: Number.parseFloat(summary.current_value),
     },
+    ...(summary.cash_balance !== undefined && summary.cash_balance !== null
+      ? [
+          {
+            label: "Cash Balance",
+            value: Number.parseFloat(summary.cash_balance),
+            colorClass: "text-[#00FFC2]",
+          },
+        ]
+      : []),
     {
       label: "Profit / Loss",
       value: Number.parseFloat(summary.profit_loss),
@@ -180,78 +196,88 @@ export function PortfolioSummaryCards({
             delay: index * 0.03,
           }}
         >
-          <Card>
-            <p className="text-sm font-medium text-text-secondary">
+          <div className="relative overflow-hidden rounded-xl border border-cyan-500/20 bg-[#061521]/75 backdrop-blur-xl p-5 shadow-lg transition-all duration-300 hover:border-cyan-400/50 hover:shadow-[0_0_20px_rgba(0,240,255,0.15)] group">
+            {/* Top highlight glow */}
+            <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-50 group-hover:opacity-100 transition-opacity" />
+
+            <p className="text-xs font-mono uppercase tracking-wider text-text-secondary">
               {card.label}
             </p>
 
             <AnimatedNumber
               value={card.value}
-              format={(n) =>
-                formatMoney(n.toString(), currency)
-              }
-              className={`mt-1 block text-2xl font-semibold ${
+              format={(n) => formatMoney(n.toString(), currency)}
+              className={`mt-2 block font-mono text-2xl font-bold tracking-tight ${
                 card.colorClass ?? "text-text-primary"
               }`}
             />
 
             {card.sub && (
               <p
-                className={`text-sm ${
+                className={`mt-1 font-mono text-xs font-semibold ${
                   card.colorClass ?? ""
                 }`}
               >
                 {card.sub}
               </p>
             )}
-          </Card>
+          </div>
         </motion.div>
       ))}
 
       {summary.holdings_missing_price.length > 0 && (
-        <Card
+        <div
           role="status"
-          className="col-span-full border-warning/40 bg-warning/5 text-sm text-text-secondary"
+          className="col-span-full rounded-xl border border-amber-500/30 bg-amber-950/20 p-4 text-xs font-mono text-amber-300"
         >
-          {summary.holdings_missing_price.length} holding(s) are
-          missing current price data and are excluded from Current
-          Value, Unrealized Gain, Allocation %, and Daily Gain/Loss.
-        </Card>
+          ⚠ {summary.holdings_missing_price.length} holding(s) are missing current
+          price data and are excluded from calculations.
+        </div>
       )}
 
-      {summary.sector_allocation &&
-        summary.sector_allocation.length > 0 && (
-          <Card className="col-span-full">
-            <p className="text-sm font-medium text-text-secondary">
-              Sector Allocation
-            </p>
+      {summary.sector_allocation && summary.sector_allocation.length > 0 && (
+        <div className="col-span-full rounded-xl border border-cyan-500/20 bg-[#061521]/75 backdrop-blur-xl p-5 shadow-lg">
+          <div className="flex items-center justify-between border-b border-cyan-500/15 pb-3">
+            <h4 className="text-xs font-mono uppercase tracking-widest text-cyan-400">
+              Sector Allocation Telemetry
+            </h4>
+            <span className="text-[11px] font-mono text-text-secondary">
+              {summary.sector_allocation.length} Active Sectors
+            </span>
+          </div>
 
-            <ul className="mt-2 space-y-1">
-              {summary.sector_allocation.map((entry) => (
-                <li
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {summary.sector_allocation.map((entry) => {
+              const pct = Number.parseFloat(entry.allocation_pct);
+              return (
+                <div
                   key={entry.sector}
-                  className="flex items-center justify-between text-sm"
+                  className="rounded-lg border border-cyan-500/10 bg-[#030e18]/60 p-3"
                 >
-                  <span className="text-text-primary">
-                    {entry.sector}
-                  </span>
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="font-semibold text-text-primary">
+                      {entry.sector}
+                    </span>
+                    <span className="text-cyan-300">{pct.toFixed(1)}%</span>
+                  </div>
 
-                  <span className="text-text-secondary">
-                    {formatMoney(
-                      entry.market_value,
-                      currency,
-                    )}{" "}
-                    (
-                    {Number.parseFloat(
-                      entry.allocation_pct,
-                    ).toFixed(1)}
-                    %)
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )}
+                  {/* Neon progress bar */}
+                  <div className="mt-2 h-1.5 w-full rounded-full bg-cyan-950/40 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-[#00FFC2] shadow-[0_0_8px_rgba(0,240,255,0.6)]"
+                      style={{ width: `${Math.min(pct, 100)}%` }}
+                    />
+                  </div>
+
+                  <p className="mt-1.5 text-right font-mono text-[10px] text-text-secondary">
+                    {formatMoney(entry.market_value, currency)}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

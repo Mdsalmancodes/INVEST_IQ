@@ -23,6 +23,7 @@ class PortfolioIntelligenceHoldingRequest(BaseModel):
 class PortfolioIntelligenceRequest(BaseModel):
     holdings: list[PortfolioIntelligenceHoldingRequest] = Field(..., min_length=1)
     lookback_days: int = Field(default=400, ge=30, le=2000)
+    benchmark_symbol: str | None = Field(default=None, max_length=20)
 
 
 # --- Analytics ---

@@ -102,6 +102,12 @@ class Alert:
 
     def reactivate(self) -> None:
         self.is_active = True
+        self.triggered_at = None
+
+    def reset_trigger(self) -> None:
+        """Resets the trigger timestamp when the condition has cleared,
+        rearming a recurring alert to fire the next time condition is met."""
+        self.triggered_at = None
 
     def update_condition(
         self,

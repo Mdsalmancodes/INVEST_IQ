@@ -22,10 +22,13 @@ from datetime import datetime
 from decimal import Decimal
 from typing import cast
 
+from observability import get_logger
 from redis.asyncio import Redis
 
 from src.application.market_data.provider import QuoteResult
 from src.domain.market_data.value_objects import Price
+
+logger = get_logger(__name__)
 
 _QUOTE_KEY_PREFIX = "market_data:quote:"
 _QUOTE_TTL_SECONDS = 30
@@ -40,36 +43,37 @@ class MarketDataCache:
         self._redis = redis
 
     async def get_quote(self, symbol: str) -> QuoteResult | None:
-        # redis-py's type stubs resolve hgetall/hset/expire's return type
-        # ambiguously between the sync and async client overloads (a
-        # known stub gap — get/incr/delete/ttl, used elsewhere in this
-        # codebase, resolve correctly; only the hash-map methods don't).
-        # cast() documents precisely what's actually true at runtime
-        # (this is the asyncio Redis client, always awaitable) rather than
-        # a blanket per-line `# type: ignore` that would also hide a
-        # genuine future error.
-        raw = await cast(Awaitable[dict[str, str]], self._redis.hgetall(_quote_key(symbol)))
-        if not raw:
+        try:
+            raw = await cast(Awaitable[dict[str, str]], self._redis.hgetall(_quote_key(symbol)))
+            if not raw:
+                return None
+            return QuoteResult(
+                symbol=raw["symbol"],
+                price=Price(Decimal(raw["price"])),
+                previous_close=(
+                    Price(Decimal(raw["previous_close"])) if raw.get("previous_close") else None
+                ),
+                as_of=datetime.fromisoformat(raw["as_of"]),
+                source=raw["source"],
+            )
+        except Exception as exc:
+            logger.warning("market_data.cache.get_quote_failed", symbol=symbol, error=str(exc))
             return None
-        return QuoteResult(
-            symbol=raw["symbol"],
-            price=Price(Decimal(raw["price"])),
-            previous_close=(
-                Price(Decimal(raw["previous_close"])) if raw.get("previous_close") else None
-            ),
-            as_of=datetime.fromisoformat(raw["as_of"]),
-            source=raw["source"],
-        )
 
     async def set_quote(self, quote: QuoteResult) -> None:
-        key = _quote_key(quote.symbol)
-        mapping = {
-            "symbol": quote.symbol,
-            "price": str(quote.price.amount),
-            "as_of": quote.as_of.isoformat(),
-            "source": quote.source,
-        }
-        if quote.previous_close is not None:
-            mapping["previous_close"] = str(quote.previous_close.amount)
-        await cast(Awaitable[int], self._redis.hset(key, mapping=mapping))
-        await cast(Awaitable[bool], self._redis.expire(key, _QUOTE_TTL_SECONDS))
+        try:
+            key = _quote_key(quote.symbol)
+            mapping = {
+                "symbol": quote.symbol,
+                "price": str(quote.price.amount),
+                "as_of": quote.as_of.isoformat(),
+                "source": quote.source,
+            }
+            if quote.previous_close is not None:
+                mapping["previous_close"] = str(quote.previous_close.amount)
+            await cast(Awaitable[int], self._redis.hset(key, mapping=mapping))
+            await cast(Awaitable[bool], self._redis.expire(key, _QUOTE_TTL_SECONDS))
+        except Exception as exc:
+            logger.warning(
+                "market_data.cache.set_quote_failed", symbol=quote.symbol, error=str(exc)
+            )

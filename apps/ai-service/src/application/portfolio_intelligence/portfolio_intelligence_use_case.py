@@ -53,6 +53,7 @@ from src.application.portfolio_intelligence.analytics_service import (
 )
 from src.application.portfolio_intelligence.data import (
     PortfolioHoldingInput,
+    fetch_benchmark_returns,
     fetch_holdings_returns,
 )
 from src.application.portfolio_intelligence.monte_carlo_service import (
@@ -159,7 +160,7 @@ class PortfolioIntelligenceUseCase:
     def __init__(
         self,
         market_data_repository: MarketDataRepository,
-        ai_portfolio_engine_service: AiPortfolioEngineService,
+        ai_portfolio_engine_service: AiPortfolioEngineService | None = None,
         analytics_service: AnalyticsService | None = None,
         risk_metrics_service: RiskMetricsService | None = None,
         optimization_service: OptimizationService | None = None,
@@ -231,13 +232,15 @@ class PortfolioIntelligenceUseCase:
         self,
         holdings: list[PortfolioHoldingInput],
         lookback_days: int = 400,
+        benchmark_symbol: str | None = None,
     ) -> PortfolioIntelligenceResult:
         """
         Execute the complete Phase 10 portfolio-intelligence pipeline.
 
         The market data is fetched once and shared between the
         analytics, risk, AI, optimization, and recommendation
-        stages.
+        stages. Real historical benchmark returns are fetched and
+        passed to RiskMetricsService for CAPM Beta, Alpha, and Treynor Ratio.
         """
 
         # ------------------------------------------------------------------
@@ -271,6 +274,25 @@ class PortfolioIntelligenceUseCase:
         )
 
         # ------------------------------------------------------------------
+        # BENCHMARK RETURNS (REAL HISTORICAL DATA)
+        # ------------------------------------------------------------------
+
+        target_benchmark = benchmark_symbol
+        if target_benchmark is None:
+            # Auto-detect market index: Indian equities (.NS / .BO) -> ^NSEI (NIFTY 50); else ^GSPC (S&P 500)
+            has_indian_equity = any(
+                h.symbol.upper().endswith(".NS") or h.symbol.upper().endswith(".BO")
+                for h in holdings
+            )
+            target_benchmark = "^NSEI" if has_indian_equity else "^GSPC"
+
+        benchmark_returns = None
+        if target_benchmark and target_benchmark.upper() != "NONE":
+            benchmark_returns = await fetch_benchmark_returns(
+                self._market_data_repository, target_benchmark, lookback_days
+            )
+
+        # ------------------------------------------------------------------
         # ANALYTICS
         # ------------------------------------------------------------------
 
@@ -283,21 +305,33 @@ class PortfolioIntelligenceUseCase:
         # ------------------------------------------------------------------
 
         risk_metrics = self._risk_metrics_service.compute(
-            data
+            data, benchmark_daily_returns=benchmark_returns
         )
 
         # ------------------------------------------------------------------
         # AI PORTFOLIO ENGINE
         # ------------------------------------------------------------------
 
-        ai_predictions = (
-            await self._ai_portfolio_engine_service.compute(
-                data=data,
-                analytics=analytics,
-                risk_metrics=risk_metrics,
-                bars_by_symbol=bars_by_symbol,
+        ai_predictions: AiPortfolioPredictions
+        if self._ai_portfolio_engine_service is not None:
+            ai_predictions = (
+                await self._ai_portfolio_engine_service.compute(
+                    data=data,
+                    analytics=analytics,
+                    risk_metrics=risk_metrics,
+                    bars_by_symbol=bars_by_symbol,
+                )
             )
-        )
+        else:
+            ai_predictions = AiPortfolioPredictions(
+                expected_return_pct=0.0,
+                portfolio_risk_prediction=50.0,
+                investment_health_prediction=50.0,
+                market_exposure_pct=50.0,
+                sector_risk=(),
+                portfolio_stability_score=50.0,
+                portfolio_confidence_score=50.0,
+            )
 
         # ------------------------------------------------------------------
         # PORTFOLIO OPTIMIZATION

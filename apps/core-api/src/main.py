@@ -109,6 +109,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Redis so RealtimeService (any instance) fans it out — see that
     # module's own docstring for why this is a polling loop rather than a
     # Celery task or a genuinely continuous streaming feed.
+    async def _get_active_alert_symbols() -> frozenset[str]:
+        async with get_committing_session_scope() as session:
+            repo = SqlAlchemyAlertRepository(session)  # type: ignore[arg-type]
+            symbols = await repo.list_active_symbols()
+            return frozenset(symbols)
+
     market_data_streaming_service = MarketDataStreamingService(
         connection_manager=get_connection_manager(),
         redis_broker=RedisBroker(get_redis_clients().broker),
@@ -121,6 +127,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         market_data_cache=MarketDataCache(get_redis_clients().cache),
         market_status_use_case=GetMarketStatusUseCase(),
         poll_interval_seconds=settings.realtime_market_data_poll_interval_seconds,
+        active_symbols_provider=_get_active_alert_symbols,
     )
     market_data_streaming_service.start()
 

@@ -3,658 +3,179 @@
 @tailwind utilities;
 
 /*
- * INVEST IQ — Intelligence Terminal Design System
+ * Semantic theme CSS variables — Document 2 §6.3a. Tailwind's `dark:`
+ * strategy + these variable overrides are what make theme switching a
+ * variable swap, not a component rewrite. Values mirror
+ * packages/ui/src/tokens/colors.ts's semanticTokens — kept in sync
+ * manually for now (Phase 1); a build-time codegen step from the token
+ * file is a reasonable Phase 5 polish item, not required now.
  *
- * Visual direction:
- * - Graphite financial-terminal foundation
- * - Electric mint investment signal
- * - Restrained red / amber market states
- * - Cyan AI accent
- * - Fine technical grid
- * - Minimal shadows
- * - No decorative purple gradients
- * - No default glassmorphism-heavy presentation
- *
- * Existing semantic Tailwind classes remain supported:
- * bg-background
- * bg-surface
- * text-text-primary
- * text-text-secondary
- * text-primary
- * text-success
- * text-danger
- * text-warning
+ * The `.dark` variable overrides below are defined but currently
+ * unreachable — no theme-toggle mechanism (next-themes or otherwise) is
+ * wired up yet to ever add a `dark` class to <html>. Kept as forward-
+ * looking/inert scaffolding rather than removed, since deleting them
+ * would just have to be redone identically whenever a real dark-mode
+ * toggle is built; audited and confirmed not itself a bug.
  */
-
-/* ============================================================
-   CORE THEME
-   ============================================================ */
-
 :root {
-  /* Base surfaces */
-  --color-background: #090b0f;
-  --color-surface: #11151b;
+  --color-background: #02070D;
+  --color-surface: rgba(6, 21, 33, 0.75);
+  --color-text-primary: #F1F9FD;
+  --color-text-secondary: #7EA2B6;
+  --color-primary: #00F0FF;
+  --color-success: #00FFC2;
+  --color-danger: #FF3366;
 
-  /* Typography */
-  --color-text-primary: #f2f5f7;
-  --color-text-secondary: #8d96a3;
-
-  /* INVEST IQ brand signal */
-  --color-primary: #8cf5c2;
-
-  /* Market states */
-  --color-success: #4ade80;
-  --color-danger: #f05252;
-  --color-warning: #eab75a;
-
-  /* AI accent */
-  --color-ai: #65d9ff;
-
-  /* Terminal surfaces */
-  --terminal-panel: #0e1217;
-  --terminal-panel-raised: #151a21;
-  --terminal-panel-hover: #191f27;
-
-  /* Borders */
-  --terminal-border: rgba(255, 255, 255, 0.075);
-  --terminal-border-strong: rgba(255, 255, 255, 0.12);
-  --terminal-border-active: rgba(140, 245, 194, 0.35);
-
-  /* Signal backgrounds */
-  --signal-positive-bg: rgba(74, 222, 128, 0.08);
-  --signal-negative-bg: rgba(240, 82, 82, 0.08);
-  --signal-neutral-bg: rgba(234, 183, 90, 0.08);
-  --signal-ai-bg: rgba(101, 217, 255, 0.08);
-
-  /* Legacy glass compatibility */
-  --glass-bg: rgba(17, 21, 27, 0.92);
-  --glass-bg-strong: rgba(21, 26, 33, 0.97);
-  --glass-border: rgba(255, 255, 255, 0.075);
-  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
-
-  /* Background grid */
-  --terminal-grid:
-    linear-gradient(
-      rgba(255, 255, 255, 0.018) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.018) 1px,
-      transparent 1px
-    );
-
-  --gradient-wash: none;
+  /* Glassmorphism tokens — cybernetic obsidian/cyan theme */
+  --glass-bg: rgba(6, 21, 33, 0.65);
+  --glass-bg-strong: rgba(9, 28, 44, 0.85);
+  --glass-border: rgba(0, 240, 255, 0.18);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 240, 255, 0.08);
+  --gradient-wash: radial-gradient(circle at 15% 0%, rgba(0, 240, 255, 0.12), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(0, 255, 194, 0.08), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(0, 168, 181, 0.06), transparent 50%);
 }
-
-/*
- * Dark class retained for compatibility with the existing
- * class-based theme architecture.
- *
- * INVEST IQ intentionally uses the terminal theme as its
- * primary experience.
- */
 
 .dark {
-  --color-background: #090b0f;
-  --color-surface: #11151b;
+  --color-background: #02070D;
+  --color-surface: rgba(6, 21, 33, 0.75);
+  --color-text-primary: #F1F9FD;
+  --color-text-secondary: #7EA2B6;
+  --color-primary: #00F0FF;
+  --color-success: #00FFC2;
+  --color-danger: #FF3366;
 
-  --color-text-primary: #f2f5f7;
-  --color-text-secondary: #8d96a3;
-
-  --color-primary: #8cf5c2;
-  --color-success: #4ade80;
-  --color-danger: #f05252;
-  --color-warning: #eab75a;
-  --color-ai: #65d9ff;
-
-  --terminal-panel: #0e1217;
-  --terminal-panel-raised: #151a21;
-  --terminal-panel-hover: #191f27;
-
-  --terminal-border: rgba(255, 255, 255, 0.075);
-  --terminal-border-strong: rgba(255, 255, 255, 0.12);
-  --terminal-border-active: rgba(140, 245, 194, 0.35);
-
-  --signal-positive-bg: rgba(74, 222, 128, 0.08);
-  --signal-negative-bg: rgba(240, 82, 82, 0.08);
-  --signal-neutral-bg: rgba(234, 183, 90, 0.08);
-  --signal-ai-bg: rgba(101, 217, 255, 0.08);
-
-  --glass-bg: rgba(17, 21, 27, 0.92);
-  --glass-bg-strong: rgba(21, 26, 33, 0.97);
-  --glass-border: rgba(255, 255, 255, 0.075);
-  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
-
-  --gradient-wash: none;
-}
-
-/* ============================================================
-   GLOBAL DOCUMENT
-   ============================================================ */
-
-html {
-  background: var(--color-background);
-  color-scheme: dark;
-  scroll-behavior: smooth;
+  --glass-bg: rgba(6, 21, 33, 0.65);
+  --glass-bg-strong: rgba(9, 28, 44, 0.85);
+  --glass-border: rgba(0, 240, 255, 0.22);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), 0 0 24px rgba(0, 240, 255, 0.12);
+  --gradient-wash: radial-gradient(circle at 15% 0%, rgba(0, 240, 255, 0.15), transparent 50%),
+    radial-gradient(circle at 85% 20%, rgba(0, 255, 194, 0.10), transparent 45%),
+    radial-gradient(circle at 50% 100%, rgba(0, 168, 181, 0.08), transparent 50%);
 }
 
 body {
-  min-height: 100vh;
-  margin: 0;
-
   background-color: var(--color-background);
-  background-image: var(--terminal-grid);
-  background-size: 32px 32px;
+  background-image: var(--gradient-wash);
   background-attachment: fixed;
-
   color: var(--color-text-primary);
-
-  /*
-   * Financial interfaces benefit from a clean system stack.
-   * Avoid excessive rounded / playful visual treatment.
-   */
-  font-feature-settings:
-    "cv02" 1,
-    "cv03" 1,
-    "cv04" 1,
-    "cv11" 1;
-
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
 }
 
-/* ============================================================
-   SELECTION
-   ============================================================ */
-
-::selection {
-  background: rgba(140, 245, 194, 0.22);
-  color: #ffffff;
-}
-
-/* ============================================================
-   SCROLLBAR
-   ============================================================ */
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #303740 transparent;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #303740;
-  border-radius: 999px;
-  border: 2px solid var(--color-background);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #46505b;
-}
-
-/* ============================================================
-   FOCUS
-   ============================================================ */
-
-:focus-visible {
-  outline: 2px solid rgba(140, 245, 194, 0.75);
-  outline-offset: 3px;
-}
-
-/* ============================================================
-   LINKS
-   ============================================================ */
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* ============================================================
-   TERMINAL PANEL SYSTEM
-   ============================================================ */
-
-.terminal-panel {
-  background: var(--terminal-panel);
-  border: 1px solid var(--terminal-border);
-  border-radius: 14px;
-}
-
-.terminal-panel-raised {
-  background: var(--terminal-panel-raised);
-  border: 1px solid var(--terminal-border);
-  border-radius: 14px;
-  box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.16),
-    0 1px 0 rgba(255, 255, 255, 0.025) inset;
-}
-
-.terminal-panel-interactive {
-  background: var(--terminal-panel);
-  border: 1px solid var(--terminal-border);
-  border-radius: 14px;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    transform 180ms ease;
-}
-
-.terminal-panel-interactive:hover {
-  background: var(--terminal-panel-hover);
-  border-color: var(--terminal-border-strong);
-  transform: translateY(-1px);
-}
-
-/* ============================================================
-   TERMINAL DIVIDERS
-   ============================================================ */
-
-.terminal-divider {
-  height: 1px;
-  width: 100%;
-  background: var(--terminal-border);
-}
-
-.terminal-divider-strong {
-  height: 1px;
-  width: 100%;
-  background: var(--terminal-border-strong);
-}
-
-/* ============================================================
-   DATA / MARKET TYPOGRAPHY
-   ============================================================ */
-
-.data-value {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.025em;
-}
-
-.data-mono {
-  font-family:
-    "SFMono-Regular",
-    "Cascadia Code",
-    "Roboto Mono",
-    Consolas,
-    "Liberation Mono",
-    monospace;
-
-  font-variant-numeric: tabular-nums;
-}
-
-.data-label {
-  color: var(--color-text-secondary);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.11em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-/* ============================================================
-   INVEST IQ BRAND MARK
-   ============================================================ */
-
-.iq-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 30px;
-  height: 30px;
-
-  border: 1px solid rgba(140, 245, 194, 0.35);
-  border-radius: 8px;
-
-  background:
-    linear-gradient(
-      145deg,
-      rgba(140, 245, 194, 0.14),
-      rgba(140, 245, 194, 0.035)
-    );
-
-  color: var(--color-primary);
-
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-
-  box-shadow:
-    0 0 0 1px rgba(140, 245, 194, 0.025) inset,
-    0 0 24px rgba(140, 245, 194, 0.035);
-}
-
-/* ============================================================
-   MARKET SIGNAL STATES
-   ============================================================ */
-
-.signal-positive {
-  color: var(--color-success);
-}
-
-.signal-negative {
-  color: var(--color-danger);
-}
-
-.signal-neutral {
-  color: var(--color-warning);
-}
-
-.signal-ai {
-  color: var(--color-ai);
-}
-
-.signal-positive-bg {
-  background: var(--signal-positive-bg);
-  border-color: rgba(74, 222, 128, 0.18);
-}
-
-.signal-negative-bg {
-  background: var(--signal-negative-bg);
-  border-color: rgba(240, 82, 82, 0.18);
-}
-
-.signal-neutral-bg {
-  background: var(--signal-neutral-bg);
-  border-color: rgba(234, 183, 90, 0.18);
-}
-
-.signal-ai-bg {
-  background: var(--signal-ai-bg);
-  border-color: rgba(101, 217, 255, 0.18);
-}
-
-/* ============================================================
-   LIVE INDICATOR
-   ============================================================ */
-
-.live-indicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-
-  color: var(--color-text-secondary);
-
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.live-indicator::before {
-  content: "";
-
-  width: 6px;
-  height: 6px;
-
-  border-radius: 999px;
-  background: var(--color-success);
-
-  box-shadow:
-    0 0 0 3px rgba(74, 222, 128, 0.08),
-    0 0 12px rgba(74, 222, 128, 0.3);
-
-  animation: live-pulse 2s ease-in-out infinite;
-}
-
-@keyframes live-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.45;
-  }
-}
-
-/* ============================================================
-   SUBTLE TERMINAL GLOW
-   ============================================================ */
-
-.terminal-glow {
-  box-shadow:
-    0 0 0 1px rgba(140, 245, 194, 0.04),
-    0 0 40px rgba(140, 245, 194, 0.025);
-}
-
-/* ============================================================
-   ACTIVE NAVIGATION
-   ============================================================ */
-
-.nav-terminal-active {
-  position: relative;
-  color: var(--color-text-primary);
-}
-
-.nav-terminal-active::after {
-  content: "";
-
-  position: absolute;
-  left: 50%;
-  bottom: -1px;
-
-  width: 18px;
-  height: 2px;
-
-  transform: translateX(-50%);
-
-  border-radius: 999px;
-
-  background: var(--color-primary);
-  box-shadow: 0 0 10px rgba(140, 245, 194, 0.3);
-}
-
-/* ============================================================
-   INPUTS
-   ============================================================ */
-
-.terminal-input {
-  width: 100%;
-
-  border: 1px solid var(--terminal-border);
-  border-radius: 10px;
-
-  background: #0b0f14;
-  color: var(--color-text-primary);
-
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    background-color 160ms ease;
-}
-
-.terminal-input::placeholder {
-  color: #59636f;
-}
-
-.terminal-input:hover {
-  border-color: var(--terminal-border-strong);
-}
-
-.terminal-input:focus {
-  border-color: rgba(140, 245, 194, 0.4);
-  background: #0d1116;
-
-  outline: none;
-
-  box-shadow:
-    0 0 0 3px rgba(140, 245, 194, 0.06);
-}
-
-/* ============================================================
-   BUTTON FEEL
-   ============================================================ */
-
-.terminal-button {
-  transition:
-    transform 160ms ease,
-    background-color 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.terminal-button:hover {
-  transform: translateY(-1px);
-}
-
-.terminal-button:active {
-  transform: translateY(0);
-}
-
-/* ============================================================
-   CHART CONTAINER
-   ============================================================ */
-
-.chart-shell {
-  position: relative;
-
-  overflow: hidden;
-
-  border: 1px solid var(--terminal-border);
-  border-radius: 14px;
-
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.018),
-      transparent 45%
-    ),
-    var(--terminal-panel);
-}
-
-/* ============================================================
-   SCAN / DATA UPDATE ANIMATION
-   ============================================================ */
-
-.data-update {
-  animation: data-update 500ms ease-out;
-}
-
-@keyframes data-update {
-  from {
-    opacity: 0.45;
-    transform: translateY(2px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* ============================================================
-   LOADING SHIMMER
-   ============================================================ */
-
-.terminal-skeleton {
-  position: relative;
-  overflow: hidden;
-
-  background: #171c22;
-}
-
-.terminal-skeleton::after {
-  content: "";
-
-  position: absolute;
-  inset: 0;
-
-  transform: translateX(-100%);
-
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.035),
-    transparent
-  );
-
-  animation: terminal-shimmer 1.5s infinite;
-}
-
-@keyframes terminal-shimmer {
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-/* ============================================================
-   LEGACY GLASS COMPATIBILITY
-   ============================================================
-
-   Existing components currently use `.glass`.
-   We keep the class so those components continue working,
-   but it is now a restrained terminal surface rather than
-   purple glassmorphism.
+/*
+ * Glassmorphism utilities — translucent cyber surfaces + backdrop blur + cyan-tinted glow
  */
-
 .glass {
-  background: var(--glass-bg);
-
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
   border: 1px solid var(--glass-border);
-
   box-shadow: var(--glass-shadow);
-
-  /*
-   * Deliberately restrained.
-   * The new design should not look like a glassmorphism template.
-   */
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 .glass-strong {
-  background: var(--glass-bg-strong);
-
+  background-color: var(--glass-bg-strong);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--glass-border);
-
   box-shadow: var(--glass-shadow);
-
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
-/* ============================================================
-   REDUCED MOTION
-   ============================================================ */
+/* Cybernetic Neon Utilities */
+.glow-cyan {
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.35), 0 0 40px rgba(0, 240, 255, 0.15);
+}
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+.glow-text-cyan {
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.6), 0 0 24px rgba(0, 240, 255, 0.3);
+}
+
+.glow-teal {
+  box-shadow: 0 0 20px rgba(0, 255, 194, 0.35), 0 0 40px rgba(0, 255, 194, 0.15);
+}
+
+.glow-text-teal {
+  text-shadow: 0 0 12px rgba(0, 255, 194, 0.6), 0 0 24px rgba(0, 255, 194, 0.3);
+}
+
+.cyber-panel {
+  background: linear-gradient(135deg, rgba(6, 21, 33, 0.85) 0%, rgba(3, 13, 20, 0.92) 100%);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  backdrop-filter: blur(20px);
+  position: relative;
+  overflow: hidden;
+}
+
+.cyber-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.8), rgba(0, 255, 194, 0.8), transparent);
+}
+
+.cyber-grid {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+}
+
+/* Cybernetic Features & Holographic Card Utilities */
+@keyframes holoFloat {
+  0%, 100% {
+    transform: translateY(0px);
   }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  50% {
+    transform: translateY(-4px);
   }
 }
 
-/* ============================================================
-   MOBILE
-   ============================================================ */
-
-@media (max-width: 767px) {
-  body {
-    background-size: 28px 28px;
+@keyframes neonPulseGlow {
+  0%, 100% {
+    opacity: 0.65;
+    filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.3));
   }
-
-  .terminal-panel,
-  .terminal-panel-raised,
-  .terminal-panel-interactive,
-  .chart-shell {
-    border-radius: 12px;
+  50% {
+    opacity: 0.95;
+    filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.6));
   }
 }
+
+@keyframes candleGlow {
+  0%, 100% {
+    opacity: 0.14;
+  }
+  50% {
+    opacity: 0.22;
+  }
+}
+
+.animate-holo-float {
+  animation: holoFloat 6s ease-in-out infinite;
+}
+
+.animate-neon-pulse {
+  animation: neonPulseGlow 4s ease-in-out infinite;
+}
+
+.animate-candle-glow {
+  animation: candleGlow 8s ease-in-out infinite;
+}
+
+.neon-card {
+  background: linear-gradient(145deg, rgba(6, 21, 33, 0.72) 0%, rgba(2, 10, 18, 0.85) 100%);
+  border: 1px solid rgba(0, 240, 255, 0.24);
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.7), 0 0 20px -3px rgba(0, 240, 255, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neon-card:hover {
+  border-color: rgba(0, 240, 255, 0.65);
+  box-shadow: 0 16px 40px -5px rgba(0, 0, 0, 0.8), 0 0 32px 0px rgba(0, 240, 255, 0.28);
+  transform: translateY(-4px);
+}

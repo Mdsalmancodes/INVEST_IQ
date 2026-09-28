@@ -212,8 +212,9 @@ async def get_corporate_actions(
 @router.get("/market/status", response_model=MarketStatusResponse)
 async def get_market_status(
     use_case: Annotated[GetMarketStatusUseCase, Depends(get_get_market_status_use_case)],
+    exchange: Annotated[str | None, Query()] = None,
 ) -> MarketStatusResponse:
-    result = use_case.execute()
+    result = use_case.execute(exchange=exchange)
     return MarketStatusResponse(
         is_open=result.is_open,
         session=result.session,

@@ -57,6 +57,13 @@ class AlertRepository(Protocol):
         alerts in one query."""
         ...
 
+    async def list_active_symbols(self) -> tuple[str, ...]:
+        """Returns every distinct instrument symbol that currently has at
+        least one active alert, allowing MarketDataStreamingService to keep
+        realtime price ticks flowing for those symbols without requiring
+        an open WebSocket client."""
+        ...
+
     async def delete(self, alert_id: AlertId) -> None: ...
 
     async def exists_duplicate(

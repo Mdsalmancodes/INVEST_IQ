@@ -1,8 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@investiq/ui";
 import { type ForgotPasswordFormValues, forgotPasswordSchema } from "@investiq/validation";
+import { ArrowRight, Loader2, Mail } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -24,9 +24,6 @@ export function ForgotPasswordForm() {
     setServerError(null);
     setSuccessMessage(null);
     try {
-      // Response is identical whether or not the account exists (Document 6
-      // §15.1 enumeration mitigation) — the UI always shows the same
-      // success message regardless of the backend's internal outcome.
       const result = await authApi.requestPasswordReset(values.email);
       setSuccessMessage(result.message);
     } catch (error) {
@@ -45,51 +42,81 @@ export function ForgotPasswordForm() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
         role="status"
-        className="w-full max-w-sm rounded-md bg-accent-emerald/10 px-4 py-3 text-sm text-accent-emerald"
+        className="w-full rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-4 text-xs text-emerald-300 backdrop-blur-md text-center"
       >
-        {successMessage}
+        <p className="font-semibold text-emerald-400 mb-1">Check your inbox</p>
+        <p>{successMessage}</p>
       </motion.div>
     );
   }
 
   return (
-    <motion.form
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+    <form
       onSubmit={handleSubmit(onSubmit)}
-      className="flex w-full max-w-sm flex-col gap-4"
+      className="flex w-full flex-col gap-4"
       noValidate
     >
-      <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="text-sm font-medium text-text-primary">
-          Email
+      <div className="flex flex-col gap-1.5">
+        <label
+          htmlFor="email"
+          className="text-xs font-semibold tracking-wider uppercase text-slate-300"
+        >
+          Email Address
         </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          className="h-11 rounded-md border border-primary-100 bg-surface px-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          aria-invalid={errors.email ? "true" : "false"}
-          aria-describedby={errors.email ? "email-error" : undefined}
-          {...register("email")}
-        />
+        <div className="group relative flex items-center">
+          <Mail
+            className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400 transition-colors duration-200 group-focus-within:text-cyan-400"
+            aria-hidden="true"
+          />
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="investor@investiq.ai"
+            className={`h-11 w-full rounded-xl border bg-[#02070D]/75 pl-10 pr-3 text-sm text-slate-100 placeholder-slate-500 backdrop-blur-md transition-all duration-200 focus:outline-none ${
+              errors.email
+                ? "border-rose-500/80 focus:border-rose-400 focus:ring-1 focus:ring-rose-400/50 shadow-[0_0_12px_rgba(244,63,94,0.2)]"
+                : "border-slate-700/70 hover:border-slate-600 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50 focus:shadow-[0_0_15px_rgba(0,240,255,0.2)]"
+            }`}
+            aria-invalid={errors.email ? "true" : "false"}
+            aria-describedby={errors.email ? "email-error" : undefined}
+            {...register("email")}
+          />
+        </div>
         {errors.email && (
-          <p id="email-error" role="alert" className="text-sm text-danger">
+          <p id="email-error" role="alert" className="text-xs font-medium text-rose-400">
             {errors.email.message}
           </p>
         )}
       </div>
 
       {serverError && (
-        <p role="alert" className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">
-          {serverError}
-        </p>
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-950/30 p-3 text-xs text-rose-300 backdrop-blur-md"
+        >
+          <span className="shrink-0 text-rose-400 font-bold">✕</span>
+          <p>{serverError}</p>
+        </div>
       )}
 
-      <Button type="submit" disabled={isSubmitting} className="mt-2">
-        {isSubmitting ? "Sending…" : "Send reset link"}
-      </Button>
-    </motion.form>
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="group relative mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-teal-400 text-slate-950 font-bold text-sm tracking-wide shadow-[0_0_20px_rgba(0,240,255,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_30px_rgba(0,240,255,0.55)] active:translate-y-0 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none disabled:hover:translate-y-0"
+      >
+        {isSubmitting ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin text-slate-950" />
+            <span>SENDING RESET LINK…</span>
+          </>
+        ) : (
+          <>
+            <span>SEND RESET LINK</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+          </>
+        )}
+      </button>
+    </form>
   );
 }

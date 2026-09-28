@@ -1,9 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@investiq/ui";
 import { type RegisterFormValues, registerSchema } from "@investiq/validation";
-import { motion } from "motion/react";
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, User } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -14,8 +14,18 @@ export interface RegisterFormProps {
   onSuccess: (email: string) => void;
 }
 
+/**
+ * RegisterForm — Premium obsidian fintech registration form.
+ * Full Name, Email, Password, Confirm Password, Password Strength Meter,
+ * Terms of Service agreement checkbox, and cybernetic action button.
+ */
 export function RegisterForm({ onSuccess }: RegisterFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(true);
+  const [termsError, setTermsError] = useState<string | null>(null);
+
   const {
     register,
     handleSubmit,
@@ -29,6 +39,13 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
 
   const onSubmit = async (values: RegisterFormValues) => {
     setServerError(null);
+    setTermsError(null);
+
+    if (!agreeTerms) {
+      setTermsError("You must agree to the Terms of Service and Privacy Policy.");
+      return;
+    }
+
     try {
       await authApi.register({
         email: values.email,
@@ -46,104 +63,243 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
   };
 
   return (
-    <motion.form
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+    <form
       onSubmit={handleSubmit(onSubmit)}
-      className="flex w-full max-w-sm flex-col gap-4"
+      className="flex w-full flex-col gap-3.5"
       noValidate
     >
+      {/* Full Name */}
       <div className="flex flex-col gap-1">
-        <label htmlFor="fullName" className="text-sm font-medium text-text-primary">
-          Full name
+        <label
+          htmlFor="fullName"
+          className="text-xs font-semibold tracking-wider uppercase text-slate-300"
+        >
+          Full Name
         </label>
-        <input
-          id="fullName"
-          type="text"
-          autoComplete="name"
-          className="h-11 rounded-md border border-primary-100 bg-surface px-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          aria-invalid={errors.fullName ? "true" : "false"}
-          aria-describedby={errors.fullName ? "fullName-error" : undefined}
-          {...register("fullName")}
-        />
+        <div className="group relative flex items-center">
+          <User
+            className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400 transition-colors duration-200 group-focus-within:text-cyan-400"
+            aria-hidden="true"
+          />
+          <input
+            id="fullName"
+            type="text"
+            autoComplete="name"
+            placeholder="Jane Investor"
+            className={`h-10 w-full rounded-xl border bg-[#02070D]/75 pl-10 pr-3 text-sm text-slate-100 placeholder-slate-500 backdrop-blur-md transition-all duration-200 focus:outline-none ${
+              errors.fullName
+                ? "border-rose-500/80 focus:border-rose-400 focus:ring-1 focus:ring-rose-400/50 shadow-[0_0_12px_rgba(244,63,94,0.2)]"
+                : "border-slate-700/70 hover:border-slate-600 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50 focus:shadow-[0_0_15px_rgba(0,240,255,0.2)]"
+            }`}
+            aria-invalid={errors.fullName ? "true" : "false"}
+            aria-describedby={errors.fullName ? "fullName-error" : undefined}
+            {...register("fullName")}
+          />
+        </div>
         {errors.fullName && (
-          <p id="fullName-error" role="alert" className="text-sm text-danger">
+          <p id="fullName-error" role="alert" className="text-xs font-medium text-rose-400">
             {errors.fullName.message}
           </p>
         )}
       </div>
 
+      {/* Email */}
       <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="text-sm font-medium text-text-primary">
+        <label
+          htmlFor="email"
+          className="text-xs font-semibold tracking-wider uppercase text-slate-300"
+        >
           Email
         </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          className="h-11 rounded-md border border-primary-100 bg-surface px-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          aria-invalid={errors.email ? "true" : "false"}
-          aria-describedby={errors.email ? "email-error" : undefined}
-          {...register("email")}
-        />
+        <div className="group relative flex items-center">
+          <Mail
+            className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400 transition-colors duration-200 group-focus-within:text-cyan-400"
+            aria-hidden="true"
+          />
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="investor@investiq.ai"
+            className={`h-10 w-full rounded-xl border bg-[#02070D]/75 pl-10 pr-3 text-sm text-slate-100 placeholder-slate-500 backdrop-blur-md transition-all duration-200 focus:outline-none ${
+              errors.email
+                ? "border-rose-500/80 focus:border-rose-400 focus:ring-1 focus:ring-rose-400/50 shadow-[0_0_12px_rgba(244,63,94,0.2)]"
+                : "border-slate-700/70 hover:border-slate-600 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50 focus:shadow-[0_0_15px_rgba(0,240,255,0.2)]"
+            }`}
+            aria-invalid={errors.email ? "true" : "false"}
+            aria-describedby={errors.email ? "email-error" : undefined}
+            {...register("email")}
+          />
+        </div>
         {errors.email && (
-          <p id="email-error" role="alert" className="text-sm text-danger">
+          <p id="email-error" role="alert" className="text-xs font-medium text-rose-400">
             {errors.email.message}
           </p>
         )}
       </div>
 
+      {/* Password */}
       <div className="flex flex-col gap-1">
-        <label htmlFor="password" className="text-sm font-medium text-text-primary">
+        <label
+          htmlFor="password"
+          className="text-xs font-semibold tracking-wider uppercase text-slate-300"
+        >
           Password
         </label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="new-password"
-          className="h-11 rounded-md border border-primary-100 bg-surface px-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          aria-invalid={errors.password ? "true" : "false"}
-          aria-describedby={errors.password ? "password-error" : undefined}
-          {...register("password")}
-        />
+        <div className="group relative flex items-center">
+          <Lock
+            className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400 transition-colors duration-200 group-focus-within:text-cyan-400"
+            aria-hidden="true"
+          />
+          <input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
+            placeholder="At least 10 characters"
+            className={`h-10 w-full rounded-xl border bg-[#02070D]/75 pl-10 pr-10 text-sm text-slate-100 placeholder-slate-500 backdrop-blur-md transition-all duration-200 focus:outline-none ${
+              errors.password
+                ? "border-rose-500/80 focus:border-rose-400 focus:ring-1 focus:ring-rose-400/50 shadow-[0_0_12px_rgba(244,63,94,0.2)]"
+                : "border-slate-700/70 hover:border-slate-600 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50 focus:shadow-[0_0_15px_rgba(0,240,255,0.2)]"
+            }`}
+            aria-invalid={errors.password ? "true" : "false"}
+            aria-describedby={errors.password ? "password-error" : undefined}
+            {...register("password")}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? "Hide entry" : "Show entry"}
+            title={showPassword ? "Hide password" : "Show password"}
+            className="absolute right-3 p-1 text-slate-400 hover:text-cyan-300 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
         <PasswordStrengthMeter password={passwordValue} />
         {errors.password && (
-          <p id="password-error" role="alert" className="text-sm text-danger">
+          <p id="password-error" role="alert" className="text-xs font-medium text-rose-400">
             {errors.password.message}
           </p>
         )}
       </div>
 
+      {/* Confirm Password */}
       <div className="flex flex-col gap-1">
-        <label htmlFor="confirmPassword" className="text-sm font-medium text-text-primary">
-          Confirm password
+        <label
+          htmlFor="confirmPassword"
+          className="text-xs font-semibold tracking-wider uppercase text-slate-300"
+        >
+          Confirm Password
         </label>
-        <input
-          id="confirmPassword"
-          type="password"
-          autoComplete="new-password"
-          className="h-11 rounded-md border border-primary-100 bg-surface px-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          aria-invalid={errors.confirmPassword ? "true" : "false"}
-          aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
-          {...register("confirmPassword")}
-        />
+        <div className="group relative flex items-center">
+          <Lock
+            className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400 transition-colors duration-200 group-focus-within:text-cyan-400"
+            aria-hidden="true"
+          />
+          <input
+            id="confirmPassword"
+            type={showConfirmPassword ? "text" : "password"}
+            autoComplete="new-password"
+            placeholder="Re-enter your password"
+            className={`h-10 w-full rounded-xl border bg-[#02070D]/75 pl-10 pr-10 text-sm text-slate-100 placeholder-slate-500 backdrop-blur-md transition-all duration-200 focus:outline-none ${
+              errors.confirmPassword
+                ? "border-rose-500/80 focus:border-rose-400 focus:ring-1 focus:ring-rose-400/50 shadow-[0_0_12px_rgba(244,63,94,0.2)]"
+                : "border-slate-700/70 hover:border-slate-600 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50 focus:shadow-[0_0_15px_rgba(0,240,255,0.2)]"
+            }`}
+            aria-invalid={errors.confirmPassword ? "true" : "false"}
+            aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
+            {...register("confirmPassword")}
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirmPassword((prev) => !prev)}
+            aria-label={showConfirmPassword ? "Hide entry" : "Show entry"}
+            title={showConfirmPassword ? "Hide password" : "Show password"}
+            className="absolute right-3 p-1 text-slate-400 hover:text-cyan-300 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
+          >
+            {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
         {errors.confirmPassword && (
-          <p id="confirmPassword-error" role="alert" className="text-sm text-danger">
+          <p
+            id="confirmPassword-error"
+            role="alert"
+            className="text-xs font-medium text-rose-400"
+          >
             {errors.confirmPassword.message}
           </p>
         )}
       </div>
 
+      {/* Terms of Service & Privacy Policy Checkbox */}
+      <div className="flex flex-col gap-1 pt-1">
+        <label className="group flex items-start gap-2.5 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={agreeTerms}
+            onChange={(e) => {
+              setAgreeTerms(e.target.checked);
+              if (e.target.checked) setTermsError(null);
+            }}
+            className="mt-0.5 h-4 w-4 rounded border-slate-700 bg-[#02070D]/90 text-cyan-400 accent-cyan-400 focus:ring-1 focus:ring-cyan-400/40 shrink-0"
+          />
+          <span className="text-xs text-slate-300 leading-snug">
+            I agree to the{" "}
+            <Link
+              href="/terms"
+              target="_blank"
+              className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Privacy Policy
+            </Link>
+          </span>
+        </label>
+        {termsError && (
+          <p role="alert" className="text-xs font-medium text-rose-400">
+            {termsError}
+          </p>
+        )}
+      </div>
+
+      {/* Server Error Alert Banner */}
       {serverError && (
-        <p role="alert" className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">
-          {serverError}
-        </p>
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-950/30 p-3 text-xs text-rose-300 backdrop-blur-md"
+        >
+          <span className="shrink-0 text-rose-400 font-bold">✕</span>
+          <p>{serverError}</p>
+        </div>
       )}
 
-      <Button type="submit" disabled={isSubmitting} className="mt-2">
-        {isSubmitting ? "Creating account…" : "Create account"}
-      </Button>
-    </motion.form>
+      {/* Primary Submit Button */}
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="group relative mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-teal-400 text-slate-950 font-bold text-sm tracking-wide shadow-[0_0_20px_rgba(0,240,255,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_30px_rgba(0,240,255,0.55)] active:translate-y-0 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none disabled:hover:translate-y-0"
+      >
+        {isSubmitting ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin text-slate-950" />
+            <span>CREATING ACCOUNT…</span>
+          </>
+        ) : (
+          <>
+            <span>CREATE ACCOUNT</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+          </>
+        )}
+      </button>
+    </form>
   );
 }

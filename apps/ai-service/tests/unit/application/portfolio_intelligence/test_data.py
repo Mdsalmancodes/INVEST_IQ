@@ -71,3 +71,29 @@ class TestFetchHoldingsReturns:
 
         assert result.total_market_value == 0.0
         assert result.holdings[0].weight == 0.0
+
+    async def test_fetch_benchmark_returns_success(self) -> None:
+        from src.application.portfolio_intelligence.data import fetch_benchmark_returns
+
+        repo = FakeMarketDataRepository(bars_by_symbol={"^NSEI": synthetic_bars(100, seed=42)})
+        benchmark = await fetch_benchmark_returns(repo, "^NSEI")
+
+        assert benchmark is not None
+        assert len(benchmark) == 99
+        assert not benchmark.empty
+
+    async def test_fetch_benchmark_returns_none_when_symbol_missing(self) -> None:
+        from src.application.portfolio_intelligence.data import fetch_benchmark_returns
+
+        repo = FakeMarketDataRepository(bars_by_symbol={})
+        benchmark = await fetch_benchmark_returns(repo, "^NSEI")
+
+        assert benchmark is None
+
+    async def test_fetch_benchmark_returns_none_when_insufficient_bars(self) -> None:
+        from src.application.portfolio_intelligence.data import fetch_benchmark_returns
+
+        repo = FakeMarketDataRepository(bars_by_symbol={"^NSEI": synthetic_bars(1, seed=42)})
+        benchmark = await fetch_benchmark_returns(repo, "^NSEI")
+
+        assert benchmark is None

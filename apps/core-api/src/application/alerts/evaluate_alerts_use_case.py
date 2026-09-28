@@ -71,6 +71,7 @@ either silently skipped or hastily half-implemented.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from src.domain.alerts.entities import Alert
@@ -117,9 +118,27 @@ class EvaluateAlertsUseCase:
 
         triggered_notifications: list[Notification] = []
         for alert in alerts:
-            if not alert.can_trigger_now():
+            condition_met = _condition_is_met(alert, command.snapshot)
+
+            if not condition_met:
+                # Crossing Reset: condition has cleared. If a recurring alert had
+                # triggered previously, rearm it once its cooldown has elapsed.
+                if alert.is_recurring and alert.triggered_at is not None:
+                    cooldown_elapsed = (
+                        datetime.now(UTC) - alert.triggered_at
+                    ) >= timedelta(minutes=alert.cooldown_minutes)
+                    if cooldown_elapsed:
+                        alert.reset_trigger()
+                        await self._alert_repository.save(alert)
                 continue
-            if not _condition_is_met(alert, command.snapshot):
+
+            # Condition IS met here.
+            # If a recurring alert has already triggered and the condition has not yet cleared,
+            # wait for condition to clear — do NOT repeatedly trigger every tick!
+            if alert.is_recurring and alert.triggered_at is not None:
+                continue
+
+            if not alert.can_trigger_now():
                 continue
 
             alert.trigger()

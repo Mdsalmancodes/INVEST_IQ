@@ -60,6 +60,8 @@ class TransactionResponse(BaseModel):
     id: str
     portfolio_id: str
     instrument_id: str | None
+    symbol: str | None = None
+    name: str | None = None
     type: str
     quantity: str | None
     price: str | None
@@ -82,6 +84,8 @@ class TransactionListResponse(BaseModel):
 class HoldingResponse(BaseModel):
     id: str
     instrument_id: str
+    symbol: str | None = None
+    name: str | None = None
     quantity: str
     average_cost: str
 
@@ -92,6 +96,10 @@ class HoldingListResponse(BaseModel):
 
 class HoldingSummaryResponse(BaseModel):
     instrument_id: str
+    symbol: str | None = None
+    name: str | None = None
+    sector: str | None = None
+    asset_type: str | None = None
     quantity: str
     average_buy_price: str
     current_price: str | None
@@ -99,6 +107,12 @@ class HoldingSummaryResponse(BaseModel):
     unrealized_gain: str | None
     allocation_pct: str | None
     daily_gain: str | None
+
+
+class SectorAllocationResponse(BaseModel):
+    sector: str
+    market_value: str
+    allocation_pct: str
 
 
 class PortfolioSummaryResponse(BaseModel):
@@ -111,5 +125,100 @@ class PortfolioSummaryResponse(BaseModel):
     unrealized_gain: str
     dividend_income: str
     daily_gain: str
+    cash_balance: str = "0.00"
+    total_portfolio_value: str = "0.00"
     holdings: list[HoldingSummaryResponse]
     holdings_missing_price: list[str]
+    sector_allocation: list[SectorAllocationResponse] = []
+
+
+class HoldingAllocationItemResponse(BaseModel):
+    instrument_id: str
+    symbol: str
+    name: str
+    sector: str
+    market_value: str
+    allocation_pct: str
+    quantity: str
+
+
+class PortfolioAllocationResponse(BaseModel):
+    portfolio_id: str
+    total_value: str
+    cash_balance: str
+    cash_allocation_pct: str
+    holdings: list[HoldingAllocationItemResponse]
+    sectors: list[SectorAllocationResponse]
+    top_holdings_concentration_pct: str
+    top_sector_concentration_pct: str
+    number_of_sectors: int
+    number_of_holdings: int
+
+
+class PerformancePointResponse(BaseModel):
+    date: str
+    portfolio_value: str
+    invested_capital: str
+    profit_loss: str
+
+
+class PortfolioPerformanceResponse(BaseModel):
+    portfolio_id: str
+    total_invested: str
+    current_value: str
+    cash_balance: str
+    total_portfolio_value: str
+    total_profit_loss: str
+    total_return_pct: str
+    daily_gain: str
+    daily_return_pct: str
+    history: list[PerformancePointResponse] = []
+
+
+class RiskMetricsSummaryResponse(BaseModel):
+    sharpe_ratio: float | None = None
+    beta: float | None = None
+    alpha_pct: float | None = None
+    treynor_ratio: float | None = None
+    volatility_pct: float | None = None
+    max_drawdown_pct: float | None = None
+    var_95_pct: float | None = None
+    cvar_95_pct: float | None = None
+
+
+class PortfolioAnalyticsResponse(BaseModel):
+    portfolio_id: str
+    status: str  # "ready" | "partial" | "unavailable" | "empty"
+    health_score: float | None = None
+    diversification_score: float | None = None
+    risk_score: float | None = None
+    risk_profile: str | None = None
+    risk_metrics: RiskMetricsSummaryResponse = RiskMetricsSummaryResponse()
+    message: str | None = None
+
+
+class RebalancingTargetResponse(BaseModel):
+    symbol: str
+    current_weight_pct: float
+    suggested_weight_pct: float
+    weight_delta_pct: float
+
+
+class RecommendationItemResponse(BaseModel):
+    type: str
+    reason: str
+    risk_impact: str
+    expected_improvement: str
+    confidence: float
+    affected_assets: list[str] = []
+
+
+class PortfolioRecommendationResponse(BaseModel):
+    portfolio_id: str
+    status: str  # "ready" | "unavailable" | "empty"
+    overall_verdict: str | None = None  # "buy" | "sell" | "hold" | "rebalance"
+    user_risk_profile: str | None = None
+    recommendations: list[RecommendationItemResponse] = []
+    suggested_rebalancing: list[RebalancingTargetResponse] = []
+    message: str | None = None
+

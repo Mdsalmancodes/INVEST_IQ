@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from src.application.portfolio.price_provider import PriceProvider
+from src.domain.market_data.repositories import InstrumentRepository
 from src.domain.portfolio.entities import Portfolio, TransactionType
 from src.domain.portfolio.repositories import TransactionRepository
 from src.domain.portfolio.value_objects import InstrumentId, Money
@@ -40,6 +41,10 @@ class HoldingSummary:
     unrealized_gain: Money | None
     allocation_pct: Decimal | None
     daily_gain: Money | None
+    symbol: str | None = None
+    name: str | None = None
+    sector: str | None = None
+    asset_type: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,14 +60,21 @@ class PortfolioSummary:
     daily_gain: Money
     holdings: tuple[HoldingSummary, ...]
     holdings_missing_price: tuple[str, ...]  # instrument ids excluded from price-dependent totals
+    cash_balance: Money = Money.zero()
+    total_portfolio_value: Money = Money.zero()
+    sector_allocation: tuple[tuple[str, Decimal, Decimal], ...] = ()
 
 
 class PortfolioCalculationService:
     def __init__(
-        self, price_provider: PriceProvider, transaction_repository: TransactionRepository
+        self,
+        price_provider: PriceProvider,
+        transaction_repository: TransactionRepository,
+        instrument_repository: InstrumentRepository | None = None,
     ) -> None:
         self._price_provider = price_provider
         self._transaction_repository = transaction_repository
+        self._instrument_repository = instrument_repository
 
     async def compute_summary(self, portfolio: Portfolio) -> PortfolioSummary:
         holding_summaries: list[HoldingSummary] = []
@@ -73,14 +85,34 @@ class PortfolioCalculationService:
         unrealized_gain = Money.zero()
         daily_gain = Money.zero()
 
+        # Cache instrument metadata lookups
+        instruments_meta: dict[str, tuple[str, str, str | None, str | None]] = {}
+        if self._instrument_repository is not None:
+            for holding in portfolio.holdings.values():
+                if holding.quantity.is_zero():
+                    continue
+                try:
+                    inst = await self._instrument_repository.get_by_id(holding.instrument_id)
+                    if inst is not None:
+                        instruments_meta[str(holding.instrument_id)] = (
+                            inst.symbol,
+                            inst.name,
+                            inst.sector,
+                            inst.asset_type.value if hasattr(inst.asset_type, "value") else str(inst.asset_type),
+                        )
+                except Exception:
+                    pass
+
         # First pass: fetch prices and compute per-holding values (needed
         # before allocation % can be computed, since it depends on the
         # portfolio-wide Current Value total).
-        priced_holdings: list[tuple[InstrumentId, Decimal, Money, Money, Money]] = []
         for holding in portfolio.holdings.values():
             if holding.quantity.is_zero():
                 continue  # a fully-sold-out holding contributes nothing to any total
             total_investment = total_investment + holding.total_cost_basis()
+
+            meta = instruments_meta.get(str(holding.instrument_id))
+            sym, name, sector, asset_type = meta if meta else (None, None, None, None)
 
             current_price = await self._price_provider.get_current_price(holding.instrument_id)
             if current_price is None:
@@ -95,6 +127,10 @@ class PortfolioCalculationService:
                         unrealized_gain=None,
                         allocation_pct=None,
                         daily_gain=None,
+                        symbol=sym,
+                        name=name,
+                        sector=sector,
+                        asset_type=asset_type,
                     )
                 )
                 continue
@@ -111,15 +147,6 @@ class PortfolioCalculationService:
                 holding_daily_gain = price_delta * holding.quantity.value
                 daily_gain = daily_gain + holding_daily_gain
 
-            priced_holdings.append(
-                (
-                    holding.instrument_id,
-                    holding.quantity.value,
-                    holding.average_cost,
-                    market_value,
-                    holding_unrealized_gain,
-                )
-            )
             holding_summaries.append(
                 HoldingSummary(
                     instrument_id=holding.instrument_id,
@@ -130,6 +157,10 @@ class PortfolioCalculationService:
                     unrealized_gain=holding_unrealized_gain,
                     allocation_pct=None,  # filled in second pass below
                     daily_gain=holding_daily_gain if previous_close is not None else None,
+                    symbol=sym,
+                    name=name,
+                    sector=sector,
+                    asset_type=asset_type,
                 )
             )
 
@@ -150,11 +181,17 @@ class PortfolioCalculationService:
                     unrealized_gain=summary.unrealized_gain,
                     allocation_pct=allocation_pct,
                     daily_gain=summary.daily_gain,
+                    symbol=summary.symbol,
+                    name=summary.name,
+                    sector=summary.sector,
+                    asset_type=summary.asset_type,
                 )
             )
 
         realized_gain = await self._compute_realized_gain(portfolio)
         dividend_income = await self._compute_dividend_income(portfolio)
+        cash_balance = await self._compute_cash_balance(portfolio)
+        total_portfolio_value = current_value + cash_balance
 
         profit_loss = current_value - total_investment
         profit_loss_pct = (
@@ -162,6 +199,20 @@ class PortfolioCalculationService:
             if total_investment.amount != Decimal("0")
             else Decimal("0")
         )
+
+        # Sector allocation computation
+        sector_totals: dict[str, Decimal] = {}
+        for s in final_summaries:
+            if s.market_value is not None:
+                sec = s.sector or "Unknown"
+                sector_totals[sec] = sector_totals.get(sec, Decimal("0")) + s.market_value.amount
+
+        total_priced = sum(sector_totals.values(), Decimal("0"))
+        sector_allocations: list[tuple[str, Decimal, Decimal]] = []
+        if total_priced > Decimal("0"):
+            for sec, val in sorted(sector_totals.items(), key=lambda kv: kv[1], reverse=True):
+                pct = (val / total_priced) * Decimal("100")
+                sector_allocations.append((sec, val, pct))
 
         return PortfolioSummary(
             portfolio_id=str(portfolio.id),
@@ -175,7 +226,28 @@ class PortfolioCalculationService:
             daily_gain=daily_gain,
             holdings=tuple(final_summaries),
             holdings_missing_price=tuple(holdings_missing_price),
+            cash_balance=cash_balance,
+            total_portfolio_value=total_portfolio_value,
+            sector_allocation=tuple(sector_allocations),
         )
+
+    async def _compute_cash_balance(self, portfolio: Portfolio) -> Money:
+        transactions = await self._transaction_repository.list_all_for_portfolio_unpaginated(
+            portfolio.id
+        )
+        balance = Decimal("0")
+        for tx in transactions:
+            if tx.type == TransactionType.DEPOSIT and tx.cash_amount is not None:
+                balance += tx.cash_amount.amount
+            elif tx.type == TransactionType.WITHDRAWAL and tx.cash_amount is not None:
+                balance -= tx.cash_amount.amount
+            elif tx.type == TransactionType.BUY and tx.quantity is not None and tx.price is not None:
+                balance -= (tx.quantity.value * tx.price.amount) + tx.fees.amount
+            elif tx.type == TransactionType.SELL and tx.quantity is not None and tx.price is not None:
+                balance += (tx.quantity.value * tx.price.amount) - tx.fees.amount
+            elif tx.type == TransactionType.DIVIDEND and tx.price is not None and tx.quantity is not None:
+                balance += (tx.price.amount * tx.quantity.value)
+        return Money(balance)
 
     async def _compute_realized_gain(self, portfolio: Portfolio) -> Money:
         transactions = await self._transaction_repository.list_all_for_portfolio_unpaginated(

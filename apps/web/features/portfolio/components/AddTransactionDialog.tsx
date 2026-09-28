@@ -1,6 +1,4 @@
 "use client";
-import { marketDataApi } from "@/lib/market-data-api";
-import { StockSearch } from "@/features/market-data/components/StockSearch";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@investiq/ui";
 import {
@@ -13,6 +11,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { ApiError } from "../../../lib/auth-api";
+import { marketDataApi } from "../../../lib/market-data-api";
+import { StockSearch } from "../../market-data/components/StockSearch";
 import { useAddTransaction } from "../hooks/useTransactions";
 
 
@@ -44,6 +44,11 @@ const QUANTITY_PRICE_REQUIRED = new Set(["buy", "sell", "dividend", "transfer_in
  */
 export function AddTransactionDialog({ portfolioId, isOpen, onClose }: AddTransactionDialogProps) {
   const [serverError, setServerError] = useState<string | null>(null);
+  const [selectedStock, setSelectedStock] = useState<{
+    id: string;
+    symbol: string;
+    name: string;
+  } | null>(null);
   const addTransaction = useAddTransaction(portfolioId);
   const {
     register,
@@ -61,6 +66,31 @@ export function AddTransactionDialog({ portfolioId, isOpen, onClose }: AddTransa
 
   if (!isOpen) return null;
 
+  const handleStockSelect = async (selected: any) => {
+    try {
+      const sym = typeof selected === "string" ? selected : selected?.symbol;
+      const res = await marketDataApi.searchInstruments(sym);
+      const inst = res.items.find((i) => i.symbol.toUpperCase() === sym.toUpperCase()) || res.items[0];
+      if (inst) {
+        setSelectedStock({ id: inst.id, symbol: inst.symbol, name: inst.name });
+        setValue("instrumentId", inst.id, { shouldValidate: true, shouldDirty: true });
+      } else {
+        const fallbackId = typeof selected === "object" && selected?.id ? selected.id : sym;
+        setSelectedStock({ id: fallbackId, symbol: sym, name: sym });
+        setValue("instrumentId", fallbackId, { shouldValidate: true, shouldDirty: true });
+      }
+    } catch {
+      const fallbackId =
+        typeof selected === "object" && selected?.id
+          ? selected.id
+          : typeof selected === "string"
+          ? selected
+          : "";
+      setSelectedStock({ id: fallbackId, symbol: String(selected), name: String(selected) });
+      setValue("instrumentId", fallbackId, { shouldValidate: true, shouldDirty: true });
+    }
+  };
+
   const onSubmit = async (values: AddTransactionFormValues) => {
     setServerError(null);
     try {
@@ -76,6 +106,7 @@ export function AddTransactionDialog({ portfolioId, isOpen, onClose }: AddTransa
         cash_amount: values.cashAmount,
       });
       reset();
+      setSelectedStock(null);
       onClose();
     } catch (error) {
       setServerError(error instanceof ApiError ? error.message : "Failed to add transaction.");
@@ -96,7 +127,7 @@ export function AddTransactionDialog({ portfolioId, isOpen, onClose }: AddTransa
         <motion.div
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.96 }}
+          exit={{ opacity: 0, scale: 1 }}
           transition={{ duration: 0.2 }}
           className="w-full max-w-md rounded-lg bg-surface p-6 shadow-lg"
         >
@@ -142,27 +173,32 @@ export function AddTransactionDialog({ portfolioId, isOpen, onClose }: AddTransa
 
             {INSTRUMENT_REQUIRED.has(selectedType) && (
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-text-primary">
-                  Select Stock
+                <label htmlFor="instrumentId" className="text-sm font-medium text-text-primary">
+                  Instrument ID / Stock Search
                 </label>
 
-                <StockSearch
-                  onSelect={(instrument) => {
-                    try {
-                    
-                    setValue("instrumentId", instrument.id, {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    });
+                <StockSearch onSelect={handleStockSelect} />
 
-                  } catch (err) {
-                    console.error("Failed to fetch instrument:", err);
-                  }
-                }}
-              />
-        
+                {selectedStock && (
+                  <div className="mt-1 flex items-center justify-between rounded-md border border-cyan-500/30 bg-cyan-950/30 px-3 py-1.5 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-cyan-400">{selectedStock.symbol}</span>
+                      <span className="text-text-secondary truncate max-w-[200px]">{selectedStock.name}</span>
+                    </div>
+                    <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[10px] font-mono text-cyan-300">Selected</span>
+                  </div>
+                )}
 
-              {errors.instrumentId && (
+                <input
+                  id="instrumentId"
+                  type="text"
+                  placeholder="Or enter Instrument ID manually"
+                  className="mt-1 h-9 rounded-md border border-primary-100 bg-surface px-3 text-xs text-text-primary"
+                  aria-invalid={errors.instrumentId ? "true" : "false"}
+                  {...register("instrumentId")}
+                />
+
+                {errors.instrumentId && (
                   <p role="alert" className="text-sm text-danger">
                     {errors.instrumentId.message}
                   </p>

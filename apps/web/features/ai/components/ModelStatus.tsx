@@ -188,6 +188,9 @@ export function ModelStatus() {
   }
 
   if (isError) {
+    if (error instanceof Error && error.message.toLowerCase().includes("permission")) {
+      return null;
+    }
     return (
       <Card role="alert" className="border-danger/40 bg-danger/5 text-danger">
         Failed to load model status{error instanceof Error ? `: ${error.message}` : "."}

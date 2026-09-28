@@ -9,55 +9,56 @@
  */
 
 export const brandPalette = {
-  purple: "#6C3BFF",
-  purpleLight: "#8B5FFF",
-  purpleDeep: "#4A23B8",
+  cyan: "#00F0FF",
+  cyanLight: "#5CF7FF",
+  cyanDark: "#00B8C8",
+  teal: "#00FFC2",
+  obsidian: "#02070D",
+  cyberNavy: "#061521",
+  purple: "#00F0FF",
+  purpleLight: "#5CF7FF",
+  purpleDeep: "#009BB0",
   white: "#FFFFFF",
-  slate50: "#F8FAFC",
-  slate500: "#64748B",
+  slate50: "#02070D",
+  slate500: "#7EA2B6",
   slate400: "#94A3B8",
-  slate900: "#111827",
-  emerald: "#10B981",
-  emeraldDark: "#34D399",
-  red: "#EF4444",
+  slate900: "#02070D",
+  emerald: "#00FFC2",
+  emeraldDark: "#00E5AE",
+  red: "#FF3366",
   amber: "#F59E0B",
 } as const;
 
 export const semanticTokens = {
   light: {
-    "--color-background": brandPalette.slate50,
-    "--color-surface": brandPalette.white,
-    "--color-text-primary": brandPalette.slate900,
-    "--color-text-secondary": brandPalette.slate500,
-    "--color-primary": brandPalette.purple,
-    "--color-success": brandPalette.emerald,
-    // Glassmorphism tokens (white+purple theme) — translucent surfaces over
-    // a soft purple-tinted background wash, per the "premium glassmorphism"
-    // design direction. Kept as their own variables (rather than repurposing
-    // --color-surface) so existing opaque-surface usage is unaffected;
-    // components opt in via the .glass/.glass-strong utility classes below.
-    "--glass-bg": "rgba(255, 255, 255, 0.6)",
-    "--glass-bg-strong": "rgba(255, 255, 255, 0.75)",
-    "--glass-border": "rgba(108, 59, 255, 0.14)",
-    "--glass-shadow": "0 8px 32px rgba(108, 59, 255, 0.12)",
+    "--color-background": "#02070D",
+    "--color-surface": "rgba(6, 21, 33, 0.75)",
+    "--color-text-primary": "#F1F9FD",
+    "--color-text-secondary": "#7EA2B6",
+    "--color-primary": "#00F0FF",
+    "--color-success": "#00FFC2",
+    "--glass-bg": "rgba(6, 21, 33, 0.65)",
+    "--glass-bg-strong": "rgba(9, 28, 44, 0.85)",
+    "--glass-border": "rgba(0, 240, 255, 0.18)",
+    "--glass-shadow": "0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 240, 255, 0.08)",
     "--gradient-wash":
-      "radial-gradient(circle at 15% 0%, rgba(108, 59, 255, 0.10), transparent 45%), " +
-      "radial-gradient(circle at 85% 20%, rgba(139, 95, 255, 0.08), transparent 40%)",
+      "radial-gradient(circle at 20% 0%, rgba(0, 240, 255, 0.12), transparent 45%), " +
+      "radial-gradient(circle at 80% 25%, rgba(0, 255, 194, 0.08), transparent 40%)",
   },
   dark: {
-    "--color-background": brandPalette.slate900,
-    "--color-surface": "#1A2233",
-    "--color-text-primary": brandPalette.white,
-    "--color-text-secondary": brandPalette.slate400,
-    "--color-primary": "#8B5FFF",
-    "--color-success": brandPalette.emeraldDark,
-    "--glass-bg": "rgba(26, 34, 51, 0.6)",
-    "--glass-bg-strong": "rgba(26, 34, 51, 0.78)",
-    "--glass-border": "rgba(139, 95, 255, 0.18)",
-    "--glass-shadow": "0 8px 32px rgba(0, 0, 0, 0.35)",
+    "--color-background": "#02070D",
+    "--color-surface": "rgba(6, 21, 33, 0.75)",
+    "--color-text-primary": "#F1F9FD",
+    "--color-text-secondary": "#7EA2B6",
+    "--color-primary": "#00F0FF",
+    "--color-success": "#00FFC2",
+    "--glass-bg": "rgba(6, 21, 33, 0.65)",
+    "--glass-bg-strong": "rgba(9, 28, 44, 0.85)",
+    "--glass-border": "rgba(0, 240, 255, 0.22)",
+    "--glass-shadow": "0 8px 32px rgba(0, 0, 0, 0.6), 0 0 24px rgba(0, 240, 255, 0.12)",
     "--gradient-wash":
-      "radial-gradient(circle at 15% 0%, rgba(139, 95, 255, 0.16), transparent 45%), " +
-      "radial-gradient(circle at 85% 20%, rgba(108, 59, 255, 0.12), transparent 40%)",
+      "radial-gradient(circle at 20% 0%, rgba(0, 240, 255, 0.15), transparent 50%), " +
+      "radial-gradient(circle at 80% 30%, rgba(0, 255, 194, 0.10), transparent 45%)",
   },
 } as const;
 

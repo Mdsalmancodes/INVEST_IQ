@@ -245,6 +245,65 @@ class TestPortfolioIntelligenceUseCase:
             > 0.0
         )
 
+    async def test_computes_benchmark_metrics_when_benchmark_present(
+        self,
+    ) -> None:
+        holdings = [
+            PortfolioHoldingInput(
+                symbol="AAPL",
+                quantity=10,
+                market_value=1000.0,
+                sector="Tech",
+            )
+        ]
+
+        # Repo has AAPL and benchmark ^GSPC
+        repo = FakeMarketDataRepository(
+            bars_by_symbol={
+                "AAPL": synthetic_bars(120, seed=1),
+                "^GSPC": synthetic_bars(120, seed=99),
+            }
+        )
+        use_case = PortfolioIntelligenceUseCase(
+            market_data_repository=repo,
+            ai_portfolio_engine_service=FakeAiPortfolioEngineService(),
+        )
+
+        result = await use_case.execute(holdings, benchmark_symbol="^GSPC")
+
+        assert result.risk_metrics.beta is not None
+        assert result.risk_metrics.alpha_pct is not None
+        assert result.risk_metrics.treynor_ratio is not None
+
+    async def test_gracefully_handles_unavailable_benchmark(
+        self,
+    ) -> None:
+        holdings = [
+            PortfolioHoldingInput(
+                symbol="AAPL",
+                quantity=10,
+                market_value=1000.0,
+                sector="Tech",
+            )
+        ]
+
+        # Repo does not have benchmark data
+        repo = FakeMarketDataRepository(
+            bars_by_symbol={
+                "AAPL": synthetic_bars(120, seed=1),
+            }
+        )
+        use_case = PortfolioIntelligenceUseCase(
+            market_data_repository=repo,
+            ai_portfolio_engine_service=FakeAiPortfolioEngineService(),
+        )
+
+        result = await use_case.execute(holdings, benchmark_symbol="^UNAVAILABLE")
+
+        assert result.risk_metrics.beta is None
+        assert result.risk_metrics.alpha_pct is None
+        assert result.risk_metrics.treynor_ratio is None
+
 
 # ============================================================================
 # MONTE CARLO USE CASE

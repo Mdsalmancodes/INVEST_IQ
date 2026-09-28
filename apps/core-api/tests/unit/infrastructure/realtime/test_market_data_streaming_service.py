@@ -145,6 +145,7 @@ def _build_service(
     instruments: list[Instrument],
     bars: list[OhlcvBar],
     quote_provider: FakeQuoteProvider,
+    active_symbols_provider: object = None,
 ) -> MarketDataStreamingService:
     instrument_repo = FakeInstrumentRepository(instruments)
     bar_repo = FakeOhlcvBarRepository(bars)
@@ -164,6 +165,7 @@ def _build_service(
         market_data_cache=MarketDataCache(FakeRedisCache()),  # type: ignore[arg-type]
         market_status_use_case=GetMarketStatusUseCase(),
         poll_interval_seconds=5.0,
+        active_symbols_provider=active_symbols_provider,  # type: ignore[arg-type]
     )
 
 
@@ -251,3 +253,36 @@ class TestTick:
 
         quote_messages = [c for c, _ in broker.published if c.startswith("realtime:quote:")]
         assert quote_messages == []
+
+    async def test_publishes_a_quote_tick_for_active_alert_symbols_even_without_ws_subscribers(
+        self,
+    ) -> None:
+        """Verifies that instruments with active alerts are continuously polled
+        and evaluated even when the user has closed the browser / has no active WS subscription.
+        """
+        manager = ConnectionManager()
+        # Note: No WebSocket client is connected or subscribed!
+        broker = FakeRedisBroker()
+
+        async def _fake_alert_symbols() -> frozenset[str]:
+            return frozenset(["AAPL"])
+
+        service = _build_service(
+            manager,
+            broker,
+            [_make_instrument("AAPL")],
+            [_make_bar()],
+            FakeQuoteProvider(price="155"),
+            active_symbols_provider=_fake_alert_symbols,
+        )
+
+        await service.tick()
+
+        published_channels = {c for c, _ in broker.published}
+        assert channels.quote_channel("AAPL") in published_channels
+        quote_entries = [(c, p) for c, p in broker.published if c == channels.quote_channel("AAPL")]
+        assert len(quote_entries) == 1
+        _, payload = quote_entries[0]
+        assert payload["symbol"] == "AAPL"
+        assert Decimal(str(payload["price"])) == Decimal("155")
+

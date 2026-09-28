@@ -238,6 +238,53 @@ class TestTriggerAndCooldownSemantics:
         assert second == ()  # still within the 60-minute cooldown
         assert alert.is_active is True  # recurring alerts stay active
 
+    async def test_recurring_alert_state_machine_crossing_and_reset(self) -> None:
+        """Verifies the exact state transition required by the specification:
+        1200 -> 1190: TRIGGER
+        1190 -> 1195: DO NOT trigger again (waiting for condition to clear)
+        1195 -> 1210: CROSSING RESET (condition cleared, rearmed)
+        1210 -> 1190: TRIGGER AGAIN
+        """
+        alert = Alert.create(
+            user_id=str(uuid.uuid4()),
+            instrument_id=AAPL_ID,
+            condition_type="price_below",
+            threshold=Decimal("1200"),
+            is_recurring=True,
+            cooldown_minutes=0,
+        )
+        alert_repo = FakeAlertRepository([alert])
+        notification_repo = FakeNotificationRepository()
+        use_case = EvaluateAlertsUseCase(alert_repo, notification_repo)  # type: ignore[arg-type]
+
+        # Step 1: 1200 -> 1190 (Condition met -> TRIGGER)
+        step1 = await use_case.execute(
+            EvaluateAlertsCommand(instrument_id=AAPL_ID, snapshot=_snapshot("1190"))
+        )
+        assert len(step1) == 1
+        assert alert.triggered_at is not None
+
+        # Step 2: 1190 -> 1195 (Condition remains true -> DO NOT trigger again)
+        step2 = await use_case.execute(
+            EvaluateAlertsCommand(instrument_id=AAPL_ID, snapshot=_snapshot("1195"))
+        )
+        assert len(step2) == 0
+        assert len(notification_repo.saved) == 1  # No duplicate notification!
+
+        # Step 3: 1195 -> 1210 (Condition clears -> CROSSING RESET)
+        step3 = await use_case.execute(
+            EvaluateAlertsCommand(instrument_id=AAPL_ID, snapshot=_snapshot("1210"))
+        )
+        assert len(step3) == 0
+        assert alert.triggered_at is None  # Alert was rearmed!
+
+        # Step 4: 1210 -> 1190 (Condition met again -> TRIGGER AGAIN)
+        step4 = await use_case.execute(
+            EvaluateAlertsCommand(instrument_id=AAPL_ID, snapshot=_snapshot("1190"))
+        )
+        assert len(step4) == 1
+        assert len(notification_repo.saved) == 2  # Second notification recorded!
+
     async def test_an_inactive_alert_is_never_evaluated(self) -> None:
         alert = _make_alert("price_above", "100")
         alert.deactivate()

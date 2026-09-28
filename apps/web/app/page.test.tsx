@@ -49,8 +49,16 @@ describe("HomePage", () => {
 
   it("renders the primary call-to-action linking to registration", () => {
     render(<HomePage />);
-    const cta = screen.getByRole("link", { name: "Get Started Free" });
+    const cta = screen.getByRole("link", { name: /Launch Terminal Free|Get Started Free/i });
     expect(cta).toHaveAttribute("href", "/register");
+  });
+
+  it("renders the INVEST IQ MP4 cinematic visual in the hero", () => {
+    render(<HomePage />);
+    const video = screen.getByLabelText(/INVEST IQ AI Financial/i);
+    expect(video).toBeInTheDocument();
+    expect(video).toHaveAttribute("autoplay");
+    expect(video).toHaveAttribute("loop");
   });
 
   it("renders every major landing section", () => {
@@ -61,3 +69,4 @@ describe("HomePage", () => {
     expect(screen.getByText("Frequently asked questions")).toBeInTheDocument();
   });
 });
+

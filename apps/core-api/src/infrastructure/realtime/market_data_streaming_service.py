@@ -40,7 +40,7 @@ waste).
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager, suppress
 from dataclasses import dataclass
 from decimal import Decimal
@@ -58,6 +58,8 @@ from src.infrastructure.realtime.connection_manager import ConnectionManager
 from src.infrastructure.realtime.redis_broker import RedisBroker
 
 logger = get_logger(__name__)
+
+ActiveSymbolsProvider = Callable[[], Awaitable[frozenset[str]]]
 
 RepositoryFactory = Callable[[object], tuple[InstrumentRepository, OhlcvBarRepository]]
 """Given a session (or any session-like object the factory knows how to
@@ -112,6 +114,7 @@ class MarketDataStreamingService:
         market_data_cache: MarketDataCache,
         market_status_use_case: GetMarketStatusUseCase,
         poll_interval_seconds: float,
+        active_symbols_provider: ActiveSymbolsProvider | None = None,
     ) -> None:
         self._connection_manager = connection_manager
         self._redis_broker = redis_broker
@@ -121,6 +124,7 @@ class MarketDataStreamingService:
         self._market_data_cache = market_data_cache
         self._market_status_use_case = market_status_use_case
         self._poll_interval_seconds = poll_interval_seconds
+        self._active_symbols_provider = active_symbols_provider
         self._stop_event = asyncio.Event()
         self._task: asyncio.Task[None] | None = None
 
@@ -155,7 +159,17 @@ class MarketDataStreamingService:
         session's lifecycle elsewhere in this codebase — a long-lived
         session would risk serving stale reads under Postgres's default
         isolation and leaking a connection from the pool indefinitely)."""
-        symbols = _quote_symbols_from_topics(self._connection_manager.all_subscribed_topics())
+        ws_symbols = _quote_symbols_from_topics(self._connection_manager.all_subscribed_topics())
+        all_symbols = set(ws_symbols)
+        if self._active_symbols_provider is not None:
+            try:
+                alert_symbols = await self._active_symbols_provider()
+                all_symbols.update(alert_symbols)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "realtime.market_data.active_symbols_provider_failed", error=str(exc)
+                )
+        symbols = frozenset(all_symbols)
 
         market_status = self._market_status_use_case.execute()
         await self._redis_broker.publish(

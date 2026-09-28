@@ -49,6 +49,7 @@ import httpx
 import pandas as pd
 import yfinance as yf
 
+from src.domain.ml.exceptions import MlDomainError
 from src.domain.ml.repositories import OhlcvBar
 
 
@@ -57,7 +58,7 @@ from src.domain.ml.repositories import OhlcvBar
 # ============================================================================
 
 
-class MarketDataUnavailableError(Exception):
+class MarketDataUnavailableError(MlDomainError):
     """
     Raised when real market data cannot be obtained or validated.
     """

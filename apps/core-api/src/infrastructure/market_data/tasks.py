@@ -97,7 +97,7 @@ async def run_sync_pipeline(
             high=bar.high,
             low=bar.low,
             close=bar.close,
-            adjusted_close=bar.close,
+            adjusted_close=bar.adjusted_close if bar.adjusted_close is not None else bar.close,
             volume=bar.volume,
             is_closed=bar.is_closed,
             source=bar.source,

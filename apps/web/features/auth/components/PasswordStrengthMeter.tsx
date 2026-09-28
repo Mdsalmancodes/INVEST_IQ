@@ -37,10 +37,10 @@ function estimateStrength(password: string): { level: StrengthLevel; score: numb
 
 const LEVEL_CONFIG: Record<StrengthLevel, { label: string; color: string; widthPct: number }> = {
   empty: { label: "", color: "transparent", widthPct: 0 },
-  weak: { label: "Weak", color: "#EF4444", widthPct: 25 },
+  weak: { label: "Weak", color: "#F43F5E", widthPct: 25 },
   fair: { label: "Fair", color: "#F59E0B", widthPct: 50 },
-  good: { label: "Good", color: "#6C3BFF", widthPct: 75 },
-  strong: { label: "Strong", color: "#10B981", widthPct: 100 },
+  good: { label: "Good", color: "#00F0FF", widthPct: 75 },
+  strong: { label: "Strong", color: "#00FFC2", widthPct: 100 },
 };
 
 export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) {
@@ -50,8 +50,8 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
   if (level === "empty") return null;
 
   return (
-    <div className="flex flex-col gap-1" aria-live="polite">
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-primary-100">
+    <div className="flex flex-col gap-1.5 pt-0.5" aria-live="polite">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90 border border-slate-700/60">
         <motion.div
           className="h-full rounded-full"
           style={{ backgroundColor: config.color }}
@@ -60,7 +60,7 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
           transition={{ duration: 0.25, ease: "easeOut" }}
         />
       </div>
-      <span className="text-xs" style={{ color: config.color }}>
+      <span className="text-[11px] font-mono tracking-wide" style={{ color: config.color }}>
         Password strength: {config.label}
       </span>
     </div>

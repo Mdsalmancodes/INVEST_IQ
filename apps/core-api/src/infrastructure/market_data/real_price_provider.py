@@ -15,38 +15,63 @@ unchanged for instruments this phase's market data hasn't covered yet.
 
 from __future__ import annotations
 
-from src.domain.market_data.repositories import OhlcvBarQuery, OhlcvBarRepository
+from typing import Any
+
+from src.domain.market_data.repositories import InstrumentRepository, OhlcvBarQuery, OhlcvBarRepository
 from src.domain.market_data.value_objects import Interval
 from src.domain.portfolio.value_objects import InstrumentId, Money
 
 
 class RealPriceProvider:
-    def __init__(self, ohlcv_bar_repository: OhlcvBarRepository) -> None:
+    def __init__(
+        self,
+        ohlcv_bar_repository: OhlcvBarRepository,
+        instrument_repository: InstrumentRepository | None = None,
+        get_current_price_use_case: Any | None = None,
+    ) -> None:
         self._ohlcv_bar_repository = ohlcv_bar_repository
+        self._instrument_repository = instrument_repository
+        self._get_current_price_use_case = get_current_price_use_case
 
     async def get_current_price(self, instrument_id: InstrumentId) -> Money | None:
-        # Portfolio's InstrumentId and market_data's InstrumentId are the
-        # SAME type (src.domain.portfolio.value_objects.InstrumentId,
-        # re-exported by src.domain.market_data.value_objects — see that
-        # module's docstring) so no conversion is needed here at all.
+        # 1. First attempt: live market quote provider/cache if wired
+        if self._instrument_repository is not None and self._get_current_price_use_case is not None:
+            try:
+                inst = await self._instrument_repository.get_by_id(instrument_id)
+                if inst is not None:
+                    quote = await self._get_current_price_use_case.execute(inst.symbol)
+                    if quote and quote.price:
+                        return Money(quote.price.amount)
+            except Exception:
+                pass
+
+        # 2. Fallback: database OHLCV closed bars
         latest_bar = await self._ohlcv_bar_repository.get_latest_closed_bar(
             instrument_id, Interval.ONE_DAY
         )
-        if latest_bar is None:
-            return None
-        return Money(latest_bar.adjusted_close.amount)
+        if latest_bar is not None:
+            return Money(latest_bar.adjusted_close.amount)
+
+        return None
 
     async def get_previous_close(self, instrument_id: InstrumentId) -> Money | None:
-        # "Previous close" for Daily Gain/Loss purposes is the second-most-
-        # recent closed daily bar (the most recent IS "today's" close,
-        # i.e. current_price above) — Document 5 §11.4's adjusted_close
-        # is used here too, for the same trend-continuity reason. Query
-        # the last 2 bars (ordered ascending by bar_time, per
-        # OhlcvBarRepository.query's documented contract) and take the
-        # second-to-last.
+        # 1. First attempt: live market quote provider/cache if wired
+        if self._instrument_repository is not None and self._get_current_price_use_case is not None:
+            try:
+                inst = await self._instrument_repository.get_by_id(instrument_id)
+                if inst is not None:
+                    quote = await self._get_current_price_use_case.execute(inst.symbol)
+                    if quote and quote.previous_close:
+                        return Money(quote.previous_close.amount)
+            except Exception:
+                pass
+
+        # 2. Fallback: database OHLCV closed bars
         query = OhlcvBarQuery(instrument_id=instrument_id, interval=Interval.ONE_DAY)
         bars = await self._ohlcv_bar_repository.query(query)
-        if len(bars) < 2:
-            return None
-        last_two = bars[-2:]
-        return Money(last_two[0].adjusted_close.amount)
+        if len(bars) >= 2:
+            last_two = bars[-2:]
+            return Money(last_two[0].adjusted_close.amount)
+
+        return None
+

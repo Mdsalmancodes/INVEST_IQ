@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -15,10 +16,15 @@ function ResetPasswordPageContent() {
   if (!token) {
     return (
       <div className="flex flex-col items-center gap-4 text-center">
-        <p role="alert" className="text-sm text-danger">
-          This password reset link is missing or invalid. Please request a new one.
-        </p>
-        <Link href="/forgot-password" className="text-sm text-primary hover:underline">
+        <div className="rounded-xl border border-rose-500/30 bg-rose-950/30 p-4 text-xs text-rose-300 backdrop-blur-md">
+          <p role="alert" className="font-medium">
+            This password reset link is missing or invalid. Please request a new one.
+          </p>
+        </div>
+        <Link
+          href="/forgot-password"
+          className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 hover:underline"
+        >
           Request a new link
         </Link>
       </div>
@@ -28,19 +34,37 @@ function ResetPasswordPageContent() {
   if (isDone) {
     return (
       <div className="flex flex-col items-center gap-4 text-center">
-        <p role="status" className="text-sm text-accent-emerald">
-          Your password has been reset. Please sign in with your new password.
-        </p>
-        <Link href="/login" className="text-sm text-primary hover:underline">
-          Go to sign in
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-4 text-xs text-emerald-300 backdrop-blur-md">
+          <p role="status" className="font-medium">
+            Your password has been successfully reset. Redirecting to sign in…
+          </p>
+        </div>
+        <Link
+          href="/login"
+          className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 hover:underline"
+        >
+          Go to sign in now
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <h1 className="text-xl font-semibold text-text-primary">Set a new password</h1>
+    <motion.div
+      initial={{ opacity: 0, x: -8 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="flex w-full flex-col items-center gap-5"
+    >
+      <div className="flex flex-col items-center gap-1.5 text-center">
+        <h1 className="text-2xl font-bold tracking-tight text-white">
+          Set A New Password
+        </h1>
+        <p className="text-xs text-slate-400 max-w-xs">
+          Enter and verify your new credential below to regain terminal access.
+        </p>
+      </div>
+
       <ResetPasswordForm
         token={token}
         onSuccess={() => {
@@ -48,7 +72,7 @@ function ResetPasswordPageContent() {
           setTimeout(() => router.push("/login"), 2500);
         }}
       />
-    </div>
+    </motion.div>
   );
 }
 

@@ -231,7 +231,9 @@ async def analyze_portfolio(
     quantitative service was originally built to support together."""
     try:
         result = await use_case.execute(
-            holdings=_holdings_from_request(body.holdings), lookback_days=body.lookback_days
+            holdings=_holdings_from_request(body.holdings),
+            lookback_days=body.lookback_days,
+            benchmark_symbol=body.benchmark_symbol,
         )
     except (MlDomainError, MarketDataUnavailableError) as exc:
         _raise_domain_exception_as_http(exc)

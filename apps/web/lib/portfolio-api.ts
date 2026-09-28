@@ -29,6 +29,8 @@ export interface TransactionResponse {
   id: string;
   portfolio_id: string;
   instrument_id: string | null;
+  symbol?: string | null;
+  name?: string | null;
   type: string;
   quantity: string | null;
   price: string | null;
@@ -51,6 +53,8 @@ export interface TransactionListResponse {
 export interface HoldingResponse {
   id: string;
   instrument_id: string;
+  symbol?: string | null;
+  name?: string | null;
   quantity: string;
   average_cost: string;
 }
@@ -61,6 +65,10 @@ export interface HoldingListResponse {
 
 export interface HoldingSummaryResponse {
   instrument_id: string;
+  symbol?: string | null;
+  name?: string | null;
+  sector?: string | null;
+  asset_type?: string | null;
   quantity: string;
   average_buy_price: string;
   current_price: string | null;
@@ -68,6 +76,12 @@ export interface HoldingSummaryResponse {
   unrealized_gain: string | null;
   allocation_pct: string | null;
   daily_gain: string | null;
+}
+
+export interface SectorAllocationItem {
+  sector: string;
+  market_value: string;
+  allocation_pct: string;
 }
 
 export interface PortfolioSummaryResponse {
@@ -80,18 +94,102 @@ export interface PortfolioSummaryResponse {
   unrealized_gain: string;
   dividend_income: string;
   daily_gain: string;
+  cash_balance?: string;
+  total_portfolio_value?: string;
   holdings: HoldingSummaryResponse[];
   holdings_missing_price: string[];
-  /**
-   * Phase 9 addition — populated only from a real-time WebSocket tick
-   * (PortfolioStreamingService's sector_allocation aggregation, layered
-   * on top of Phase 3's frozen PortfolioCalculationService). The REST
-   * GET /portfolios/{id}/summary endpoint itself does NOT return this
-   * field (confirmed by reading its response model before adding this)
-   * — undefined on the initial HTTP-loaded summary, populated once the
-   * first WS portfolio tick arrives.
-   */
-  sector_allocation?: Array<{ sector: string; market_value: string; allocation_pct: string }>;
+  sector_allocation?: SectorAllocationItem[];
+}
+
+export interface HoldingAllocationItem {
+  instrument_id: string;
+  symbol: string;
+  name: string;
+  sector: string;
+  market_value: string;
+  allocation_pct: string;
+  quantity: string;
+}
+
+export interface PortfolioAllocationResponse {
+  portfolio_id: string;
+  total_value: string;
+  cash_balance: string;
+  cash_allocation_pct: string;
+  holdings: HoldingAllocationItem[];
+  sectors: SectorAllocationItem[];
+  top_holdings_concentration_pct: string;
+  top_sector_concentration_pct: string;
+  number_of_sectors: number;
+  number_of_holdings: number;
+}
+
+export interface PerformancePoint {
+  date: string;
+  portfolio_value: string;
+  invested_capital: string;
+  profit_loss: string;
+}
+
+export interface PortfolioPerformanceResponse {
+  portfolio_id: string;
+  total_invested: string;
+  current_value: string;
+  cash_balance: string;
+  total_portfolio_value: string;
+  total_profit_loss: string;
+  total_return_pct: string;
+  daily_gain: string;
+  daily_return_pct: string;
+  history: PerformancePoint[];
+}
+
+export interface RiskMetricsSummary {
+  sharpe_ratio: number | null;
+  beta: number | null;
+  alpha_pct?: number | null;
+  treynor_ratio?: number | null;
+  volatility_pct: number | null;
+  max_drawdown_pct: number | null;
+  var_95_pct: number | null;
+  cvar_95_pct: number | null;
+}
+
+export interface PortfolioAnalyticsResponse {
+  portfolio_id: string;
+  status: "ready" | "partial" | "unavailable" | "empty";
+  health_score: number | null;
+  diversification_score: number | null;
+  risk_score: number | null;
+  risk_profile: string | null;
+  risk_metrics: RiskMetricsSummary;
+  message?: string | null;
+}
+
+export interface RebalancingTarget {
+  symbol: string;
+  current_weight_pct: number;
+  suggested_weight_pct: number;
+  weight_delta_pct: number;
+}
+
+export interface RecommendationItem {
+  type: string;
+  reason: string;
+  risk_impact: string;
+  expected_improvement: string;
+  confidence: number;
+  affected_assets: string[];
+}
+
+export interface PortfolioRecommendationResponse {
+  portfolio_id: string;
+  status: "ready" | "unavailable" | "empty";
+  overall_verdict: "buy" | "sell" | "hold" | "rebalance" | null;
+  user_risk_profile?: string | null;
+  recommendations: RecommendationItem[];
+  suggested_rebalancing: RebalancingTarget[];
+  message?: string | null;
 }
 
 export interface CreatePortfolioPayload {
@@ -177,4 +275,18 @@ export const portfolioApi = {
 
   getSummary: (portfolioId: string) =>
     authorizedRequest<PortfolioSummaryResponse>(`/api/v1/portfolios/${portfolioId}/summary`),
+
+  getAllocation: (portfolioId: string) =>
+    authorizedRequest<PortfolioAllocationResponse>(`/api/v1/portfolios/${portfolioId}/allocation`),
+
+  getPerformance: (portfolioId: string) =>
+    authorizedRequest<PortfolioPerformanceResponse>(`/api/v1/portfolios/${portfolioId}/performance`),
+
+  getAnalytics: (portfolioId: string) =>
+    authorizedRequest<PortfolioAnalyticsResponse>(`/api/v1/portfolios/${portfolioId}/analytics`),
+
+  getRecommendations: (portfolioId: string) =>
+    authorizedRequest<PortfolioRecommendationResponse>(
+      `/api/v1/portfolios/${portfolioId}/recommendations`
+    ),
 };

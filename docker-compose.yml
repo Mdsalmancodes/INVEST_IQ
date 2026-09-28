@@ -14,6 +14,9 @@ services:
       - redis
       - postgres
       - ai-service
+    volumes:
+      - ./apps/core-api/src:/app/src
+      - ./data:/app/data
     command: >
       bash -c "
       python -m alembic upgrade head &&
@@ -30,6 +33,8 @@ services:
     env_file:
       - ./apps/ai-service/.env
     volumes:
+      - ./apps/ai-service/src:/app/src
+      - ./apps/ai-service/tests:/app/tests
       - ./data:/app/data   # ✅ CRITICAL (persistent storage)
     command: python -m uvicorn src.main:app --host 0.0.0.0 --port 8001
 

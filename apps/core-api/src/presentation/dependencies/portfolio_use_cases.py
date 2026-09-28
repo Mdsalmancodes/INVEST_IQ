@@ -92,6 +92,13 @@ def get_list_transactions_use_case(
     )
 
 
+from src.application.market_data.get_current_price_use_case import GetCurrentPriceUseCase
+from src.infrastructure.persistence.postgres.repositories.instrument_repository import (
+    SqlAlchemyInstrumentRepository,
+)
+from src.presentation.dependencies.market_data_use_cases import get_get_current_price_use_case
+
+
 def get_get_holdings_use_case(
     session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> GetHoldingsUseCase:
@@ -100,15 +107,26 @@ def get_get_holdings_use_case(
 
 def get_price_provider(
     session: Annotated[AsyncSession, Depends(get_db_session)],
+    get_current_price_use_case: Annotated[
+        GetCurrentPriceUseCase, Depends(get_get_current_price_use_case)
+    ],
 ) -> PriceProvider:
-    return RealPriceProvider(SqlAlchemyOhlcvBarRepository(session))
+    return RealPriceProvider(
+        SqlAlchemyOhlcvBarRepository(session),
+        instrument_repository=SqlAlchemyInstrumentRepository(session),
+        get_current_price_use_case=get_current_price_use_case,
+    )
 
 
 def get_calculation_service(
     session: Annotated[AsyncSession, Depends(get_db_session)],
     price_provider: Annotated[PriceProvider, Depends(get_price_provider)],
 ) -> PortfolioCalculationService:
-    return PortfolioCalculationService(price_provider, SqlAlchemyTransactionRepository(session))
+    return PortfolioCalculationService(
+        price_provider,
+        SqlAlchemyTransactionRepository(session),
+        instrument_repository=SqlAlchemyInstrumentRepository(session),
+    )
 
 
 def get_get_portfolio_summary_use_case(
@@ -116,3 +134,4 @@ def get_get_portfolio_summary_use_case(
     calculation_service: Annotated[PortfolioCalculationService, Depends(get_calculation_service)],
 ) -> GetPortfolioSummaryUseCase:
     return GetPortfolioSummaryUseCase(SqlAlchemyPortfolioRepository(session), calculation_service)
+

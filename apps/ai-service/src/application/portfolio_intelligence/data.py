@@ -116,10 +116,13 @@ async def fetch_holdings_returns(
         bars = await market_data_repository.get_ohlcv_bars(holding.symbol, start, end)
         if len(bars) < 2:
             continue
+        # Normalize timestamps to tz-naive midnight dates so multi-exchange dates align cleanly
+        dt_index = pd.to_datetime([bar.bar_time for bar in bars], utc=True).tz_convert(None).normalize()
         closes = pd.Series(
             [bar.adjusted_close for bar in bars],
-            index=pd.to_datetime([bar.bar_time for bar in bars]),
+            index=dt_index,
         ).sort_index()
+        closes = closes[~closes.index.duplicated(keep="last")]
         daily_returns = closes.pct_change().dropna()
         if daily_returns.empty:
             continue
@@ -137,6 +140,36 @@ async def fetch_holdings_returns(
             bars_out[symbol] = bars
 
     return PortfolioReturnsData(holdings=tuple(results), total_market_value=total_market_value)
+
+
+async def fetch_benchmark_returns(
+    market_data_repository: MarketDataRepository,
+    benchmark_symbol: str,
+    lookback_days: int = 400,
+) -> pd.Series | None:
+    """Fetches real historical OHLCV bars for the configured market benchmark
+    index and computes its daily percentage return series.
+
+    Returns None (never raises) when the benchmark data is unavailable or has
+    fewer than 2 bars, allowing downstream risk metrics to gracefully degrade
+    to null rather than corrupting the calculation or failing the request.
+    """
+    end = date.today()
+    start = end - timedelta(days=lookback_days)
+    try:
+        bars = await market_data_repository.get_ohlcv_bars(benchmark_symbol, start, end)
+        if len(bars) < 2:
+            return None
+        dt_index = pd.to_datetime([bar.bar_time for bar in bars], utc=True).tz_convert(None).normalize()
+        closes = pd.Series(
+            [bar.adjusted_close for bar in bars],
+            index=dt_index,
+        ).sort_index()
+        closes = closes[~closes.index.duplicated(keep="last")]
+        returns = closes.pct_change().dropna()
+        return returns if not returns.empty else None
+    except Exception:
+        return None
 
 
 def weighted_portfolio_returns(data: PortfolioReturnsData) -> pd.Series:

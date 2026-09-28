@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -7,22 +8,12 @@ import { AnimatePresence, motion } from "motion/react";
 
 import { authApi } from "../../lib/auth-api";
 import { useAuthStore } from "../../store/auth-store";
+import { NotificationBell } from "../../features/notifications/components/NotificationBell";
 
 /**
- * Shared dashboard navigation shell — closes the standing known issue
- * (carried since Phase 5's own recommendation, re-confirmed through
- * Phase 9) that every /dashboard/* route was reachable only by direct
- * URL or a link from wherever a nav shell would eventually place them.
- * Each child page keeps its own existing per-page auth guard (this
- * layout does not replace those, it just wraps them with a consistent
- * nav — no page's redirect-to-login/loading behavior changes).
- *
- * Glassmorphism polish pass: sticky translucent/blurred header (.glass
- * utility, globals.css), a mobile hamburger menu (the original 5-link +
- * logout row had no responsive handling and would overflow below the
- * md breakpoint), and a fade/slide page transition on route change using
- * the existing `motion` dependency (matching the same AnimatePresence +
- * motion.div pattern already used by every dialog/toast in features/*).
+ * Shared dashboard navigation shell — Cybernetic Dark Teal & Cyan edition.
+ * Features the official 3D INVEST IQ emblem, live telemetry status, and
+ * sleek dark-glass terminal navigation.
  */
 const NAV_ITEMS = [
   { href: "/dashboard/portfolios", label: "Portfolios" },
@@ -55,26 +46,51 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const navLinkClassName = (href: string, isMobile = false) => {
     const isActive = pathname?.startsWith(href);
     const base = isMobile
-      ? "block rounded-md px-3 py-2.5 text-sm font-medium transition-colors"
-      : "rounded-md px-3 py-2 text-sm font-medium transition-colors";
+      ? "block rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all"
+      : "rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-200";
     return `${base} ${
       isActive
-        ? "bg-primary/10 text-primary"
-        : "text-text-primary/70 hover:bg-primary/5 hover:text-text-primary"
+        ? "border border-cyan-500/30 bg-cyan-500/15 text-cyan-300 shadow-[0_0_15px_rgba(0,240,255,0.18)]"
+        : "text-text-secondary hover:text-text-primary hover:bg-cyan-500/5 hover:border-cyan-500/10 border border-transparent"
     }`;
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="glass sticky top-0 z-40 rounded-none border-x-0 border-t-0">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link href="/dashboard" className="text-lg font-semibold text-text-primary">
-            INVEST IQ
+    <div className="min-h-screen bg-background cyber-grid">
+      <header className="sticky top-0 z-40 backdrop-blur-2xl bg-[#02070D]/85 border-b border-cyan-500/20 shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-3">
+          <Link href="/dashboard" className="flex items-center gap-3 group">
+            <div className="relative h-10 w-10 rounded-xl overflow-hidden border border-cyan-500/30 bg-[#061521]/90 p-1 shadow-[0_0_15px_rgba(0,240,255,0.25)] group-hover:border-cyan-400 group-hover:shadow-[0_0_22px_rgba(0,240,255,0.45)] transition-all">
+              <Image
+                src="/invest-iq-logo.png"
+                alt="INVEST IQ"
+                width={36}
+                height={36}
+                className="object-contain"
+                priority
+              />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-base font-bold tracking-wider text-text-primary group-hover:text-primary transition-colors">
+                INVEST <span className="text-primary font-black">IQ</span>
+              </span>
+              <span className="text-[10px] font-mono tracking-widest text-text-secondary/70 uppercase">
+                Terminal v2.4
+              </span>
+            </div>
           </Link>
 
-          {/* Desktop nav — hidden below md, matching Document 2 §6.1a's
-              mobile-first breakpoint scale (md: 768px). */}
-          <nav className="hidden items-center gap-1 md:flex">
+          {/* Telemetry live status */}
+          <div className="hidden lg:flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/20 bg-cyan-950/20 text-xs font-mono text-cyan-300">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span>MARKET STREAM: ACTIVE</span>
+          </div>
+
+          {/* Desktop nav */}
+          <nav className="hidden items-center gap-1.5 md:flex">
             {NAV_ITEMS.map((item) => (
               <Link key={item.href} href={item.href} className={navLinkClassName(item.href)}>
                 {item.label}
@@ -82,24 +98,27 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             ))}
           </nav>
 
-          <div className="hidden md:block">
+          <div className="hidden md:flex items-center gap-3">
+            <NotificationBell />
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-md px-3 py-2 text-sm font-medium text-text-primary/70 transition-colors hover:bg-primary/5 hover:text-text-primary"
+              className="rounded-lg border border-red-500/20 bg-red-500/5 px-3.5 py-1.5 text-xs font-medium text-red-400 transition-all hover:bg-red-500/15 hover:border-red-500/40"
             >
-              Log out
+              Disconnect
             </button>
           </div>
 
-          {/* Mobile menu toggle — visible only below md. */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
-            className="flex h-11 w-11 items-center justify-center rounded-md text-text-primary md:hidden"
-          >
+          {/* Mobile bell + menu toggle — visible only below md. */}
+          <div className="flex md:hidden items-center gap-2">
+            <NotificationBell />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              className="flex h-11 w-11 items-center justify-center rounded-md text-text-primary"
+            >
             <motion.span
               animate={{ rotate: mobileMenuOpen ? 45 : 0, y: mobileMenuOpen ? 6 : 0 }}
               className="absolute block h-0.5 w-5 bg-current"
@@ -114,6 +133,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             />
           </button>
         </div>
+      </div>
 
         <AnimatePresence>
           {mobileMenuOpen && (
