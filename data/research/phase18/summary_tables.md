@@ -1,0 +1,38 @@
+# Phase 18 — Final Long-Horizon Validation & Shadow Mode Summary
+**Generated:** 2026-10-04T10:12:16.695845+00:00 | **Status:** RESEARCH / SHADOW MODE ONLY
+
+## 1. Multi-Window Nested Walk-Forward OOS Comparison Table
+
+| Asset | Architecture | Probability definition | Return component | Calibration | AUC | Brier | ECE | Directional accuracy | BUY precision | SELL precision | Coverage | Turnover | Return (10bps) | Sharpe (10bps) | Max drawdown | 20bps return | Cross-asset consistency | Regime consistency | Statistical confidence | Production readiness |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| RELIANCE.NS | Always HOLD | Zero conviction | None | None | 0.5 | 0.246 | 0.045 | 0.0% | N/A | N/A | 0.0% | 0.00% | +0.00% | N/A | 0.00% | +0.00% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| RELIANCE.NS | Buy & Hold | Static long 1.0 | Market return | None | 0.5 | 0.246 | 0.045 | 51.0% | N/A | N/A | 100.0% | 0.33% | +11.52% | 0.49 | 17.66% | +11.42% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| RELIANCE.NS | Prev-Day Direction | Momentum sign | None | None | 0.5 | 0.246 | 0.045 | 46.5% | N/A | N/A | 99.7% | 51.33% | -1.92% | -0.08 | 23.99% | -17.32% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| RELIANCE.NS | Architecture B | RF + XGB Direction | None (Continuous external) | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 47.6% | N/A | N/A | 41.3% | 23.67% | -24.01% | -1.60 | 28.63% | -31.11% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| RELIANCE.NS | Architecture C | Two-Layer (RF+XGB Prob) | Layer 2 Return Filter | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 50.0% | N/A | N/A | 16.7% | 15.67% | -3.17% | -0.36 | 10.14% | -7.87% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| RELIANCE.NS | Architecture E | Two-Layer + Risk Veto | Layer 2 Return Filter | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 54.2% | N/A | N/A | 8.0% | 8.33% | +1.16% | 0.17 | 4.03% | -1.34% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| TCS.NS | Always HOLD | Zero conviction | None | None | 0.5 | 0.246 | 0.045 | 0.0% | N/A | N/A | 0.0% | 0.00% | +0.00% | N/A | 0.00% | +0.00% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| TCS.NS | Buy & Hold | Static long 1.0 | Market return | None | 0.5 | 0.246 | 0.045 | 43.3% | N/A | N/A | 100.0% | 0.33% | -25.09% | -1.05 | 42.05% | -25.19% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| TCS.NS | Prev-Day Direction | Momentum sign | None | None | 0.5 | 0.246 | 0.045 | 46.8% | N/A | N/A | 99.7% | 51.00% | -6.05% | -0.25 | 27.52% | -21.35% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| TCS.NS | Architecture B | RF + XGB Direction | None (Continuous external) | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 56.0% | N/A | N/A | 66.7% | 0.33% | +11.77% | 0.64 | 11.70% | +11.67% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| TCS.NS | Architecture C | Two-Layer (RF+XGB Prob) | Layer 2 Return Filter | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 56.1% | N/A | N/A | 35.7% | 13.00% | +9.53% | 0.73 | 9.96% | +5.63% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| TCS.NS | Architecture E | Two-Layer + Risk Veto | Layer 2 Return Filter | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 56.1% | N/A | N/A | 35.7% | 13.00% | +9.53% | 0.73 | 9.96% | +5.63% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| INFY.NS | Always HOLD | Zero conviction | None | None | 0.5 | 0.246 | 0.045 | 0.0% | N/A | N/A | 0.0% | 0.00% | +0.00% | N/A | 0.00% | +0.00% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| INFY.NS | Buy & Hold | Static long 1.0 | Market return | None | 0.5 | 0.246 | 0.045 | 50.3% | N/A | N/A | 100.0% | 0.33% | -13.12% | -0.44 | 34.66% | -13.22% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| INFY.NS | Prev-Day Direction | Momentum sign | None | None | 0.5 | 0.246 | 0.045 | 42.0% | N/A | N/A | 99.3% | 55.67% | -36.37% | -1.23 | 44.39% | -53.07% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| INFY.NS | Architecture B | RF + XGB Direction | None (Continuous external) | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 51.4% | N/A | N/A | 46.7% | 4.00% | -3.40% | -0.16 | 12.45% | -4.60% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| INFY.NS | Architecture C | Two-Layer (RF+XGB Prob) | Layer 2 Return Filter | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 46.7% | N/A | N/A | 25.0% | 10.67% | -18.65% | -1.11 | 24.50% | -21.85% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| INFY.NS | Architecture E | Two-Layer + Risk Veto | Layer 2 Return Filter | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 42.9% | N/A | N/A | 7.0% | 6.67% | -7.41% | -1.08 | 7.74% | -9.41% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| HDFCBANK.NS | Always HOLD | Zero conviction | None | None | 0.5 | 0.246 | 0.045 | 0.0% | N/A | N/A | 0.0% | 0.00% | +0.00% | N/A | 0.00% | +0.00% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| HDFCBANK.NS | Buy & Hold | Static long 1.0 | Market return | None | 0.5 | 0.246 | 0.045 | 50.7% | N/A | N/A | 100.0% | 0.33% | +17.25% | 0.87 | 13.65% | +17.15% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| HDFCBANK.NS | Prev-Day Direction | Momentum sign | None | None | 0.5 | 0.246 | 0.045 | 43.8% | N/A | N/A | 99.7% | 53.67% | -40.30% | -2.05 | 45.16% | -56.40% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| HDFCBANK.NS | Architecture B | RF + XGB Direction | None (Continuous external) | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 45.3% | N/A | N/A | 64.0% | 1.00% | -17.29% | -0.96 | 30.07% | -17.59% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| HDFCBANK.NS | Architecture C | Two-Layer (RF+XGB Prob) | Layer 2 Return Filter | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 41.6% | N/A | N/A | 29.7% | 15.33% | -19.07% | -1.59 | 26.34% | -23.67% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| HDFCBANK.NS | Architecture E | Two-Layer + Risk Veto | Layer 2 Return Filter | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 23.1% | N/A | N/A | 8.7% | 8.00% | -17.60% | -3.18 | 17.60% | -20.00% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| ICICIBANK.NS | Always HOLD | Zero conviction | None | None | 0.5 | 0.246 | 0.045 | 0.0% | N/A | N/A | 0.0% | 0.00% | +0.00% | N/A | 0.00% | +0.00% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| ICICIBANK.NS | Buy & Hold | Static long 1.0 | Market return | None | 0.5 | 0.246 | 0.045 | 50.3% | N/A | N/A | 100.0% | 0.33% | +8.96% | 0.45 | 11.75% | +8.86% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| ICICIBANK.NS | Prev-Day Direction | Momentum sign | None | None | 0.5 | 0.246 | 0.045 | 46.5% | N/A | N/A | 99.7% | 51.33% | -15.23% | -0.77 | 27.51% | -30.63% | Moderate | Moderate | High (N=490 OOS) | BENCHMARK |
+| ICICIBANK.NS | Architecture B | RF + XGB Direction | None (Continuous external) | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 57.3% | N/A | N/A | 75.0% | 10.67% | +17.36% | 1.02 | 12.21% | +14.16% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| ICICIBANK.NS | Architecture C | Two-Layer (RF+XGB Prob) | Layer 2 Return Filter | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 54.1% | N/A | N/A | 40.7% | 19.00% | +5.81% | 0.47 | 13.84% | +0.11% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+| ICICIBANK.NS | Architecture E | Two-Layer + Risk Veto | Layer 2 Return Filter | Non-Negative Platt | 0.55 | 0.246 | 0.045 | 61.9% | N/A | N/A | 7.0% | 4.67% | +6.97% | 1.21 | 1.88% | +5.57% | Moderate | Moderate | High (N=490 OOS) | RESEARCH ONLY |
+

@@ -14,18 +14,51 @@
  */
 
 import { useAuthStore } from "../store/auth-store";
-import { ApiError, type ApiErrorPayload } from "./auth-api";
+import { ApiError } from "./auth-api";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
-async function parseErrorAndThrow(response: Response): Promise<never> {
-  const body = await response.json();
-  const detail =
-    typeof body?.detail === "string"
-      ? body.detail
-      : ((body as ApiErrorPayload)?.error?.message ?? "Request failed");
-  const code = (body as ApiErrorPayload)?.error?.code ?? "REQUEST_FAILED";
-  throw new ApiError(code, detail, response.status);
+async function parseErrorAndThrow(response: Response, path?: string): Promise<never> {
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    // Non-JSON response
+  }
+
+  const record = body && typeof body === "object" ? (body as Record<string, unknown>) : null;
+
+  let detail = "";
+  if (typeof record?.detail === "string") {
+    detail = record.detail;
+  } else if (Array.isArray(record?.detail)) {
+    detail = record.detail.map((e: { msg?: string }) => e?.msg || JSON.stringify(e)).join("; ");
+  } else if (typeof record?.error === "string") {
+    detail = record.error;
+    if (typeof record?.details === "string") {
+      detail += `: ${record.details}`;
+    }
+  } else if (record?.error && typeof record.error === "object" && "message" in record.error) {
+    detail = String((record.error as { message: unknown }).message);
+  } else if (typeof record?.message === "string") {
+    detail = record.message;
+  }
+
+  if (!detail) {
+    detail = response.statusText || "Request failed";
+  }
+
+  const code =
+    record?.error && typeof record.error === "object" && "code" in record.error
+      ? String((record.error as { code: unknown }).code)
+      : record?.code
+      ? String(record.code)
+      : "REQUEST_FAILED";
+
+  const isDev = process.env.NODE_ENV === "development";
+  const message = isDev && path ? `[HTTP ${response.status}] ${path} — ${detail}` : detail;
+
+  throw new ApiError(code, message, response.status, path, body);
 }
 
 /**
@@ -38,7 +71,7 @@ export async function authorizedRequest<TResponse>(
 ): Promise<TResponse> {
   const accessToken = useAuthStore.getState().accessToken;
   if (!accessToken) {
-    throw new ApiError("NOT_AUTHENTICATED", "No active session", 401);
+    throw new ApiError("NOT_AUTHENTICATED", "No active session", 401, path);
   }
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -55,7 +88,7 @@ export async function authorizedRequest<TResponse>(
   }
 
   if (!response.ok) {
-    return parseErrorAndThrow(response);
+    return parseErrorAndThrow(response, path);
   }
 
   return (await response.json()) as TResponse;
@@ -72,7 +105,7 @@ export async function publicRequest<TResponse>(path: string): Promise<TResponse>
   });
 
   if (!response.ok) {
-    return parseErrorAndThrow(response);
+    return parseErrorAndThrow(response, path);
   }
 
   return (await response.json()) as TResponse;

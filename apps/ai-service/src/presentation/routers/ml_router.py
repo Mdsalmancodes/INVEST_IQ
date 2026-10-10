@@ -4,11 +4,16 @@ import asyncio
 import traceback
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 # ============================================================================
 # APPLICATION - USE CASES
 # ============================================================================
+
+from src.application.ml.delete_model_use_case import (
+    DeleteModelCommand,
+    DeleteModelUseCase,
+)
 
 from src.application.ml.forecast_use_case import (
     ForecastCommand,
@@ -52,6 +57,7 @@ from src.application.ml.train_model_use_case import (
 
 from src.domain.ml.exceptions import (
     MlDomainError,
+    ModelVersionNotFoundError,
 )
 
 from src.domain.ml.value_objects import (
@@ -71,6 +77,7 @@ from src.infrastructure.http.market_data_repository import (
 # ============================================================================
 
 from src.presentation.dependencies.ml_use_cases import (
+    get_delete_model_use_case,
     get_forecast_use_case,
     get_model_status_use_case,
     get_portfolio_recommendation_use_case,
@@ -206,6 +213,36 @@ def _decision_result_to_response(
         else rec.confidence
     )
 
+    consensus_prob = getattr(
+        result,
+        "consensus_probability",
+        getattr(rec, "consensus_probability", None),
+    )
+    delta_val = getattr(
+        result,
+        "delta",
+        getattr(rec, "delta", None),
+    )
+    cal_probs = getattr(
+        result,
+        "calibrated_probabilities",
+        getattr(rec, "calibrated_probabilities", {}),
+    )
+    warnings_list = list(
+        getattr(
+            result,
+            "advisory_warnings",
+            getattr(rec, "advisory_warnings", ()),
+        )
+    )
+    div_flag = bool(
+        getattr(
+            result,
+            "divergence_flag",
+            getattr(rec, "divergence_flag", False),
+        )
+    )
+
     return RecommendationResponse(
         symbol=rec.symbol,
         verdict=_enum_value(
@@ -244,6 +281,16 @@ def _decision_result_to_response(
                 weight=float(
                     signal.weight
                 ),
+                raw_probability=(
+                    float(signal.raw_probability)
+                    if getattr(signal, "raw_probability", None) is not None
+                    else None
+                ),
+                calibrated_probability=(
+                    float(signal.calibrated_probability)
+                    if getattr(signal, "calibrated_probability", None) is not None
+                    else None
+                ),
             )
             for signal in result.member_signals
         ],
@@ -257,6 +304,22 @@ def _decision_result_to_response(
         price_forecast_30d=float(
             result.price_forecast_30d
         ),
+        consensus_probability=(
+            float(consensus_prob)
+            if consensus_prob is not None
+            else None
+        ),
+        delta=(
+            float(delta_val)
+            if delta_val is not None
+            else None
+        ),
+        calibrated_probabilities={
+            str(k): float(v)
+            for k, v in cal_probs.items()
+        },
+        advisory_warnings=warnings_list,
+        divergence_flag=div_flag,
     )
 
 
@@ -364,6 +427,16 @@ async def predict(
         )
 
         return response
+
+    except ValueError as exc:
+        print(
+            "❌ PREDICT VALIDATION ERROR:",
+            str(exc),
+        )
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        )
 
     except (
         MlDomainError,
@@ -888,6 +961,16 @@ async def portfolio_recommendation(
 
         return response
 
+    except ValueError as exc:
+        print(
+            "❌ PORTFOLIO RECOMMENDATION VALIDATION ERROR:",
+            str(exc),
+        )
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        )
+
     except (
         MlDomainError,
         MarketDataUnavailableError,
@@ -1186,6 +1269,16 @@ async def train_model(
 
         return response
 
+    except ValueError as exc:
+        print(
+            "❌ TRAIN MODEL VALIDATION ERROR:",
+            str(exc),
+        )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        )
+
     except (
         MlDomainError,
         MarketDataUnavailableError,
@@ -1285,6 +1378,16 @@ async def retrain_model(
 
         return response
 
+    except ValueError as exc:
+        print(
+            "❌ RETRAIN MODEL VALIDATION ERROR:",
+            str(exc),
+        )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        )
+
     except (
         MlDomainError,
         MarketDataUnavailableError,
@@ -1308,3 +1411,87 @@ async def retrain_model(
         traceback.print_exc()
 
         raise
+
+
+# ============================================================================
+# DELETE MODEL
+# ============================================================================
+
+
+@router.delete(
+    "/models/{model_version_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_model=None,
+    response_class=Response,
+)
+async def delete_model(
+    model_version_id: str,
+    use_case: Annotated[
+        DeleteModelUseCase,
+        Depends(get_delete_model_use_case),
+    ],
+) -> None:
+    try:
+        await use_case.execute(
+            DeleteModelCommand(
+                model_version_id=model_version_id
+            )
+        )
+    except ModelVersionNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        )
+    except MlDomainError as exc:
+        _raise_domain_exception_as_http(exc)
+        raise
+
+
+# ============================================================================
+# LEGACY ALIAS ROUTES
+# ============================================================================
+
+
+@router.post(
+    "/train",
+    response_model=TrainModelResponse,
+    include_in_schema=False,
+)
+async def train_model_alias(
+    body: TrainModelRequest,
+    use_case: Annotated[
+        TrainModelUseCase,
+        Depends(get_train_model_use_case),
+    ],
+) -> TrainModelResponse:
+    return await train_model(body=body, use_case=use_case)
+
+
+@router.post(
+    "/retrain",
+    response_model=TrainModelResponse,
+    include_in_schema=False,
+)
+async def retrain_model_alias(
+    body: TrainModelRequest,
+    use_case: Annotated[
+        RetrainModelUseCase,
+        Depends(get_retrain_model_use_case),
+    ],
+) -> TrainModelResponse:
+    return await retrain_model(body=body, use_case=use_case)
+
+
+@router.get(
+    "/history/{symbol}",
+    response_model=PredictionHistoryResponse,
+    include_in_schema=False,
+)
+async def get_prediction_history_alias(
+    symbol: str,
+    use_case: Annotated[
+        PredictionHistoryUseCase,
+        Depends(get_prediction_history_use_case),
+    ],
+) -> PredictionHistoryResponse:
+    return await get_prediction_history(symbol=symbol, use_case=use_case)

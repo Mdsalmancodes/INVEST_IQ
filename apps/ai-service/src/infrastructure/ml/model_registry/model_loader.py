@@ -49,9 +49,12 @@ Model lineage:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date, datetime, timezone
 import logging
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
+
+import pandas as pd
 
 from src.domain.ml.repositories import ModelRegistryRepository
 from src.domain.ml.value_objects import (
@@ -75,6 +78,41 @@ logger = logging.getLogger(__name__)
 
 
 # ============================================================================
+# TRADING DATE NORMALIZATION (PHASE 3 SAFETY CHECK)
+# ============================================================================
+
+
+def normalize_to_trading_date(val: Any) -> date:
+    """Normalize any date/datetime/Timestamp/ISO string to a market-data trading date.
+
+    Guarantees consistent date-level comparison across:
+    - Timezone differences (converts timezone-aware objects to UTC date)
+    - UTC vs IST
+    - ISO-8601 formatted strings
+    - pandas Timestamp, datetime.datetime, datetime.date
+    - Weekend dates and market holidays
+    """
+    if val is None:
+        raise ValueError("Cannot normalize None to trading date")
+    if isinstance(val, str):
+        val = datetime.fromisoformat(val)
+    if isinstance(val, pd.Timestamp):
+        val = val.to_pydatetime()
+    if isinstance(val, datetime):
+        if val.tzinfo is not None:
+            val = val.astimezone(timezone.utc).date()
+        else:
+            val = val.date()
+    elif isinstance(val, date):
+        pass
+    else:
+        raise TypeError(
+            f"Unsupported date type for trading date normalization: {type(val)} ({val})"
+        )
+    return val
+
+
+# ============================================================================
 # LOADED MODEL RESULT
 # ============================================================================
 
@@ -89,6 +127,12 @@ class LoadedModels:
 
     model_version_ids:
         Actual ModelVersion IDs from the model registry.
+
+    training_data_range_ends:
+        Actual training data range end dates from model metadata.
+
+    staleness_days:
+        Days between latest market bar and model training data end.
 
     FinBERT is pretrained and therefore normally has no
     ModelVersion ID in the INVEST IQ training registry.
@@ -106,6 +150,16 @@ class LoadedModels:
         ModelFamily,
         ModelVersionId,
     ]
+
+    training_data_range_ends: dict[
+        ModelFamily,
+        Optional[str],
+    ] = None
+
+    staleness_days: dict[
+        ModelFamily,
+        Optional[int],
+    ] = None
 
 
 # ============================================================================
@@ -134,6 +188,7 @@ class ModelLoader:
         self,
         model_registry_repository: ModelRegistryRepository,
         artifact_root: str | Path,
+        max_staleness_days: int = 7,
     ) -> None:
 
         self._repo = model_registry_repository
@@ -142,14 +197,78 @@ class ModelLoader:
             artifact_root
         )
 
+        self._max_staleness_days = max_staleness_days
+
         logger.info(
             "ModelLoader initialized",
             extra={
                 "artifact_root": str(
                     self._artifact_root
                 ),
+                "max_staleness_days": self._max_staleness_days,
             },
         )
+
+    # ======================================================================
+    # FRESHNESS GATE (PHASE 2 & PHASE 3)
+    # ======================================================================
+
+    def _is_model_stale(
+        self,
+        family: str,
+        symbol: str,
+        training_end: Any,
+        latest_market_date: Any,
+    ) -> tuple[bool, int]:
+        """
+        Check if model is stale relative to the latest available market bar date.
+
+        Staleness formula:
+            staleness_days = latest_market_date - model_training_end_date
+
+        If staleness_days > max_staleness_days:
+            The model is stale and MUST NOT be used.
+            Returns (True, staleness_days).
+        """
+        if latest_market_date is None or training_end is None:
+            return False, 0
+
+        latest_date = normalize_to_trading_date(latest_market_date)
+        model_end_date = normalize_to_trading_date(training_end)
+
+        staleness_days = (latest_date - model_end_date).days
+
+        if staleness_days > self._max_staleness_days:
+            logger.warning(
+                "Model freshness gate: model is stale and will be excluded",
+                extra={
+                    "symbol": symbol,
+                    "family": family,
+                    "latest_market_date": str(latest_date),
+                    "model_training_end": str(model_end_date),
+                    "staleness_days": staleness_days,
+                    "max_staleness_days": self._max_staleness_days,
+                },
+            )
+            print(
+                f"⚠️ FRESHNESS GATE: {family} for {symbol} is STALE "
+                f"({staleness_days} days > max {self._max_staleness_days} days). "
+                f"Market bar: {latest_date}, Training end: {model_end_date}. EXCLUDING."
+            )
+            return True, staleness_days
+
+        logger.info(
+            "Model freshness gate: model is fresh",
+            extra={
+                "symbol": symbol,
+                "family": family,
+                "latest_market_date": str(latest_date),
+                "model_training_end": str(model_end_date),
+                "staleness_days": staleness_days,
+                "max_staleness_days": self._max_staleness_days,
+            },
+        )
+        return False, staleness_days
 
     # ======================================================================
     # LOAD ONE MODEL
@@ -159,14 +278,15 @@ class ModelLoader:
         self,
         family: ModelFamily,
         symbol: str,
+        latest_market_date: Any = None,
     ) -> Optional[object]:
         """
         Load one model family for one stock symbol.
 
         Returns:
 
-            Model instance if available.
-            None if unavailable.
+            Model instance if available and fresh.
+            None if unavailable or stale.
 
         FinBERT is special because it is pretrained and does not have
         a ModelVersion/artifact in our training registry.
@@ -255,6 +375,28 @@ class ModelLoader:
             )
 
             return None
+
+        # ==================================================================
+        # FRESHNESS PROTECTION GATE
+        # ==================================================================
+
+        if latest_market_date is not None:
+
+            training_end = getattr(
+                model_version,
+                "training_data_range_end",
+                None,
+            )
+
+            is_stale, _ = self._is_model_stale(
+                family=family,
+                symbol=symbol,
+                training_end=training_end,
+                latest_market_date=latest_market_date,
+            )
+
+            if is_stale:
+                return None
 
         # ==================================================================
         # SYMBOL SAFETY CHECK
@@ -396,6 +538,7 @@ class ModelLoader:
     async def load_all_models(
         self,
         symbol: str,
+        latest_market_date: Any = None,
     ) -> LoadedModels:
         """
         Load all six model families for one stock.
@@ -404,6 +547,10 @@ class ModelLoader:
 
         The five trained model families obtain their real ModelVersion ID
         only when their real artifact successfully loads.
+
+        Freshness gate (Phase 2 & Phase 3):
+        Excludes any model whose training_data_range_end is older than
+        max_staleness_days relative to latest_market_date.
         """
 
         symbol = symbol.upper().strip()
@@ -443,6 +590,16 @@ class ModelLoader:
             ModelVersionId,
         ] = {}
 
+        training_data_range_ends: dict[
+            ModelFamily,
+            Optional[str],
+        ] = {}
+
+        staleness_days_map: dict[
+            ModelFamily,
+            Optional[int],
+        ] = {}
+
         # ==================================================================
         # LOAD EACH MODEL
         # ==================================================================
@@ -450,7 +607,6 @@ class ModelLoader:
         for family in families:
 
             # ==============================================================
-
             # FINBERT
             # ==============================================================
 
@@ -460,13 +616,16 @@ class ModelLoader:
                     await self.load_model(
                         family=family,
                         symbol=symbol,
+                        latest_market_date=latest_market_date,
                     )
                 )
+
+                training_data_range_ends[family] = "pretrained"
+                staleness_days_map[family] = 0
 
                 continue
 
             # ==============================================================
-
             # GET ACTIVE REGISTERED MODEL VERSION
             # ==============================================================
 
@@ -490,11 +649,12 @@ class ModelLoader:
                 )
 
                 models[family] = None
+                training_data_range_ends[family] = None
+                staleness_days_map[family] = None
 
                 continue
 
             # ==============================================================
-
             # NO ACTIVE VERSION
             # ==============================================================
 
@@ -509,8 +669,47 @@ class ModelLoader:
                 )
 
                 models[family] = None
+                training_data_range_ends[family] = None
+                staleness_days_map[family] = None
 
                 continue
+
+            # ==============================================================
+            # RECORD TRAINING RANGE END
+            # ==============================================================
+
+            training_end = getattr(
+                model_version,
+                "training_data_range_end",
+                None,
+            )
+
+            training_data_range_ends[family] = (
+                str(training_end) if training_end is not None else None
+            )
+
+            # ==============================================================
+            # FRESHNESS PROTECTION GATE (PHASE 2 & PHASE 3)
+            # ==============================================================
+
+            if latest_market_date is not None and training_end is not None:
+
+                is_stale, s_days = self._is_model_stale(
+                    family=family,
+                    symbol=symbol,
+                    training_end=training_end,
+                    latest_market_date=latest_market_date,
+                )
+
+                staleness_days_map[family] = s_days
+
+                if is_stale:
+                    models[family] = None
+                    continue
+
+            else:
+
+                staleness_days_map[family] = 0
 
             # ==============================================================
 
@@ -728,6 +927,8 @@ class ModelLoader:
         return LoadedModels(
             models=models,
             model_version_ids=model_version_ids,
+            training_data_range_ends=training_data_range_ends,
+            staleness_days=staleness_days_map,
         )
 
     # ======================================================================

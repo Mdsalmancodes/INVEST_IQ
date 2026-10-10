@@ -1,0 +1,16 @@
+{
+  "id": "a5866653-93b6-4b64-a850-c4387823c917",
+  "family": "prophet",
+  "symbol": "RELIANCE.NS",
+  "version_tag": "20261003T113446031338Z",
+  "trained_at": "2026-10-03T11:34:46.537936+00:00",
+  "training_data_range_start": "2025-08-31T18:30:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "validation_metrics": {
+    "rmse": 57.40031066965966,
+    "mae": 51.15953825966867
+  },
+  "status": "active",
+  "artifact_location": "data/models/prophet/RELIANCE.NS/20261003T113446031338Z.pkl",
+  "rollout_percentage": 100
+}

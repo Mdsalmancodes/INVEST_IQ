@@ -1,6 +1,5 @@
 "use client";
 
-import { Card } from "@investiq/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { useEffect } from "react";

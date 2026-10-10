@@ -1,0 +1,36 @@
+{
+  "RELIANCE.NS": {
+    "current_price": 1167.69995117,
+    "lstm_1d": 1166.3319113720395,
+    "arima_1d": 1166.7972518558022,
+    "ensemble_1d": 1166.5235221567339,
+    "expected_ensemble_1d": 1166.531343007938,
+    "match_ensemble": true,
+    "p_lstm": 0.4594,
+    "p_arima": 0.4732,
+    "p_rf_raw": 0.4188732938042384,
+    "p_rf_cal": 0.4298,
+    "p_xgb_raw": 0.9746569395065308,
+    "p_xgb_cal": 0.6579,
+    "consensus_probability": 0.5221,
+    "recomputed_consensus": 0.522065,
+    "match_consensus": true,
+    "delta": 0.0221,
+    "recomputed_delta": 0.022065,
+    "match_delta": true,
+    "verdict": "hold",
+    "recomputed_verdict": "hold",
+    "match_verdict": true,
+    "confidence": 0.0397,
+    "recomputed_confidence": 0.039682865232010194,
+    "divergence_flag": false,
+    "advisory_warnings": [],
+    "contributing_models": [
+      "lstm",
+      "arima",
+      "random_forest",
+      "xgboost"
+    ],
+    "data_quality": "partialEnsemble"
+  }
+}

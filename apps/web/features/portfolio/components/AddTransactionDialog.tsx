@@ -66,23 +66,25 @@ export function AddTransactionDialog({ portfolioId, isOpen, onClose }: AddTransa
 
   if (!isOpen) return null;
 
-  const handleStockSelect = async (selected: any) => {
+  const handleStockSelect = async (selected: unknown) => {
     try {
-      const sym = typeof selected === "string" ? selected : selected?.symbol;
+      const selObj = selected as { symbol?: string; id?: string } | null;
+      const sym = typeof selected === "string" ? selected : selObj?.symbol || "";
       const res = await marketDataApi.searchInstruments(sym);
       const inst = res.items.find((i) => i.symbol.toUpperCase() === sym.toUpperCase()) || res.items[0];
       if (inst) {
         setSelectedStock({ id: inst.id, symbol: inst.symbol, name: inst.name });
         setValue("instrumentId", inst.id, { shouldValidate: true, shouldDirty: true });
       } else {
-        const fallbackId = typeof selected === "object" && selected?.id ? selected.id : sym;
+        const fallbackId = selObj?.id ? selObj.id : sym;
         setSelectedStock({ id: fallbackId, symbol: sym, name: sym });
         setValue("instrumentId", fallbackId, { shouldValidate: true, shouldDirty: true });
       }
     } catch {
+      const selObj = selected as { symbol?: string; id?: string } | null;
       const fallbackId =
-        typeof selected === "object" && selected?.id
-          ? selected.id
+        selObj?.id
+          ? selObj.id
           : typeof selected === "string"
           ? selected
           : "";

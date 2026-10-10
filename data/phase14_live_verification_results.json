@@ -1,0 +1,678 @@
+{
+  "max_diff_rf": 0.0,
+  "max_diff_xgb": 0.0,
+  "distribution_sanity": {
+    "RELIANCE.NS": {
+      "rf": {
+        "min": 0.4233660517078302,
+        "max": 0.490958840502058,
+        "mean": 0.45552251003499816,
+        "median": 0.4552105315603638,
+        "std": 0.01633109814994359,
+        "p5": 0.4310305968581828,
+        "p95": 0.47946602247306147
+      },
+      "xgb": {
+        "min": 0.42874567024867244,
+        "max": 0.48127994860974754,
+        "mean": 0.4536970217982513,
+        "median": 0.45314863358601376,
+        "std": 0.016567915201474374,
+        "p5": 0.430909749558217,
+        "p95": 0.4764070716315349
+      }
+    },
+    "TCS.NS": {
+      "rf": {
+        "min": 0.400457301053936,
+        "max": 0.4961580625879073,
+        "mean": 0.45094502752030613,
+        "median": 0.452825069757357,
+        "std": 0.021337296962982512,
+        "p5": 0.414037084614609,
+        "p95": 0.4834710485267819
+      },
+      "xgb": {
+        "min": 0.3983926418434982,
+        "max": 0.4959134214838831,
+        "mean": 0.4536508023300836,
+        "median": 0.46169383746163095,
+        "std": 0.027324134760824376,
+        "p5": 0.4076537592938185,
+        "p95": 0.48814860440338076
+      }
+    },
+    "INFY.NS": {
+      "rf": {
+        "min": 0.40176421970716525,
+        "max": 0.4575515579024519,
+        "mean": 0.42956915174850313,
+        "median": 0.4290940458760668,
+        "std": 0.012688522541478444,
+        "p5": 0.41112113552776836,
+        "p95": 0.4501372783765338
+      },
+      "xgb": {
+        "min": 0.3916414855986157,
+        "max": 0.47719671449567524,
+        "mean": 0.4378081700940919,
+        "median": 0.44045554794511266,
+        "std": 0.024844904456542846,
+        "p5": 0.40106973767669896,
+        "p95": 0.47088447348179024
+      }
+    },
+    "HDFCBANK.NS": {
+      "rf": {
+        "min": 0.31858187727530796,
+        "max": 0.45580915552338475,
+        "mean": 0.38629657209842067,
+        "median": 0.38720597121273626,
+        "std": 0.033406281625259895,
+        "p5": 0.3337937541690579,
+        "p95": 0.4363201548730646
+      },
+      "xgb": {
+        "min": 0.3177716332189226,
+        "max": 0.44336629767009594,
+        "mean": 0.3766635835634833,
+        "median": 0.3703913527263189,
+        "std": 0.03814838526743301,
+        "p5": 0.3253329570962857,
+        "p95": 0.4342437817250339
+      }
+    },
+    "ICICIBANK.NS": {
+      "rf": {
+        "min": 0.32802284317658015,
+        "max": 0.5750085003950619,
+        "mean": 0.44849098688510836,
+        "median": 0.44518497967949966,
+        "std": 0.06203664172708468,
+        "p5": 0.3573566065453015,
+        "p95": 0.5500159013745157
+      },
+      "xgb": {
+        "min": 0.3368880506430219,
+        "max": 0.5433666705229602,
+        "mean": 0.4342563817751563,
+        "median": 0.4272197467481469,
+        "std": 0.06550842661320169,
+        "p5": 0.3456075058107045,
+        "p95": 0.5291526204881328
+      }
+    }
+  },
+  "live_api_results": {
+    "RELIANCE.NS": {
+      "status_code": 200,
+      "data": {
+        "symbol": "RELIANCE.NS",
+        "verdict": "hold",
+        "confidence": 0.064,
+        "price_forecast": 1167.0006463211867,
+        "sentiment_score": 0.0,
+        "data_quality": "partialEnsemble",
+        "contributing_models": [
+          "lstm",
+          "arima",
+          "random_forest",
+          "xgboost"
+        ],
+        "explainability": {
+          "top_contributions": [
+            {
+              "name": "obv",
+              "value": 0.44429728388786316,
+              "direction": "positive"
+            },
+            {
+              "name": "rsi_14",
+              "value": 0.38763248920440674,
+              "direction": "positive"
+            },
+            {
+              "name": "macd_signal",
+              "value": 0.23416005074977875,
+              "direction": "positive"
+            },
+            {
+              "name": "ema_12",
+              "value": 0.23137077689170837,
+              "direction": "positive"
+            },
+            {
+              "name": "vwap",
+              "value": -0.19769902527332306,
+              "direction": "negative"
+            },
+            {
+              "name": "adx_14",
+              "value": -0.15091802179813385,
+              "direction": "negative"
+            },
+            {
+              "name": "bb_upper",
+              "value": -0.14188116788864136,
+              "direction": "negative"
+            },
+            {
+              "name": "roc_12",
+              "value": -0.13239136338233948,
+              "direction": "negative"
+            }
+          ],
+          "base_value": 1167.69995117,
+          "method": "calibrated_probability_consensus",
+          "reasoning": "Verdict 'hold' derived from calibrated probability consensus ensemble (P_consensus=0.4677, delta=-0.0323) across model votes: lstm(signal=-0.04, confidence=0.04, weight=0.20, cal_prob=0.4800), arima(signal=-0.04, confidence=0.04, weight=0.15, cal_prob=0.4781), random_forest(signal=-0.08, confidence=0.54, weight=0.30, cal_prob=0.4621), xgboost(signal=-0.08, confidence=0.54, weight=0.35, cal_prob=0.4611). Excluded model families: prophet, finbert."
+        },
+        "member_signals": [
+          {
+            "model_family": "lstm",
+            "signal": -0.039973895503918055,
+            "confidence": 0.039973895503918055,
+            "weight": 0.20000000000000004,
+            "raw_probability": 0.480013052248041,
+            "calibrated_probability": 0.480013052248041
+          },
+          {
+            "model_family": "arima",
+            "signal": -0.04383604817549713,
+            "confidence": 0.04383604817549713,
+            "weight": 0.15000000000000002,
+            "raw_probability": 0.47808197591225143,
+            "calibrated_probability": 0.47808197591225143
+          },
+          {
+            "model_family": "random_forest",
+            "signal": -0.07574911055248668,
+            "confidence": 0.5378745552762434,
+            "weight": 0.30000000000000004,
+            "raw_probability": 0.5599313370405564,
+            "calibrated_probability": 0.46212544472375666
+          },
+          {
+            "model_family": "xgboost",
+            "signal": -0.07778214012606333,
+            "confidence": 0.5388910700630316,
+            "weight": 0.35000000000000003,
+            "raw_probability": 0.5988186001777649,
+            "calibrated_probability": 0.46110892993696834
+          }
+        ],
+        "excluded_models": [
+          "prophet",
+          "finbert"
+        ],
+        "price_forecast_7d": 1165.1153536104157,
+        "price_forecast_30d": 1155.5642086414548,
+        "consensus_probability": 0.4677,
+        "delta": -0.0323,
+        "calibrated_probabilities": {
+          "lstm": 0.48,
+          "arima": 0.4781,
+          "random_forest": 0.4621,
+          "xgboost": 0.4611
+        },
+        "advisory_warnings": [],
+        "divergence_flag": false
+      }
+    },
+    "TCS.NS": {
+      "status_code": 200,
+      "data": {
+        "symbol": "TCS.NS",
+        "verdict": "hold",
+        "confidence": 0.0945,
+        "price_forecast": 2074.180478394179,
+        "sentiment_score": 0.0,
+        "data_quality": "partialEnsemble",
+        "contributing_models": [
+          "lstm",
+          "arima",
+          "random_forest",
+          "xgboost"
+        ],
+        "explainability": {
+          "top_contributions": [
+            {
+              "name": "macd_line",
+              "value": 0.5822813510894775,
+              "direction": "positive"
+            },
+            {
+              "name": "sma_20",
+              "value": 0.2808637320995331,
+              "direction": "positive"
+            },
+            {
+              "name": "sma_200",
+              "value": -0.26494884490966797,
+              "direction": "negative"
+            },
+            {
+              "name": "macd_histogram",
+              "value": -0.18768301606178284,
+              "direction": "negative"
+            },
+            {
+              "name": "roc_12",
+              "value": 0.14959000051021576,
+              "direction": "positive"
+            },
+            {
+              "name": "ema_12",
+              "value": 0.11202048510313034,
+              "direction": "positive"
+            },
+            {
+              "name": "bb_middle",
+              "value": 0.0969279333949089,
+              "direction": "positive"
+            },
+            {
+              "name": "obv",
+              "value": 0.09690064936876297,
+              "direction": "positive"
+            }
+          ],
+          "base_value": 2075.0,
+          "method": "calibrated_probability_consensus",
+          "reasoning": "Verdict 'hold' derived from calibrated probability consensus ensemble (P_consensus=0.4514, delta=-0.0486) across model votes: lstm(signal=-0.03, confidence=0.03, weight=0.20, cal_prob=0.4829), arima(signal=-0.01, confidence=0.01, weight=0.15, cal_prob=0.4969), random_forest(signal=-0.14, confidence=0.57, weight=0.30, cal_prob=0.4297), xgboost(signal=-0.13, confidence=0.57, weight=0.35, cal_prob=0.4325). Excluded model families: prophet, finbert."
+        },
+        "member_signals": [
+          {
+            "model_family": "lstm",
+            "signal": -0.03421868224183777,
+            "confidence": 0.03421868224183777,
+            "weight": 0.20000000000000004,
+            "raw_probability": 0.4828906588790811,
+            "calibrated_probability": 0.4828906588790811
+          },
+          {
+            "model_family": "arima",
+            "signal": -0.00624122318036191,
+            "confidence": 0.00624122318036191,
+            "weight": 0.15000000000000002,
+            "raw_probability": 0.49687938840981904,
+            "calibrated_probability": 0.49687938840981904
+          },
+          {
+            "model_family": "random_forest",
+            "signal": -0.14062936553377747,
+            "confidence": 0.5703146827668888,
+            "weight": 0.30000000000000004,
+            "raw_probability": 0.6293290967424963,
+            "calibrated_probability": 0.42968531723311126
+          },
+          {
+            "model_family": "xgboost",
+            "signal": -0.13499152061998587,
+            "confidence": 0.5674957603099929,
+            "weight": 0.35000000000000003,
+            "raw_probability": 0.6137487888336182,
+            "calibrated_probability": 0.43250423969000706
+          }
+        ],
+        "excluded_models": [
+          "prophet",
+          "finbert"
+        ],
+        "price_forecast_7d": 2071.065327436549,
+        "price_forecast_30d": 2053.7754993510075,
+        "consensus_probability": 0.4514,
+        "delta": -0.0486,
+        "calibrated_probabilities": {
+          "lstm": 0.4829,
+          "arima": 0.4969,
+          "random_forest": 0.4297,
+          "xgboost": 0.4325
+        },
+        "advisory_warnings": [],
+        "divergence_flag": false
+      }
+    },
+    "INFY.NS": {
+      "status_code": 200,
+      "data": {
+        "symbol": "INFY.NS",
+        "verdict": "hold",
+        "confidence": 0.087,
+        "price_forecast": 1034.1764768632459,
+        "sentiment_score": 0.0,
+        "data_quality": "partialEnsemble",
+        "contributing_models": [
+          "lstm",
+          "arima",
+          "random_forest",
+          "xgboost"
+        ],
+        "explainability": {
+          "top_contributions": [
+            {
+              "name": "sma_200",
+              "value": -0.45118576288223267,
+              "direction": "negative"
+            },
+            {
+              "name": "obv",
+              "value": 0.3861039876937866,
+              "direction": "positive"
+            },
+            {
+              "name": "bb_lower",
+              "value": -0.3796577453613281,
+              "direction": "negative"
+            },
+            {
+              "name": "ema_26",
+              "value": 0.30410245060920715,
+              "direction": "positive"
+            },
+            {
+              "name": "macd_signal",
+              "value": -0.24210022389888763,
+              "direction": "negative"
+            },
+            {
+              "name": "atr_14",
+              "value": -0.14971840381622314,
+              "direction": "negative"
+            },
+            {
+              "name": "sma_20",
+              "value": -0.14818598330020905,
+              "direction": "negative"
+            },
+            {
+              "name": "rsi_14",
+              "value": 0.11245620250701904,
+              "direction": "positive"
+            }
+          ],
+          "base_value": 1035.0,
+          "method": "calibrated_probability_consensus",
+          "reasoning": "Verdict 'hold' derived from calibrated probability consensus ensemble (P_consensus=0.4555, delta=-0.0445) across model votes: lstm(signal=-0.04, confidence=0.04, weight=0.20, cal_prob=0.4818), arima(signal=-0.03, confidence=0.03, weight=0.15, cal_prob=0.4863), random_forest(signal=-0.15, confidence=0.57, weight=0.30, cal_prob=0.4261), xgboost(signal=-0.10, confidence=0.55, weight=0.35, cal_prob=0.4524). Excluded model families: prophet, finbert."
+        },
+        "member_signals": [
+          {
+            "model_family": "lstm",
+            "signal": -0.036420939515665274,
+            "confidence": 0.036420939515665274,
+            "weight": 0.20000000000000004,
+            "raw_probability": 0.48178953024216736,
+            "calibrated_probability": 0.48178953024216736
+          },
+          {
+            "model_family": "arima",
+            "signal": -0.02738942874082073,
+            "confidence": 0.02738942874082073,
+            "weight": 0.15000000000000002,
+            "raw_probability": 0.48630528562958963,
+            "calibrated_probability": 0.48630528562958963
+          },
+          {
+            "model_family": "random_forest",
+            "signal": -0.14781777621989445,
+            "confidence": 0.5739088881099472,
+            "weight": 0.30000000000000004,
+            "raw_probability": 0.529501543997526,
+            "calibrated_probability": 0.4260911118900528
+          },
+          {
+            "model_family": "xgboost",
+            "signal": -0.0952650420571225,
+            "confidence": 0.5476325210285613,
+            "weight": 0.35000000000000003,
+            "raw_probability": 0.3060149848461151,
+            "calibrated_probability": 0.45236747897143875
+          }
+        ],
+        "excluded_models": [
+          "prophet",
+          "finbert"
+        ],
+        "price_forecast_7d": 1031.0998449088493,
+        "price_forecast_30d": 1020.6785283284631,
+        "consensus_probability": 0.4555,
+        "delta": -0.0445,
+        "calibrated_probabilities": {
+          "lstm": 0.4818,
+          "arima": 0.4863,
+          "random_forest": 0.4261,
+          "xgboost": 0.4524
+        },
+        "advisory_warnings": [],
+        "divergence_flag": false
+      }
+    },
+    "HDFCBANK.NS": {
+      "status_code": 200,
+      "data": {
+        "symbol": "HDFCBANK.NS",
+        "verdict": "hold",
+        "confidence": 0.1324,
+        "price_forecast": 720.1153855377811,
+        "sentiment_score": 0.0,
+        "data_quality": "partialEnsemble",
+        "contributing_models": [
+          "lstm",
+          "arima",
+          "random_forest",
+          "xgboost"
+        ],
+        "explainability": {
+          "top_contributions": [
+            {
+              "name": "obv",
+              "value": 0.8338454365730286,
+              "direction": "positive"
+            },
+            {
+              "name": "adx_14",
+              "value": 0.3480589687824249,
+              "direction": "positive"
+            },
+            {
+              "name": "ema_26",
+              "value": 0.178047776222229,
+              "direction": "positive"
+            },
+            {
+              "name": "bb_lower",
+              "value": -0.14639514684677124,
+              "direction": "negative"
+            },
+            {
+              "name": "macd_signal",
+              "value": -0.09186661243438721,
+              "direction": "negative"
+            },
+            {
+              "name": "arima_1d_probability",
+              "value": -0.08673671662843846,
+              "direction": "negative"
+            },
+            {
+              "name": "sma_200",
+              "value": -0.07483843713998795,
+              "direction": "negative"
+            },
+            {
+              "name": "obv",
+              "value": 0.07356549122677333,
+              "direction": "positive"
+            }
+          ],
+          "base_value": 721.20001221,
+          "method": "calibrated_probability_consensus",
+          "reasoning": "Verdict 'hold' derived from calibrated probability consensus ensemble (P_consensus=0.4320, delta=-0.0680) across model votes: lstm(signal=-0.03, confidence=0.03, weight=0.20, cal_prob=0.4865), arima(signal=-0.17, confidence=0.17, weight=0.15, cal_prob=0.4133), random_forest(signal=-0.16, confidence=0.58, weight=0.30, cal_prob=0.4206), xgboost(signal=-0.16, confidence=0.58, weight=0.35, cal_prob=0.4186). Excluded model families: prophet, finbert."
+        },
+        "member_signals": [
+          {
+            "model_family": "lstm",
+            "signal": -0.02708658230724781,
+            "confidence": 0.02708658230724781,
+            "weight": 0.20000000000000004,
+            "raw_probability": 0.4864567088463761,
+            "calibrated_probability": 0.4864567088463761
+          },
+          {
+            "model_family": "arima",
+            "signal": -0.17347343325687692,
+            "confidence": 0.17347343325687692,
+            "weight": 0.15000000000000002,
+            "raw_probability": 0.41326328337156154,
+            "calibrated_probability": 0.41326328337156154
+          },
+          {
+            "model_family": "random_forest",
+            "signal": -0.1587794922654936,
+            "confidence": 0.5793897461327469,
+            "weight": 0.30000000000000004,
+            "raw_probability": 0.6746883109176423,
+            "calibrated_probability": 0.4206102538672532
+          },
+          {
+            "model_family": "xgboost",
+            "signal": -0.16286266392711513,
+            "confidence": 0.5814313319635576,
+            "weight": 0.35000000000000003,
+            "raw_probability": 0.7407408952713013,
+            "calibrated_probability": 0.41856866803644244
+          }
+        ],
+        "excluded_models": [
+          "prophet",
+          "finbert"
+        ],
+        "price_forecast_7d": 719.7684158370539,
+        "price_forecast_30d": 717.2280324767335,
+        "consensus_probability": 0.432,
+        "delta": -0.068,
+        "calibrated_probabilities": {
+          "lstm": 0.4865,
+          "arima": 0.4133,
+          "random_forest": 0.4206,
+          "xgboost": 0.4186
+        },
+        "advisory_warnings": [],
+        "divergence_flag": false
+      }
+    },
+    "ICICIBANK.NS": {
+      "status_code": 200,
+      "data": {
+        "symbol": "ICICIBANK.NS",
+        "verdict": "hold",
+        "confidence": 0.0872,
+        "price_forecast": 1310.9275531249411,
+        "sentiment_score": 0.0,
+        "data_quality": "partialEnsemble",
+        "contributing_models": [
+          "lstm",
+          "arima",
+          "random_forest",
+          "xgboost"
+        ],
+        "explainability": {
+          "top_contributions": [
+            {
+              "name": "obv",
+              "value": 0.5133183598518372,
+              "direction": "positive"
+            },
+            {
+              "name": "vwap",
+              "value": -0.3748004138469696,
+              "direction": "negative"
+            },
+            {
+              "name": "roc_12",
+              "value": 0.20817776024341583,
+              "direction": "positive"
+            },
+            {
+              "name": "atr_14",
+              "value": -0.18256323039531708,
+              "direction": "negative"
+            },
+            {
+              "name": "macd_line",
+              "value": -0.16073688864707947,
+              "direction": "negative"
+            },
+            {
+              "name": "sma_50",
+              "value": -0.1571895182132721,
+              "direction": "negative"
+            },
+            {
+              "name": "macd_histogram",
+              "value": -0.1566617786884308,
+              "direction": "negative"
+            },
+            {
+              "name": "adx_14",
+              "value": 0.07103034853935242,
+              "direction": "positive"
+            }
+          ],
+          "base_value": 1310.59997559,
+          "method": "calibrated_probability_consensus",
+          "reasoning": "Verdict 'hold' derived from calibrated probability consensus ensemble (P_consensus=0.4545, delta=-0.0455) across model votes: lstm(signal=+0.04, confidence=0.04, weight=0.20, cal_prob=0.5185), arima(signal=-0.00, confidence=0.00, weight=0.15, cal_prob=0.4991), random_forest(signal=-0.15, confidence=0.57, weight=0.30, cal_prob=0.4273), xgboost(signal=-0.16, confidence=0.58, weight=0.35, cal_prob=0.4222). Excluded model families: prophet, finbert."
+        },
+        "member_signals": [
+          {
+            "model_family": "lstm",
+            "signal": 0.03700204077220559,
+            "confidence": 0.03700204077220559,
+            "weight": 0.20000000000000004,
+            "raw_probability": 0.5185010203861028,
+            "calibrated_probability": 0.5185010203861028
+          },
+          {
+            "model_family": "arima",
+            "signal": -0.0018268083092615184,
+            "confidence": 0.0018268083092615184,
+            "weight": 0.15000000000000002,
+            "raw_probability": 0.49908659584536924,
+            "calibrated_probability": 0.49908659584536924
+          },
+          {
+            "model_family": "random_forest",
+            "signal": -0.14545345350170424,
+            "confidence": 0.5727267267508521,
+            "weight": 0.30000000000000004,
+            "raw_probability": 0.4238774643215245,
+            "calibrated_probability": 0.4272732732491479
+          },
+          {
+            "model_family": "xgboost",
+            "signal": -0.15567673131920112,
+            "confidence": 0.5778383656596006,
+            "weight": 0.35000000000000003,
+            "raw_probability": 0.4439143240451813,
+            "calibrated_probability": 0.42216163434039944
+          }
+        ],
+        "excluded_models": [
+          "prophet",
+          "finbert"
+        ],
+        "price_forecast_7d": 1312.599588610094,
+        "price_forecast_30d": 1320.3149075269223,
+        "consensus_probability": 0.4545,
+        "delta": -0.0455,
+        "calibrated_probabilities": {
+          "lstm": 0.5185,
+          "arima": 0.4991,
+          "random_forest": 0.4273,
+          "xgboost": 0.4222
+        },
+        "advisory_warnings": [],
+        "divergence_flag": false
+      }
+    }
+  }
+}

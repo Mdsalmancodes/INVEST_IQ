@@ -22,13 +22,17 @@ from src.infrastructure.ml.models.xgboost_model import XgboostModel
 def _ohlcv(n: int = 150, seed: int = 31) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     steps = rng.normal(loc=0.05, scale=1.0, size=n)
-    close = pd.Series(100 + np.cumsum(steps))
-    high = close + 1.0
-    low = close - 1.0
-    open_ = close.shift(1).fillna(close.iloc[0])
-    volume = pd.Series(np.full(n, 500_000.0))
+    close_arr = 100.0 + np.cumsum(steps)
+    open_arr = np.empty(n, dtype=float)
+    open_arr[0] = close_arr[0]
+    open_arr[1:] = close_arr[:-1]
+    high_arr = np.maximum(open_arr, close_arr) + rng.uniform(0.1, 1.0, size=n)
+    low_arr = np.minimum(open_arr, close_arr) - rng.uniform(0.1, 1.0, size=n)
+    volume_arr = np.full(n, 500_000.0)
+    dates = pd.date_range("2024-01-01", periods=n, freq="D")
     return pd.DataFrame(
-        {"open": open_, "high": high, "low": low, "close": close, "volume": volume}
+        {"open": open_arr, "high": high_arr, "low": low_arr, "close": close_arr, "volume": volume_arr},
+        index=dates,
     )
 
 

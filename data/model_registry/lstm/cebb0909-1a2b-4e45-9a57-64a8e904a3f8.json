@@ -1,0 +1,16 @@
+{
+  "id": "cebb0909-1a2b-4e45-9a57-64a8e904a3f8",
+  "family": "lstm",
+  "symbol": "RELIANCE.NS",
+  "version_tag": "20261003T113559610394Z",
+  "trained_at": "2026-10-03T11:36:00.935105+00:00",
+  "training_data_range_start": "2025-08-31T18:30:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "validation_metrics": {
+    "rmse": 37.955619497911,
+    "mae": 29.14209428321022
+  },
+  "status": "retired",
+  "artifact_location": "data/models/lstm/RELIANCE.NS/20261003T113559610394Z.pt",
+  "rollout_percentage": 100
+}

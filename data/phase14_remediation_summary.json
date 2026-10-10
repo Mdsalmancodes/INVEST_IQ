@@ -1,0 +1,517 @@
+{
+  "RELIANCE.NS": {
+    "fold_audit": [
+      {
+        "symbol": "RELIANCE.NS",
+        "fold": 1,
+        "train_start": "2024-10-29",
+        "train_end": "2025-10-16",
+        "val_start": "2025-10-19",
+        "val_end": "2026-01-13",
+        "train_rows": 240,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "RELIANCE.NS",
+        "fold": 2,
+        "train_start": "2024-10-29",
+        "train_end": "2026-01-13",
+        "val_start": "2026-01-14",
+        "val_end": "2026-04-15",
+        "train_rows": 300,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "RELIANCE.NS",
+        "fold": 3,
+        "train_start": "2024-10-29",
+        "train_end": "2026-04-15",
+        "val_start": "2026-04-16",
+        "val_end": "2026-07-08",
+        "train_rows": 360,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "RELIANCE.NS",
+        "fold": 4,
+        "train_start": "2024-10-29",
+        "train_end": "2026-07-08",
+        "val_start": "2026-07-09",
+        "val_end": "2026-09-29",
+        "train_rows": 420,
+        "val_rows": 59,
+        "leakage": "NO"
+      }
+    ],
+    "holdout_rf_raw": {
+      "brier": 0.2632257171258327,
+      "log_loss": 0.7239655387060827,
+      "ece": 0.1712777778060214,
+      "acc": 0.4915254237288136,
+      "mean_p": 0.5616954564120877,
+      "std_p": 0.12793727155673015
+    },
+    "holdout_rf_cal": {
+      "brier": 0.24748357176681776,
+      "log_loss": 0.6881000586781357,
+      "ece": 0.005430173243265668,
+      "acc": 0.5423728813559322,
+      "mean_p": 0.46305729188733347,
+      "std_p": 0.008686843761916979
+    },
+    "holdout_xgb_raw": {
+      "brier": 0.29375001558777697,
+      "log_loss": 0.8035075838745993,
+      "ece": 0.23365945432145718,
+      "acc": 0.5254237288135594,
+      "mean_p": 0.5744740962982178,
+      "std_p": 0.18478916585445404
+    },
+    "holdout_xgb_cal": {
+      "brier": 0.2482071965932846,
+      "log_loss": 0.6895651817321777,
+      "ece": 0.0025117387205867425,
+      "acc": 0.5423728813559322,
+      "mean_p": 0.46013885736465454,
+      "std_p": 0.012231472879648209
+    },
+    "rf_calibrator": {
+      "w": 0.3807492733140546,
+      "b": -0.36498243442470163
+    },
+    "xgb_calibrator": {
+      "w": 0.25503135256084547,
+      "b": -0.3085966660485322
+    },
+    "arima_metrics": {
+      "rmse": 87.33919901253572,
+      "mae": 77.05698917916168
+    },
+    "lstm_metrics": {
+      "rmse": 18.24559868291783,
+      "mae": 13.799022080000224
+    },
+    "lstm_target_type": "log_return",
+    "artifact_paths": {
+      "rf": "data/models/random_forest/RELIANCE.NS/20261004T045712829097Z.pkl",
+      "xgb": "data/models/xgboost/RELIANCE.NS/20261004T045712829097Z.pkl",
+      "arima": "data/models/arima/RELIANCE.NS/20261004T045712829097Z.pkl",
+      "lstm": "data/models/lstm/RELIANCE.NS/20261004T045712829097Z.pt"
+    }
+  },
+  "TCS.NS": {
+    "fold_audit": [
+      {
+        "symbol": "TCS.NS",
+        "fold": 1,
+        "train_start": "2024-10-29",
+        "train_end": "2025-10-19",
+        "val_start": "2025-10-20",
+        "val_end": "2026-01-14",
+        "train_rows": 240,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "TCS.NS",
+        "fold": 2,
+        "train_start": "2024-10-29",
+        "train_end": "2026-01-14",
+        "val_start": "2026-01-15",
+        "val_end": "2026-04-16",
+        "train_rows": 300,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "TCS.NS",
+        "fold": 3,
+        "train_start": "2024-10-29",
+        "train_end": "2026-04-16",
+        "val_start": "2026-04-19",
+        "val_end": "2026-07-09",
+        "train_rows": 360,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "TCS.NS",
+        "fold": 4,
+        "train_start": "2024-10-29",
+        "train_end": "2026-07-09",
+        "val_start": "2026-07-12",
+        "val_end": "2026-09-29",
+        "train_rows": 420,
+        "val_rows": 58,
+        "leakage": "NO"
+      }
+    ],
+    "holdout_rf_raw": {
+      "brier": 0.23824636461754184,
+      "log_loss": 0.6691626547232719,
+      "ece": 0.0658664577534079,
+      "acc": 0.5517241379310345,
+      "mean_p": 0.42758971876096125,
+      "std_p": 0.07259821141843481
+    },
+    "holdout_rf_cal": {
+      "brier": 0.2489187518734791,
+      "log_loss": 0.6909910394500461,
+      "ece": 0.08922437761293095,
+      "acc": 0.5172413793103449,
+      "mean_p": 0.485776101750862,
+      "std_p": 0.014470681110481639
+    },
+    "holdout_xgb_raw": {
+      "brier": 0.24733864413240084,
+      "log_loss": 0.69099798599085,
+      "ece": 0.08658700462045343,
+      "acc": 0.5689655172413793,
+      "mean_p": 0.3818785846233368,
+      "std_p": 0.12876376509666443
+    },
+    "holdout_xgb_cal": {
+      "brier": 0.2506021559238434,
+      "log_loss": 0.6943609714508057,
+      "ece": 0.09592259135739556,
+      "acc": 0.5,
+      "mean_p": 0.49247434735298157,
+      "std_p": 0.02311873435974121
+    },
+    "rf_calibrator": {
+      "w": -0.5361115747420903,
+      "b": 0.05425544995300362
+    },
+    "xgb_calibrator": {
+      "w": -0.4614013417258422,
+      "b": 0.011543365217535594
+    },
+    "arima_metrics": {
+      "rmse": 161.7983270702373,
+      "mae": 134.41032240779606
+    },
+    "lstm_metrics": {
+      "rmse": 46.24757515511516,
+      "mae": 32.899262633023234
+    },
+    "lstm_target_type": "log_return",
+    "artifact_paths": {
+      "rf": "data/models/random_forest/TCS.NS/20261004T045712829097Z.pkl",
+      "xgb": "data/models/xgboost/TCS.NS/20261004T045712829097Z.pkl",
+      "arima": "data/models/arima/TCS.NS/20261004T045712829097Z.pkl",
+      "lstm": "data/models/lstm/TCS.NS/20261004T045712829097Z.pt"
+    }
+  },
+  "INFY.NS": {
+    "fold_audit": [
+      {
+        "symbol": "INFY.NS",
+        "fold": 1,
+        "train_start": "2024-10-29",
+        "train_end": "2025-10-19",
+        "val_start": "2025-10-20",
+        "val_end": "2026-01-14",
+        "train_rows": 240,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "INFY.NS",
+        "fold": 2,
+        "train_start": "2024-10-29",
+        "train_end": "2026-01-14",
+        "val_start": "2026-01-15",
+        "val_end": "2026-04-16",
+        "train_rows": 300,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "INFY.NS",
+        "fold": 3,
+        "train_start": "2024-10-29",
+        "train_end": "2026-04-16",
+        "val_start": "2026-04-19",
+        "val_end": "2026-07-09",
+        "train_rows": 360,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "INFY.NS",
+        "fold": 4,
+        "train_start": "2024-10-29",
+        "train_end": "2026-07-09",
+        "val_start": "2026-07-12",
+        "val_end": "2026-09-29",
+        "train_rows": 420,
+        "val_rows": 58,
+        "leakage": "NO"
+      }
+    ],
+    "holdout_rf_raw": {
+      "brier": 0.2606495841034931,
+      "log_loss": 0.7148150695801758,
+      "ece": 0.13858217188602123,
+      "acc": 0.5,
+      "mean_p": 0.5178925167136075,
+      "std_p": 0.08790521058167174
+    },
+    "holdout_rf_cal": {
+      "brier": 0.23972249891770753,
+      "log_loss": 0.6725140254735694,
+      "ece": 0.06382666545006976,
+      "acc": 0.6206896551724138,
+      "mean_p": 0.44313701027765595,
+      "std_p": 0.007799940108468954
+    },
+    "holdout_xgb_raw": {
+      "brier": 0.32564383820430803,
+      "log_loss": 0.8732796015968101,
+      "ece": 0.2671547218643386,
+      "acc": 0.43103448275862066,
+      "mean_p": 0.5693790912628174,
+      "std_p": 0.2032233029603958
+    },
+    "holdout_xgb_cal": {
+      "brier": 0.23856985569000244,
+      "log_loss": 0.6701432466506958,
+      "ece": 0.0629622884865465,
+      "acc": 0.6206896551724138,
+      "mean_p": 0.4422726333141327,
+      "std_p": 0.019161319360136986
+    },
+    "rf_calibrator": {
+      "w": -0.2907809816284176,
+      "b": -0.14384847239027015
+    },
+    "xgb_calibrator": {
+      "w": -0.3935276019987584,
+      "b": -0.07068428068506546
+    },
+    "arima_metrics": {
+      "rmse": 119.00226918139536,
+      "mae": 103.9405507764338
+    },
+    "lstm_metrics": {
+      "rmse": 24.009785392146764,
+      "mae": 17.77868897632743
+    },
+    "lstm_target_type": "log_return",
+    "artifact_paths": {
+      "rf": "data/models/random_forest/INFY.NS/20261004T045712829097Z.pkl",
+      "xgb": "data/models/xgboost/INFY.NS/20261004T045712829097Z.pkl",
+      "arima": "data/models/arima/INFY.NS/20261004T045712829097Z.pkl",
+      "lstm": "data/models/lstm/INFY.NS/20261004T045712829097Z.pt"
+    }
+  },
+  "HDFCBANK.NS": {
+    "fold_audit": [
+      {
+        "symbol": "HDFCBANK.NS",
+        "fold": 1,
+        "train_start": "2024-10-29",
+        "train_end": "2025-10-19",
+        "val_start": "2025-10-20",
+        "val_end": "2026-01-14",
+        "train_rows": 240,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "HDFCBANK.NS",
+        "fold": 2,
+        "train_start": "2024-10-29",
+        "train_end": "2026-01-14",
+        "val_start": "2026-01-15",
+        "val_end": "2026-04-16",
+        "train_rows": 300,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "HDFCBANK.NS",
+        "fold": 3,
+        "train_start": "2024-10-29",
+        "train_end": "2026-04-16",
+        "val_start": "2026-04-19",
+        "val_end": "2026-07-09",
+        "train_rows": 360,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "HDFCBANK.NS",
+        "fold": 4,
+        "train_start": "2024-10-29",
+        "train_end": "2026-07-09",
+        "val_start": "2026-07-12",
+        "val_end": "2026-09-29",
+        "train_rows": 420,
+        "val_rows": 58,
+        "leakage": "NO"
+      }
+    ],
+    "holdout_rf_raw": {
+      "brier": 0.31490584781096764,
+      "log_loss": 0.8316799002895138,
+      "ece": 0.27917415667915807,
+      "acc": 0.39655172413793105,
+      "mean_p": 0.6757258808170891,
+      "std_p": 0.046167354496657535
+    },
+    "holdout_rf_cal": {
+      "brier": 0.23960095746461973,
+      "log_loss": 0.6722115868871326,
+      "ece": 0.032650954292337664,
+      "acc": 0.603448275862069,
+      "mean_p": 0.4292026784302687,
+      "std_p": 0.008679230006007996
+    },
+    "holdout_xgb_raw": {
+      "brier": 0.3950201252828763,
+      "log_loss": 1.0587782548591074,
+      "ece": 0.39243915831220555,
+      "acc": 0.41379310344827586,
+      "mean_p": 0.7748398780822754,
+      "std_p": 0.11099069565534592
+    },
+    "holdout_xgb_cal": {
+      "brier": 0.24139374494552612,
+      "log_loss": 0.6758825182914734,
+      "ece": 0.043506734330078636,
+      "acc": 0.603448275862069,
+      "mean_p": 0.43691280484199524,
+      "std_p": 0.020439373329281807
+    },
+    "rf_calibrator": {
+      "w": 0.7490672782869213,
+      "b": -0.8256556824268755
+    },
+    "xgb_calibrator": {
+      "w": 0.6435785627745718,
+      "b": -0.8053768801867079
+    },
+    "arima_metrics": {
+      "rmse": 50.655044276394406,
+      "mae": 41.91416679089466
+    },
+    "lstm_metrics": {
+      "rmse": 12.2176146176451,
+      "mae": 8.970551285229423
+    },
+    "lstm_target_type": "log_return",
+    "artifact_paths": {
+      "rf": "data/models/random_forest/HDFCBANK.NS/20261004T045712829097Z.pkl",
+      "xgb": "data/models/xgboost/HDFCBANK.NS/20261004T045712829097Z.pkl",
+      "arima": "data/models/arima/HDFCBANK.NS/20261004T045712829097Z.pkl",
+      "lstm": "data/models/lstm/HDFCBANK.NS/20261004T045712829097Z.pt"
+    }
+  },
+  "ICICIBANK.NS": {
+    "fold_audit": [
+      {
+        "symbol": "ICICIBANK.NS",
+        "fold": 1,
+        "train_start": "2024-10-29",
+        "train_end": "2025-10-16",
+        "val_start": "2025-10-19",
+        "val_end": "2026-01-13",
+        "train_rows": 240,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "ICICIBANK.NS",
+        "fold": 2,
+        "train_start": "2024-10-29",
+        "train_end": "2026-01-13",
+        "val_start": "2026-01-14",
+        "val_end": "2026-04-15",
+        "train_rows": 300,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "ICICIBANK.NS",
+        "fold": 3,
+        "train_start": "2024-10-29",
+        "train_end": "2026-04-15",
+        "val_start": "2026-04-16",
+        "val_end": "2026-07-08",
+        "train_rows": 360,
+        "val_rows": 60,
+        "leakage": "NO"
+      },
+      {
+        "symbol": "ICICIBANK.NS",
+        "fold": 4,
+        "train_start": "2024-10-29",
+        "train_end": "2026-07-08",
+        "val_start": "2026-07-09",
+        "val_end": "2026-09-29",
+        "train_rows": 420,
+        "val_rows": 59,
+        "leakage": "NO"
+      }
+    ],
+    "holdout_rf_raw": {
+      "brier": 0.24202031107350916,
+      "log_loss": 0.676767980377915,
+      "ece": 0.12634413244485848,
+      "acc": 0.576271186440678,
+      "mean_p": 0.4975119347583017,
+      "std_p": 0.10319023988248814
+    },
+    "holdout_rf_cal": {
+      "brier": 0.24315999569226812,
+      "log_loss": 0.6794110136830316,
+      "ece": 0.015701584435055805,
+      "acc": 0.559322033898305,
+      "mean_p": 0.4563795505367507,
+      "std_p": 0.02295358281090254
+    },
+    "holdout_xgb_raw": {
+      "brier": 0.2577828366075829,
+      "log_loss": 0.7109950703480098,
+      "ece": 0.15631647534289603,
+      "acc": 0.576271186440678,
+      "mean_p": 0.5600019097328186,
+      "std_p": 0.16268017888069153
+    },
+    "holdout_xgb_cal": {
+      "brier": 0.24226395785808563,
+      "log_loss": 0.6775851249694824,
+      "ece": 0.03317101931167863,
+      "acc": 0.576271186440678,
+      "mean_p": 0.4576510488986969,
+      "std_p": 0.02973072975873947
+    },
+    "rf_calibrator": {
+      "w": 1.1788750158469832,
+      "b": -0.7926834460417348
+    },
+    "xgb_calibrator": {
+      "w": 0.9684486946371021,
+      "b": -0.7438141725627292
+    },
+    "arima_metrics": {
+      "rmse": 119.28003316501317,
+      "mae": 98.7858406347783
+    },
+    "lstm_metrics": {
+      "rmse": 16.575442369556537,
+      "mae": 12.872220669315666
+    },
+    "lstm_target_type": "log_return",
+    "artifact_paths": {
+      "rf": "data/models/random_forest/ICICIBANK.NS/20261004T045712829097Z.pkl",
+      "xgb": "data/models/xgboost/ICICIBANK.NS/20261004T045712829097Z.pkl",
+      "arima": "data/models/arima/ICICIBANK.NS/20261004T045712829097Z.pkl",
+      "lstm": "data/models/lstm/ICICIBANK.NS/20261004T045712829097Z.pt"
+    }
+  }
+}

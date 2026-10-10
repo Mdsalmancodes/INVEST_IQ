@@ -34,12 +34,16 @@ from src.presentation.routers.metrics_router import (
 from src.presentation.routers.ml_router import (
     router as ml_router,
 )
+from src.presentation.routers.monitoring_router import (
+    router as monitoring_router,
+)
 from src.presentation.routers.portfolio_intelligence_router import (
     router as portfolio_intelligence_router,
 )
 
 
 logger = get_logger(__name__)
+
 
 
 # ============================================================================
@@ -126,7 +130,12 @@ def create_app() -> FastAPI:
         metrics_router
     )
 
+    app.include_router(
+        monitoring_router
+    )
+
     return app
+
 
 
 # ============================================================================

@@ -1,0 +1,16 @@
+{
+  "artifact_location": "data/models/arima/HDFCBANK.NS/20261004T045712829097Z.pkl",
+  "family": "arima",
+  "id": "b99e272d-792a-4554-9d9c-317cf20d9689",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "HDFCBANK.NS",
+  "trained_at": "2026-10-04T04:57:54.422305+00:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "training_data_range_start": "2024-01-07T18:30:00",
+  "validation_metrics": {
+    "mae": 41.91416679089466,
+    "rmse": 50.655044276394406
+  },
+  "version_tag": "20261004T045712829097Z"
+}

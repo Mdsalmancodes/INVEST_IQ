@@ -88,6 +88,11 @@ class FakeAiServiceClient:
         self.calls.append(("run_monte_carlo_simulation", (payload,)))
         return self.response
 
+    async def get_model_monitoring(self, symbol: str) -> AiServiceResponse:
+        self.calls.append(("get_model_monitoring", (symbol,)))
+        return self.response
+
+
 
 def _set_current_user(role: Role) -> None:
     async def _fake_current_user() -> CurrentUser:
@@ -199,8 +204,28 @@ class TestNonAdminEndpointsRequireAuthOnly:
 
         assert response.status_code == 200
 
+    async def test_model_monitoring_available_to_any_authenticated_role(
+        self, client: AsyncClient
+    ) -> None:
+        fake_client = FakeAiServiceClient(
+            AiServiceResponse(
+                status_code=200,
+                body={"symbol": "RELIANCE.NS", "overall_health": "NORMAL"},
+            )
+        )
+        _set_current_user(Role.USER)
+        _set_ai_client(fake_client)
+
+        response = await client.get("/api/v1/ai/monitoring/RELIANCE.NS")
+
+        assert response.status_code == 200
+        assert response.json()["overall_health"] == "NORMAL"
+        assert fake_client.calls[0][0] == "get_model_monitoring"
+        assert fake_client.calls[0][1] == ("RELIANCE.NS",)
+
 
 class TestAdminOnlyEndpoints:
+
     async def test_model_status_is_forbidden_for_a_basic_user(self, client: AsyncClient) -> None:
         _set_current_user(Role.USER)
         _set_ai_client(FakeAiServiceClient(AiServiceResponse(status_code=200, body={})))

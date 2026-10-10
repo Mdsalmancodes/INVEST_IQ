@@ -68,11 +68,13 @@ from __future__ import annotations
 import pickle
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 
 from src.infrastructure.ml.models.metrics import ClassificationMetrics
 
@@ -255,6 +257,14 @@ class RandomForestModel:
         # --------------------------------------------------------------------
 
         self._feature_names: tuple[str, ...] = ()
+
+        # --------------------------------------------------------------------
+        # CALIBRATOR (Phase 11 Method 1 Platt Logistic Regression)
+        # --------------------------------------------------------------------
+
+        self._calibrator: LogisticRegression | None = None
+
+        self._calibration_metadata: dict[str, Any] | None = None
 
         # --------------------------------------------------------------------
         # MODEL STATUS
@@ -729,6 +739,42 @@ class RandomForestModel:
         )
 
         # --------------------------------------------------------------------
+        # CALIBRATOR FIT (Phase 11 Method 1: LogisticRegression(C=1.0) on p_raw)
+        # --------------------------------------------------------------------
+
+        val_probabilities = validation_model.predict_proba(x_validation)
+        classes = validation_model.classes_
+        class_one_positions = np.where(classes == 1)[0]
+        if len(class_one_positions) > 0:
+            upward_idx = int(class_one_positions[0])
+            val_p_raw = np.asarray(val_probabilities[:, upward_idx], dtype=np.float64)
+        else:
+            val_p_raw = np.asarray(val_probabilities[:, -1], dtype=np.float64)
+
+        calibrator = LogisticRegression(C=1.0, solver="lbfgs")
+        calibrator.fit(val_p_raw.reshape(-1, 1), y_validation.to_numpy())
+        self._calibrator = calibrator
+
+        w = float(calibrator.coef_[0][0])
+        b = float(calibrator.intercept_[0])
+        self._calibration_metadata = {
+            "method": "platt_logistic_regression",
+            "version": 1,
+            "C": 1.0,
+            "solver": "lbfgs",
+            "w": w,
+            "b": b,
+            "validation_ratio": self._validation_ratio,
+            "training_rows": len(x_train),
+            "validation_rows": len(x_validation),
+            "feature_names": list(self._feature_names),
+            "calibration_date_range": [
+                str(x_validation.index[0]),
+                str(x_validation.index[-1]),
+            ] if hasattr(x_validation.index, "to_list") and len(x_validation.index) > 0 else None,
+        }
+
+        # --------------------------------------------------------------------
         # FINAL FULL-HISTORY MODEL
         # --------------------------------------------------------------------
         #
@@ -1059,6 +1105,55 @@ class RandomForestModel:
         )
 
     # ========================================================================
+    # PREDICT CALIBRATED MOVEMENT (Phase 11 Method 1)
+    # ========================================================================
+
+    def predict_calibrated_movement(
+        self,
+        features: pd.DataFrame,
+    ) -> tuple[
+        npt.NDArray[np.float64],
+        npt.NDArray[np.float64],
+    ]:
+        """
+        Return:
+            (p_raw, p_cal)
+        where:
+            p_raw: raw classifier probability of upward movement [0, 1]
+            p_cal: Platt-calibrated probability of upward movement [0, 1]
+        """
+        p_raw = self.predict_movement(features)
+
+        if self._calibrator is not None:
+            p_cal = np.asarray(
+                self._calibrator.predict_proba(
+                    p_raw.reshape(-1, 1)
+                )[:, 1],
+                dtype=np.float64,
+            )
+        elif (
+            self._calibration_metadata is not None
+            and "w" in self._calibration_metadata
+            and "b" in self._calibration_metadata
+        ):
+            w = float(self._calibration_metadata["w"])
+            b = float(self._calibration_metadata["b"])
+            p_cal = 1.0 / (1.0 + np.exp(-(w * p_raw + b)))
+        else:
+            p_cal = p_raw.copy()
+
+        p_cal = np.clip(p_cal, 0.0, 1.0)
+        return (p_raw, p_cal)
+
+    @property
+    def calibrator(self) -> LogisticRegression | None:
+        return self._calibrator
+
+    @property
+    def calibration_metadata(self) -> dict[str, Any] | None:
+        return self._calibration_metadata
+
+    # ========================================================================
     # FEATURE IMPORTANCES
     # ========================================================================
 
@@ -1170,6 +1265,8 @@ class RandomForestModel:
                     self._validation_ratio
                 ),
             },
+            "calibrator": self._calibrator,
+            "calibration_metadata": self._calibration_metadata,
         }
 
         with artifact_path.open(
@@ -1424,5 +1521,8 @@ class RandomForestModel:
         )
 
         instance._is_fitted = True
+
+        instance._calibrator = payload.get("calibrator")
+        instance._calibration_metadata = payload.get("calibration_metadata")
 
         return instance

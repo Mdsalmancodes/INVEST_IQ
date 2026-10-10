@@ -1,0 +1,142 @@
+{
+  "RELIANCE.NS": {
+    "symbol": "RELIANCE.NS",
+    "bars_count": 679,
+    "date_range": "2024-01-07 to 2026-09-30",
+    "latest_close": 1167.69995117,
+    "verdict": "hold",
+    "confidence": 0.0647,
+    "consensus_probability": 0.4674,
+    "delta": -0.0326,
+    "forecast_1d": 1167.0006463211867,
+    "forecast_7d": 1165.1153533341146,
+    "forecast_30d": 1155.5642080965417,
+    "calibrated_probabilities": {
+      "lstm": 0.48,
+      "arima": 0.4781,
+      "random_forest": 0.4602,
+      "xgboost": 0.4617
+    },
+    "contributing_models": [
+      "lstm",
+      "arima",
+      "random_forest",
+      "xgboost"
+    ],
+    "divergence_flag": false,
+    "advisory_warnings": [],
+    "data_quality": "partialEnsemble"
+  },
+  "TCS.NS": {
+    "symbol": "TCS.NS",
+    "bars_count": 678,
+    "date_range": "2024-01-07 to 2026-09-30",
+    "latest_close": 2075.0,
+    "verdict": "hold",
+    "confidence": 0.1032,
+    "consensus_probability": 0.4467,
+    "delta": -0.0533,
+    "forecast_1d": 2074.180478394179,
+    "forecast_7d": 2071.065327436549,
+    "forecast_30d": 2053.7754997128786,
+    "calibrated_probabilities": {
+      "lstm": 0.4829,
+      "arima": 0.4969,
+      "random_forest": 0.4227,
+      "xgboost": 0.4252
+    },
+    "contributing_models": [
+      "lstm",
+      "arima",
+      "random_forest",
+      "xgboost"
+    ],
+    "divergence_flag": false,
+    "advisory_warnings": [],
+    "data_quality": "partialEnsemble"
+  },
+  "INFY.NS": {
+    "symbol": "INFY.NS",
+    "bars_count": 678,
+    "date_range": "2024-01-07 to 2026-09-30",
+    "latest_close": 1035.0,
+    "verdict": "hold",
+    "confidence": 0.086,
+    "consensus_probability": 0.456,
+    "delta": -0.044,
+    "forecast_1d": 1034.1764768632459,
+    "forecast_7d": 1031.0998446969452,
+    "forecast_30d": 1020.6785276343568,
+    "calibrated_probabilities": {
+      "lstm": 0.4818,
+      "arima": 0.4863,
+      "random_forest": 0.428,
+      "xgboost": 0.4524
+    },
+    "contributing_models": [
+      "lstm",
+      "arima",
+      "random_forest",
+      "xgboost"
+    ],
+    "divergence_flag": false,
+    "advisory_warnings": [],
+    "data_quality": "partialEnsemble"
+  },
+  "HDFCBANK.NS": {
+    "symbol": "HDFCBANK.NS",
+    "bars_count": 678,
+    "date_range": "2024-01-07 to 2026-09-30",
+    "latest_close": 721.20001221,
+    "verdict": "hold",
+    "confidence": 0.1539,
+    "consensus_probability": 0.4204,
+    "delta": -0.0796,
+    "forecast_1d": 720.1153855377811,
+    "forecast_7d": 719.7684157980054,
+    "forecast_30d": 717.2280325155444,
+    "calibrated_probabilities": {
+      "lstm": 0.4865,
+      "arima": 0.4133,
+      "random_forest": 0.4054,
+      "xgboost": 0.3986
+    },
+    "contributing_models": [
+      "lstm",
+      "arima",
+      "random_forest",
+      "xgboost"
+    ],
+    "divergence_flag": false,
+    "advisory_warnings": [],
+    "data_quality": "partialEnsemble"
+  },
+  "ICICIBANK.NS": {
+    "symbol": "ICICIBANK.NS",
+    "bars_count": 679,
+    "date_range": "2024-01-07 to 2026-09-30",
+    "latest_close": 1310.59997559,
+    "verdict": "hold",
+    "confidence": 0.1201,
+    "consensus_probability": 0.4364,
+    "delta": -0.0636,
+    "forecast_1d": 1310.9275531249411,
+    "forecast_7d": 1312.5995888181683,
+    "forecast_30d": 1320.3149078771653,
+    "calibrated_probabilities": {
+      "lstm": 0.5185,
+      "arima": 0.4991,
+      "random_forest": 0.416,
+      "xgboost": 0.3801
+    },
+    "contributing_models": [
+      "lstm",
+      "arima",
+      "random_forest",
+      "xgboost"
+    ],
+    "divergence_flag": false,
+    "advisory_warnings": [],
+    "data_quality": "partialEnsemble"
+  }
+}

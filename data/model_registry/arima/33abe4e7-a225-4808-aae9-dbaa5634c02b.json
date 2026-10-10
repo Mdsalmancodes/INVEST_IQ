@@ -1,0 +1,16 @@
+{
+  "artifact_location": "data/models/arima/INFY.NS/20261004T045420235516Z.pkl",
+  "family": "arima",
+  "id": "33abe4e7-a225-4808-aae9-dbaa5634c02b",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "INFY.NS",
+  "trained_at": "2026-10-04T04:54:55.235010+00:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "training_data_range_start": "2024-01-07T18:30:00",
+  "validation_metrics": {
+    "mae": 103.9405507764338,
+    "rmse": 119.00226918139536
+  },
+  "version_tag": "20261004T045420235516Z"
+}

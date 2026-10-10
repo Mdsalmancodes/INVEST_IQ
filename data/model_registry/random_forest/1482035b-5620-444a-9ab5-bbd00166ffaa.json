@@ -1,0 +1,20 @@
+{
+  "artifact_location": "data/models/random_forest/HDFCBANK.NS/20261004T045712829097Z.pkl",
+  "family": "random_forest",
+  "id": "1482035b-5620-444a-9ab5-bbd00166ffaa",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "HDFCBANK.NS",
+  "trained_at": "2026-10-04T04:57:53.679630+00:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "training_data_range_start": "2024-01-07T18:30:00",
+  "validation_metrics": {
+    "acc": 0.603448275862069,
+    "brier": 0.23960095746461973,
+    "ece": 0.032650954292337664,
+    "log_loss": 0.6722115868871326,
+    "mean_p": 0.4292026784302687,
+    "std_p": 0.008679230006007996
+  },
+  "version_tag": "20261004T045712829097Z"
+}

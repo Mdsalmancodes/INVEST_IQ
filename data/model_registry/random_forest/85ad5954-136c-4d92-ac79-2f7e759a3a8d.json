@@ -1,0 +1,20 @@
+{
+  "artifact_location": "data/models/random_forest/INFY.NS/20261004T045420235516Z.pkl",
+  "family": "random_forest",
+  "id": "85ad5954-136c-4d92-ac79-2f7e759a3a8d",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "INFY.NS",
+  "trained_at": "2026-10-04T04:54:54.432120+00:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "training_data_range_start": "2024-01-07T18:30:00",
+  "validation_metrics": {
+    "acc": 0.6206896551724138,
+    "brier": 0.23972249891770753,
+    "ece": 0.06382666545006976,
+    "log_loss": 0.6725140254735694,
+    "mean_p": 0.44313701027765595,
+    "std_p": 0.007799940108468932
+  },
+  "version_tag": "20261004T045420235516Z"
+}

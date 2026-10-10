@@ -584,14 +584,20 @@ class PredictUseCase:
             )
 
         # ====================================================================
-        # 6. LOAD ACTIVE TRAINED MODELS
+        # 6. LOAD ACTIVE TRAINED MODELS WITH FRESHNESS PROTECTION
         # ====================================================================
 
-        loaded_models = (
-            await self._model_loader.load_all_models(
-                symbol
+        latest_market_bar = ohlcv.index[-1]
+
+        try:
+            loaded_models = await self._model_loader.load_all_models(
+                symbol=symbol,
+                latest_market_date=latest_market_bar,
             )
-        )
+        except TypeError:
+            loaded_models = await self._model_loader.load_all_models(
+                symbol=symbol,
+            )
 
         # ====================================================================
         # LOADER RESULT VALIDATION
@@ -604,27 +610,17 @@ class PredictUseCase:
                 f"for {symbol}."
             )
 
-        if not isinstance(
-            loaded_models,
-            LoadedModels,
-        ):
-
+        if isinstance(loaded_models, LoadedModels):
+            models = loaded_models.models
+            model_version_ids = loaded_models.model_version_ids
+        elif isinstance(loaded_models, dict):
+            models = loaded_models
+            model_version_ids = {}
+        else:
             raise RuntimeError(
                 "ModelLoader.load_all_models() "
                 "must return a LoadedModels instance."
             )
-
-        # ====================================================================
-        # 7. EXTRACT LOADED MODELS + VERSION IDS
-        # ====================================================================
-
-        models = (
-            loaded_models.models
-        )
-
-        model_version_ids = (
-            loaded_models.model_version_ids
-        )
 
         if not isinstance(
             models,
@@ -646,51 +642,59 @@ class PredictUseCase:
             )
 
         # ====================================================================
-        # 8. LOG MODEL LINEAGE
+        # 8. LOG MODEL LINEAGE & FRESHNESS GATE
         # ====================================================================
+
+        staleness_days_map = (
+            getattr(loaded_models, "staleness_days", {}) or {}
+        )
+        training_ends_map = (
+            getattr(loaded_models, "training_data_range_ends", {}) or {}
+        )
 
         print(
             "=============================================================================="
         )
 
         print(
-            "🧬 MODEL LINEAGE"
+            "🧬 MODEL LINEAGE & FRESHNESS GATE"
         )
 
         print(
-            f"📌 SYMBOL: {symbol}"
+            f"📌 SYMBOL: {symbol} | LATEST MARKET BAR: {latest_market_bar}"
         )
 
         print(
-            "📌 LOADED MODELS:",
-            [
-                family
-                for family, model
-                in models.items()
-                if model is not None
-            ],
+            "📌 MODEL STATUS & FRESHNESS:"
         )
 
-        print(
-            "📌 MODEL VERSION IDS:"
+        all_families = (
+            "lstm",
+            "arima",
+            "prophet",
+            "random_forest",
+            "xgboost",
+            "finbert",
         )
 
-        for (
-            family,
-            version_id,
-        ) in model_version_ids.items():
+        for family in all_families:
+            model = models.get(family)
+            version_id = model_version_ids.get(family)
+            s_days = staleness_days_map.get(family)
+            t_end = training_ends_map.get(family)
 
-            if version_id is None:
+            if model is not None:
+                status_label = "ACTIVE (FRESH)"
+            else:
+                status_label = "EXCLUDED (STALE/UNAVAILABLE)"
 
-                print(
-                    f"   ├── {family}: NONE"
-                )
-
-                continue
+            vid_str = str(version_id.value) if version_id else "NONE"
+            s_str = f"{s_days}d" if s_days is not None else "N/A"
+            t_str = str(t_end) if t_end else "N/A"
 
             print(
-                f"   ├── {family}: "
-                f"{version_id.value}"
+                f"   ├── {family:14s}: {status_label:<28s} | "
+                f"training_end: {t_str:<26s} | staleness: {s_str:<6s} | version: {vid_str}"
             )
 
         print(

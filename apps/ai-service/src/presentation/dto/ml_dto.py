@@ -44,6 +44,8 @@ class MemberSignalResponse(BaseModel):
     signal: float
     confidence: float
     weight: float
+    raw_probability: float | None = None
+    calibrated_probability: float | None = None
 
 
 # --- Predict / Buy-Sell-Hold Recommendation ---
@@ -71,6 +73,11 @@ class RecommendationResponse(BaseModel):
     excluded_models: list[str]
     price_forecast_7d: float
     price_forecast_30d: float
+    consensus_probability: float | None = None
+    delta: float | None = None
+    calibrated_probabilities: dict[str, float] = Field(default_factory=dict)
+    advisory_warnings: list[str] = Field(default_factory=list)
+    divergence_flag: bool = False
 
 
 # --- Forecast ---

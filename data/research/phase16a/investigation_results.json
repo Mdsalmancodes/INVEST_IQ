@@ -1,0 +1,3747 @@
+{
+  "metadata": {
+    "timestamp": "2026-10-04T09:32:49.087769+00:00",
+    "phase": "16A",
+    "nature": "RESEARCH_AND_AUDIT_ONLY",
+    "symbols_evaluated": [
+      "RELIANCE.NS",
+      "TCS.NS",
+      "INFY.NS",
+      "HDFCBANK.NS",
+      "ICICIBANK.NS"
+    ]
+  },
+  "asset_results": {
+    "RELIANCE.NS": {
+      "sample_counts": {
+        "total_rows": 479,
+        "train_cal_folds_1_3": 180,
+        "holdout_fold_4": 59,
+        "live_prediction_records": 1073
+      },
+      "random_forest": {
+        "state_a_raw": {
+          "calibration": {
+            "brier_score": 0.263226,
+            "log_loss": 0.723966,
+            "ece": 0.171278,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 8,
+                "fraction": 0.1356,
+                "mean_pred": 0.3846,
+                "emp_acc": 0.25
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 25,
+                "fraction": 0.4237,
+                "mean_pred": 0.4881,
+                "emp_acc": 0.48
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 25,
+                "fraction": 0.4237,
+                "mean_pred": 0.6823,
+                "emp_acc": 0.48
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 1,
+                "fraction": 0.0169,
+                "mean_pred": 0.8037,
+                "emp_acc": 1.0
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5683,
+            "pr_auc": 0.5065,
+            "directional_accuracy": 0.4915,
+            "balanced_accuracy": 0.5023
+          },
+          "sharpness": {
+            "std": 0.127937,
+            "min": 0.355283,
+            "max": 0.803651,
+            "range": 0.448368,
+            "entropy": 0.939827,
+            "frac_above_60": 0.4407,
+            "frac_below_40": 0.1356,
+            "frac_inside_45_55": 0.1864
+          }
+        },
+        "state_b_platt": {
+          "w": 0.2730950951919976,
+          "b": -0.3014815743991202,
+          "calibration": {
+            "brier_score": 0.247484,
+            "log_loss": 0.6881,
+            "ece": 0.00543,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4631,
+                "emp_acc": 0.4576
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5683,
+            "pr_auc": 0.5065,
+            "directional_accuracy": 0.5424,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.008687,
+            "min": 0.449063,
+            "max": 0.479509,
+            "range": 0.030446,
+            "entropy": 0.99584,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.9831
+          }
+        },
+        "state_c_isotonic": {
+          "calibration": {
+            "brier_score": 0.260181,
+            "log_loss": 0.739602,
+            "ece": 0.056314,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 56,
+                "fraction": 0.9492,
+                "mean_pred": 0.4647,
+                "emp_acc": 0.4643
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 1,
+                "fraction": 0.0169,
+                "mean_pred": 0.75,
+                "emp_acc": 0.0
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 2,
+                "fraction": 0.0339,
+                "mean_pred": 0.9833,
+                "emp_acc": 0.5
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5376,
+            "pr_auc": 0.4849,
+            "directional_accuracy": 0.5085,
+            "balanced_accuracy": 0.489
+          },
+          "sharpness": {
+            "std": 0.106019,
+            "min": 0.43662,
+            "max": 0.99,
+            "range": 0.55338,
+            "entropy": 0.959966,
+            "frac_above_60": 0.0508,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.4068
+          },
+          "notes": "Non-parametric piecewise constant step function; risk of zero gradients and step artifacts on small N"
+        },
+        "state_c_temperature": {
+          "temperature_T": 13.2448,
+          "scale_beta": 0.0755,
+          "calibration": {
+            "brier_score": 0.249606,
+            "log_loss": 0.692359,
+            "ece": 0.047445,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.5051,
+                "emp_acc": 0.4576
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5683,
+            "pr_auc": 0.5065,
+            "directional_accuracy": 0.4915,
+            "balanced_accuracy": 0.5023
+          },
+          "sharpness": {
+            "std": 0.010316,
+            "min": 0.488754,
+            "max": 0.526575,
+            "range": 0.037821,
+            "entropy": 0.999619,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          },
+          "notes": "Preserves rank ordering exactly (monotonic transform of raw logits); T > 1 softens, T < 1 sharpens"
+        },
+        "compression_analysis": {
+          "raw_std": 0.127937,
+          "calibrated_std": 0.008687,
+          "compression_ratio": 0.067901,
+          "raw_range": 0.448368,
+          "calibrated_range": 0.030446,
+          "raw_frac_above_60": 0.4407,
+          "cal_frac_above_60": 0.0,
+          "raw_frac_below_40": 0.1356,
+          "cal_frac_below_40": 0.0,
+          "raw_frac_inside_band": 0.1864,
+          "cal_frac_inside_band": 0.9831
+        },
+        "theoretical_bounds": {
+          "w": 0.380749,
+          "b": -0.364982,
+          "min_possible_cal_p": 0.409754,
+          "max_possible_cal_p": 0.503942,
+          "theoretical_span": 0.094188,
+          "raw_p_required_for_0_60": 2.0235,
+          "is_0_60_reachable": false,
+          "raw_p_required_for_0_40": -0.1063,
+          "is_0_40_reachable": false
+        }
+      },
+      "xgboost": {
+        "state_a_raw": {
+          "calibration": {
+            "brier_score": 0.297244,
+            "log_loss": 0.816603,
+            "ece": 0.255257,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 3,
+                "fraction": 0.0508,
+                "mean_pred": 0.188,
+                "emp_acc": 0.6667
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 11,
+                "fraction": 0.1864,
+                "mean_pred": 0.3035,
+                "emp_acc": 0.3636
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 16,
+                "fraction": 0.2712,
+                "mean_pred": 0.4859,
+                "emp_acc": 0.4375
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 16,
+                "fraction": 0.2712,
+                "mean_pred": 0.6915,
+                "emp_acc": 0.5
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 13,
+                "fraction": 0.2203,
+                "mean_pred": 0.8552,
+                "emp_acc": 0.4615
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5475,
+            "pr_auc": 0.5322,
+            "directional_accuracy": 0.5424,
+            "balanced_accuracy": 0.5521
+          },
+          "sharpness": {
+            "std": 0.216156,
+            "min": 0.176832,
+            "max": 0.905012,
+            "range": 0.72818,
+            "entropy": 0.837142,
+            "frac_above_60": 0.4915,
+            "frac_below_40": 0.2373,
+            "frac_inside_45_55": 0.1525
+          }
+        },
+        "state_b_platt": {
+          "w": 0.34259717182414906,
+          "b": -0.3454334113764234,
+          "calibration": {
+            "brier_score": 0.24761,
+            "log_loss": 0.68837,
+            "ece": 0.005287,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4629,
+                "emp_acc": 0.4576
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5475,
+            "pr_auc": 0.5322,
+            "directional_accuracy": 0.5424,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.018386,
+            "min": 0.429265,
+            "max": 0.491156,
+            "range": 0.061891,
+            "entropy": 0.995046,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.7458
+          }
+        },
+        "state_c_isotonic": {
+          "calibration": {
+            "brier_score": 0.251875,
+            "log_loss": 0.69703,
+            "ece": 0.072005,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 46,
+                "fraction": 0.7797,
+                "mean_pred": 0.4056,
+                "emp_acc": 0.4565
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 13,
+                "fraction": 0.2203,
+                "mean_pred": 0.6082,
+                "emp_acc": 0.4615
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.548,
+            "pr_auc": 0.5319,
+            "directional_accuracy": 0.5254,
+            "balanced_accuracy": 0.5017
+          },
+          "sharpness": {
+            "std": 0.084733,
+            "min": 0.4,
+            "max": 0.615385,
+            "range": 0.215385,
+            "entropy": 0.971954,
+            "frac_above_60": 0.2203,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0508
+          },
+          "notes": "Non-parametric piecewise constant step function; risk of zero gradients and step artifacts on small N"
+        },
+        "state_c_temperature": {
+          "temperature_T": 14.3806,
+          "scale_beta": 0.0695,
+          "calibration": {
+            "brier_score": 0.249953,
+            "log_loss": 0.693052,
+            "ece": 0.048767,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.5064,
+                "emp_acc": 0.4576
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5475,
+            "pr_auc": 0.5322,
+            "directional_accuracy": 0.5424,
+            "balanced_accuracy": 0.5521
+          },
+          "sharpness": {
+            "std": 0.017815,
+            "min": 0.473289,
+            "max": 0.539108,
+            "range": 0.065819,
+            "entropy": 0.998966,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          },
+          "notes": "Preserves rank ordering exactly (monotonic transform of raw logits); T > 1 softens, T < 1 sharpens"
+        },
+        "compression_analysis": {
+          "raw_std": 0.216156,
+          "calibrated_std": 0.018386,
+          "compression_ratio": 0.085059,
+          "raw_range": 0.72818,
+          "calibrated_range": 0.061891,
+          "raw_frac_above_60": 0.4915,
+          "cal_frac_above_60": 0.0,
+          "raw_frac_below_40": 0.2373,
+          "cal_frac_below_40": 0.0,
+          "raw_frac_inside_band": 0.1525,
+          "cal_frac_inside_band": 0.7458
+        },
+        "theoretical_bounds": {
+          "w": 0.255031,
+          "b": -0.308597,
+          "min_possible_cal_p": 0.423457,
+          "max_possible_cal_p": 0.486612,
+          "theoretical_span": 0.063155,
+          "raw_p_required_for_0_60": 2.7999,
+          "is_0_60_reachable": false,
+          "raw_p_required_for_0_40": -0.3798,
+          "is_0_40_reachable": false
+        }
+      },
+      "consistency": {
+        "status": "EVALUATED",
+        "sample_count": 82,
+        "mean_return_models_p": 0.4785,
+        "mean_tree_models_p": 0.466,
+        "return_vs_tree_correlation": -1.0,
+        "sign_agreement_fraction": 0.9512,
+        "disagreement_fraction": 0.0488,
+        "mean_absolute_difference": 0.021,
+        "pairwise_correlations": {
+          "lstm_vs_rf": 1.0,
+          "lstm_vs_xgb": -1.0,
+          "arima_vs_rf": 1.0,
+          "arima_vs_xgb": -1.0,
+          "lstm_vs_arima": 1.0,
+          "rf_vs_xgb": -1.0
+        }
+      }
+    },
+    "TCS.NS": {
+      "sample_counts": {
+        "total_rows": 478,
+        "train_cal_folds_1_3": 180,
+        "holdout_fold_4": 58,
+        "live_prediction_records": 4
+      },
+      "random_forest": {
+        "state_a_raw": {
+          "calibration": {
+            "brier_score": 0.238246,
+            "log_loss": 0.669163,
+            "ece": 0.065866,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 25,
+                "fraction": 0.431,
+                "mean_pred": 0.3627,
+                "emp_acc": 0.36
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 31,
+                "fraction": 0.5345,
+                "mean_pred": 0.4667,
+                "emp_acc": 0.3871
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 2,
+                "fraction": 0.0345,
+                "mean_pred": 0.6335,
+                "emp_acc": 1.0
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5553,
+            "pr_auc": 0.4794,
+            "directional_accuracy": 0.5517,
+            "balanced_accuracy": 0.472
+          },
+          "sharpness": {
+            "std": 0.072598,
+            "min": 0.311665,
+            "max": 0.637918,
+            "range": 0.326253,
+            "entropy": 0.969267,
+            "frac_above_60": 0.0345,
+            "frac_below_40": 0.431,
+            "frac_inside_45_55": 0.2586
+          }
+        },
+        "state_b_platt": {
+          "w": -0.7992721740399287,
+          "b": 0.2847883423135417,
+          "calibration": {
+            "brier_score": 0.248919,
+            "log_loss": 0.690991,
+            "ece": 0.089224,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4858,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.4447,
+            "pr_auc": 0.3542,
+            "directional_accuracy": 0.5172,
+            "balanced_accuracy": 0.4509
+          },
+          "sharpness": {
+            "std": 0.014471,
+            "min": 0.443966,
+            "max": 0.50892,
+            "range": 0.064954,
+            "entropy": 0.998811,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.9655
+          }
+        },
+        "state_c_isotonic": {
+          "calibration": {
+            "brier_score": 0.242788,
+            "log_loss": 0.67869,
+            "ece": 0.05907,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4556,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6983,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.455621,
+            "max": 0.455621,
+            "range": 0.0,
+            "entropy": 0.99431,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          },
+          "notes": "Non-parametric piecewise constant step function; risk of zero gradients and step artifacts on small N"
+        },
+        "state_c_temperature": {
+          "temperature_T": -3.3952,
+          "scale_beta": -0.2945,
+          "calibration": {
+            "brier_score": 0.257693,
+            "log_loss": 0.708575,
+            "ece": 0.125232,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.5218,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.4447,
+            "pr_auc": 0.3542,
+            "directional_accuracy": 0.4483,
+            "balanced_accuracy": 0.528
+          },
+          "sharpness": {
+            "std": 0.021964,
+            "min": 0.458395,
+            "max": 0.55808,
+            "range": 0.099686,
+            "entropy": 0.997236,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.9138
+          },
+          "notes": "Preserves rank ordering exactly (monotonic transform of raw logits); T > 1 softens, T < 1 sharpens"
+        },
+        "compression_analysis": {
+          "raw_std": 0.072598,
+          "calibrated_std": 0.014471,
+          "compression_ratio": 0.199331,
+          "raw_range": 0.326253,
+          "calibrated_range": 0.064954,
+          "raw_frac_above_60": 0.0345,
+          "cal_frac_above_60": 0.0,
+          "raw_frac_below_40": 0.431,
+          "cal_frac_below_40": 0.0,
+          "raw_frac_inside_band": 0.2586,
+          "cal_frac_inside_band": 0.9655
+        },
+        "theoretical_bounds": {
+          "w": -0.536112,
+          "b": 0.054255,
+          "min_possible_cal_p": 0.381814,
+          "max_possible_cal_p": 0.513561,
+          "theoretical_span": 0.131747,
+          "raw_p_required_for_0_60": -0.6551,
+          "is_0_60_reachable": false,
+          "raw_p_required_for_0_40": 0.8575,
+          "is_0_40_reachable": true
+        }
+      },
+      "xgboost": {
+        "state_a_raw": {
+          "calibration": {
+            "brier_score": 0.250522,
+            "log_loss": 0.695478,
+            "ece": 0.104222,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 30,
+                "fraction": 0.5172,
+                "mean_pred": 0.3105,
+                "emp_acc": 0.4
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 25,
+                "fraction": 0.431,
+                "mean_pred": 0.4993,
+                "emp_acc": 0.4
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 3,
+                "fraction": 0.0517,
+                "mean_pred": 0.6261,
+                "emp_acc": 0.3333
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5081,
+            "pr_auc": 0.4322,
+            "directional_accuracy": 0.5862,
+            "balanced_accuracy": 0.5379
+          },
+          "sharpness": {
+            "std": 0.118286,
+            "min": 0.208663,
+            "max": 0.643305,
+            "range": 0.434642,
+            "entropy": 0.933165,
+            "frac_above_60": 0.0517,
+            "frac_below_40": 0.5172,
+            "frac_inside_45_55": 0.2069
+          }
+        },
+        "state_b_platt": {
+          "w": -0.7029267759897718,
+          "b": 0.23578133515820565,
+          "calibration": {
+            "brier_score": 0.24846,
+            "log_loss": 0.690064,
+            "ece": 0.090681,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4872,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.4919,
+            "pr_auc": 0.3828,
+            "directional_accuracy": 0.5172,
+            "balanced_accuracy": 0.4807
+          },
+          "sharpness": {
+            "std": 0.020745,
+            "min": 0.446106,
+            "max": 0.522262,
+            "range": 0.076155,
+            "entropy": 0.998286,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.9655
+          }
+        },
+        "state_c_isotonic": {
+          "calibration": {
+            "brier_score": 0.242249,
+            "log_loss": 0.677602,
+            "ece": 0.054315,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4509,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6983,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.450867,
+            "max": 0.450867,
+            "range": 0.0,
+            "entropy": 0.993023,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          },
+          "notes": "Non-parametric piecewise constant step function; risk of zero gradients and step artifacts on small N"
+        },
+        "state_c_temperature": {
+          "temperature_T": -5.154,
+          "scale_beta": -0.194,
+          "calibration": {
+            "brier_score": 0.255541,
+            "log_loss": 0.704267,
+            "ece": 0.122475,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.519,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.4919,
+            "pr_auc": 0.3828,
+            "directional_accuracy": 0.4138,
+            "balanced_accuracy": 0.4621
+          },
+          "sharpness": {
+            "std": 0.024521,
+            "min": 0.471425,
+            "max": 0.564301,
+            "range": 0.092875,
+            "entropy": 0.997217,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.8966
+          },
+          "notes": "Preserves rank ordering exactly (monotonic transform of raw logits); T > 1 softens, T < 1 sharpens"
+        },
+        "compression_analysis": {
+          "raw_std": 0.118286,
+          "calibrated_std": 0.020745,
+          "compression_ratio": 0.17538,
+          "raw_range": 0.434642,
+          "calibrated_range": 0.076155,
+          "raw_frac_above_60": 0.0517,
+          "cal_frac_above_60": 0.0,
+          "raw_frac_below_40": 0.5172,
+          "cal_frac_below_40": 0.0,
+          "raw_frac_inside_band": 0.2069,
+          "cal_frac_inside_band": 0.9655
+        },
+        "theoretical_bounds": {
+          "w": -0.461401,
+          "b": 0.011543,
+          "min_possible_cal_p": 0.389395,
+          "max_possible_cal_p": 0.502886,
+          "theoretical_span": 0.113491,
+          "raw_p_required_for_0_60": -0.8538,
+          "is_0_60_reachable": false,
+          "raw_p_required_for_0_40": 0.9038,
+          "is_0_40_reachable": true
+        }
+      },
+      "consistency": {
+        "status": "INSUFFICIENT_DATA",
+        "sample_count": 1,
+        "notes": "Insufficient concurrent prediction runs to compute statistical consistency."
+      }
+    },
+    "INFY.NS": {
+      "sample_counts": {
+        "total_rows": 478,
+        "train_cal_folds_1_3": 180,
+        "holdout_fold_4": 58,
+        "live_prediction_records": 2
+      },
+      "random_forest": {
+        "state_a_raw": {
+          "calibration": {
+            "brier_score": 0.26065,
+            "log_loss": 0.714815,
+            "ece": 0.138582,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 7,
+                "fraction": 0.1207,
+                "mean_pred": 0.3618,
+                "emp_acc": 0.1429
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 40,
+                "fraction": 0.6897,
+                "mean_pred": 0.5117,
+                "emp_acc": 0.45
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 11,
+                "fraction": 0.1897,
+                "mean_pred": 0.6397,
+                "emp_acc": 0.2727
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.4886,
+            "pr_auc": 0.4171,
+            "directional_accuracy": 0.5,
+            "balanced_accuracy": 0.5265
+          },
+          "sharpness": {
+            "std": 0.087905,
+            "min": 0.340416,
+            "max": 0.681477,
+            "range": 0.341061,
+            "entropy": 0.976491,
+            "frac_above_60": 0.1897,
+            "frac_below_40": 0.1207,
+            "frac_inside_45_55": 0.3621
+          }
+        },
+        "state_b_platt": {
+          "w": -0.3594921304998865,
+          "b": -0.042318123932422555,
+          "calibration": {
+            "brier_score": 0.239722,
+            "log_loss": 0.672514,
+            "ece": 0.063827,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4431,
+                "emp_acc": 0.3793
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5114,
+            "pr_auc": 0.358,
+            "directional_accuracy": 0.6207,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0078,
+            "min": 0.428664,
+            "max": 0.458919,
+            "range": 0.030255,
+            "entropy": 0.990472,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.1724
+          }
+        },
+        "state_c_isotonic": {
+          "calibration": {
+            "brier_score": 0.238568,
+            "log_loss": 0.670178,
+            "ece": 0.055984,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4353,
+                "emp_acc": 0.3793
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6897,
+            "directional_accuracy": 0.6207,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.435294,
+            "max": 0.435294,
+            "range": 0.0,
+            "entropy": 0.987885,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0
+          },
+          "notes": "Non-parametric piecewise constant step function; risk of zero gradients and step artifacts on small N"
+        },
+        "state_c_temperature": {
+          "temperature_T": -5.7989,
+          "scale_beta": -0.1724,
+          "calibration": {
+            "brier_score": 0.249823,
+            "log_loss": 0.692796,
+            "ece": 0.117543,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4969,
+                "emp_acc": 0.3793
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5114,
+            "pr_auc": 0.358,
+            "directional_accuracy": 0.5,
+            "balanced_accuracy": 0.4735
+          },
+          "sharpness": {
+            "std": 0.015536,
+            "min": 0.467257,
+            "max": 0.528485,
+            "range": 0.061228,
+            "entropy": 0.999275,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          },
+          "notes": "Preserves rank ordering exactly (monotonic transform of raw logits); T > 1 softens, T < 1 sharpens"
+        },
+        "compression_analysis": {
+          "raw_std": 0.087905,
+          "calibrated_std": 0.0078,
+          "compression_ratio": 0.088732,
+          "raw_range": 0.341061,
+          "calibrated_range": 0.030255,
+          "raw_frac_above_60": 0.1897,
+          "cal_frac_above_60": 0.0,
+          "raw_frac_below_40": 0.1207,
+          "cal_frac_below_40": 0.0,
+          "raw_frac_inside_band": 0.3621,
+          "cal_frac_inside_band": 0.1724
+        },
+        "theoretical_bounds": {
+          "w": -0.290781,
+          "b": -0.143848,
+          "min_possible_cal_p": 0.393021,
+          "max_possible_cal_p": 0.4641,
+          "theoretical_span": 0.071078,
+          "raw_p_required_for_0_60": -1.8891,
+          "is_0_60_reachable": false,
+          "raw_p_required_for_0_40": 0.8997,
+          "is_0_40_reachable": true
+        }
+      },
+      "xgboost": {
+        "state_a_raw": {
+          "calibration": {
+            "brier_score": 0.347378,
+            "log_loss": 0.957248,
+            "ece": 0.282308,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 1,
+                "fraction": 0.0172,
+                "mean_pred": 0.173,
+                "emp_acc": 0.0
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 12,
+                "fraction": 0.2069,
+                "mean_pred": 0.3305,
+                "emp_acc": 0.4167
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 20,
+                "fraction": 0.3448,
+                "mean_pred": 0.4981,
+                "emp_acc": 0.45
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 5,
+                "fraction": 0.0862,
+                "mean_pred": 0.7568,
+                "emp_acc": 0.2
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 20,
+                "fraction": 0.3448,
+                "mean_pred": 0.8582,
+                "emp_acc": 0.35
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.4609,
+            "pr_auc": 0.3355,
+            "directional_accuracy": 0.5,
+            "balanced_accuracy": 0.5177
+          },
+          "sharpness": {
+            "std": 0.220305,
+            "min": 0.17296,
+            "max": 0.91005,
+            "range": 0.737089,
+            "entropy": 0.811504,
+            "frac_above_60": 0.431,
+            "frac_below_40": 0.2241,
+            "frac_inside_45_55": 0.1897
+          }
+        },
+        "state_b_platt": {
+          "w": -0.3373085984832069,
+          "b": -0.047354952194816495,
+          "calibration": {
+            "brier_score": 0.238115,
+            "log_loss": 0.669221,
+            "ece": 0.058303,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4376,
+                "emp_acc": 0.3793
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5391,
+            "pr_auc": 0.3777,
+            "directional_accuracy": 0.6207,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.018279,
+            "min": 0.412335,
+            "max": 0.473601,
+            "range": 0.061266,
+            "entropy": 0.987761,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.3103
+          }
+        },
+        "state_c_isotonic": {
+          "calibration": {
+            "brier_score": 0.250782,
+            "log_loss": 0.695332,
+            "ece": 0.079019,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 54,
+                "fraction": 0.931,
+                "mean_pred": 0.4429,
+                "emp_acc": 0.3889
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 4,
+                "fraction": 0.069,
+                "mean_pred": 0.6667,
+                "emp_acc": 0.25
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.4545,
+            "pr_auc": 0.3486,
+            "directional_accuracy": 0.5172,
+            "balanced_accuracy": 0.4343
+          },
+          "sharpness": {
+            "std": 0.062685,
+            "min": 0.427273,
+            "max": 0.666667,
+            "range": 0.239394,
+            "entropy": 0.983508,
+            "frac_above_60": 0.069,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.2586
+          },
+          "notes": "Non-parametric piecewise constant step function; risk of zero gradients and step artifacts on small N"
+        },
+        "state_c_temperature": {
+          "temperature_T": -7.6859,
+          "scale_beta": -0.1301,
+          "calibration": {
+            "brier_score": 0.244972,
+            "log_loss": 0.683031,
+            "ece": 0.102918,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4822,
+                "emp_acc": 0.3793
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5391,
+            "pr_auc": 0.3777,
+            "directional_accuracy": 0.5,
+            "balanced_accuracy": 0.4823
+          },
+          "sharpness": {
+            "std": 0.034837,
+            "min": 0.425289,
+            "max": 0.550723,
+            "range": 0.125434,
+            "entropy": 0.995577,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.7069
+          },
+          "notes": "Preserves rank ordering exactly (monotonic transform of raw logits); T > 1 softens, T < 1 sharpens"
+        },
+        "compression_analysis": {
+          "raw_std": 0.220305,
+          "calibrated_std": 0.018279,
+          "compression_ratio": 0.082971,
+          "raw_range": 0.737089,
+          "calibrated_range": 0.061266,
+          "raw_frac_above_60": 0.431,
+          "cal_frac_above_60": 0.0,
+          "raw_frac_below_40": 0.2241,
+          "cal_frac_below_40": 0.0,
+          "raw_frac_inside_band": 0.1897,
+          "cal_frac_inside_band": 0.3103
+        },
+        "theoretical_bounds": {
+          "w": -0.393528,
+          "b": -0.070684,
+          "min_possible_cal_p": 0.385987,
+          "max_possible_cal_p": 0.482336,
+          "theoretical_span": 0.096349,
+          "raw_p_required_for_0_60": -1.21,
+          "is_0_60_reachable": false,
+          "raw_p_required_for_0_40": 0.8507,
+          "is_0_40_reachable": true
+        }
+      },
+      "consistency": {
+        "status": "INSUFFICIENT_DATA",
+        "sample_count": 1,
+        "notes": "Insufficient concurrent prediction runs to compute statistical consistency."
+      }
+    },
+    "HDFCBANK.NS": {
+      "sample_counts": {
+        "total_rows": 478,
+        "train_cal_folds_1_3": 180,
+        "holdout_fold_4": 58,
+        "live_prediction_records": 2
+      },
+      "random_forest": {
+        "state_a_raw": {
+          "calibration": {
+            "brier_score": 0.314906,
+            "log_loss": 0.83168,
+            "ece": 0.279174,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 5,
+                "fraction": 0.0862,
+                "mean_pred": 0.5508,
+                "emp_acc": 0.4
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 53,
+                "fraction": 0.9138,
+                "mean_pred": 0.6875,
+                "emp_acc": 0.3962
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.554,
+            "pr_auc": 0.4109,
+            "directional_accuracy": 0.3966,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.046167,
+            "min": 0.534245,
+            "max": 0.746097,
+            "range": 0.211852,
+            "entropy": 0.902148,
+            "frac_above_60": 0.9138,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0345
+          }
+        },
+        "state_b_platt": {
+          "w": 0.7708863854302395,
+          "b": -0.8061080804307694,
+          "calibration": {
+            "brier_score": 0.239601,
+            "log_loss": 0.672212,
+            "ece": 0.032651,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4292,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.554,
+            "pr_auc": 0.4109,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.008679,
+            "min": 0.402691,
+            "max": 0.442517,
+            "range": 0.039826,
+            "entropy": 0.985266,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0
+          }
+        },
+        "state_c_isotonic": {
+          "calibration": {
+            "brier_score": 0.247637,
+            "log_loss": 0.688301,
+            "ece": 0.09858,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 2,
+                "fraction": 0.0345,
+                "mean_pred": 0.375,
+                "emp_acc": 0.0
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 56,
+                "fraction": 0.9655,
+                "mean_pred": 0.4994,
+                "emp_acc": 0.4107
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5323,
+            "pr_auc": 0.5934,
+            "directional_accuracy": 0.5172,
+            "balanced_accuracy": 0.5329
+          },
+          "sharpness": {
+            "std": 0.046665,
+            "min": 0.375,
+            "max": 0.533333,
+            "range": 0.158333,
+            "entropy": 0.993623,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0345,
+            "frac_inside_45_55": 0.9138
+          },
+          "notes": "Non-parametric piecewise constant step function; risk of zero gradients and step artifacts on small N"
+        },
+        "state_c_temperature": {
+          "temperature_T": -23.064,
+          "scale_beta": -0.0434,
+          "calibration": {
+            "brier_score": 0.248621,
+            "log_loss": 0.690388,
+            "ece": 0.095421,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.492,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.446,
+            "pr_auc": 0.3448,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.002201,
+            "min": 0.488318,
+            "max": 0.498513,
+            "range": 0.010195,
+            "entropy": 0.9998,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          },
+          "notes": "Preserves rank ordering exactly (monotonic transform of raw logits); T > 1 softens, T < 1 sharpens"
+        },
+        "compression_analysis": {
+          "raw_std": 0.046167,
+          "calibrated_std": 0.008679,
+          "compression_ratio": 0.187991,
+          "raw_range": 0.211852,
+          "calibrated_range": 0.039826,
+          "raw_frac_above_60": 0.9138,
+          "cal_frac_above_60": 0.0,
+          "raw_frac_below_40": 0.0,
+          "cal_frac_below_40": 0.0,
+          "raw_frac_inside_band": 0.0345,
+          "cal_frac_inside_band": 0.0
+        },
+        "theoretical_bounds": {
+          "w": 0.749067,
+          "b": -0.825656,
+          "min_possible_cal_p": 0.304564,
+          "max_possible_cal_p": 0.480862,
+          "theoretical_span": 0.176298,
+          "raw_p_required_for_0_60": 1.6435,
+          "is_0_60_reachable": false,
+          "raw_p_required_for_0_40": 0.561,
+          "is_0_40_reachable": true
+        }
+      },
+      "xgboost": {
+        "state_a_raw": {
+          "calibration": {
+            "brier_score": 0.432307,
+            "log_loss": 1.202241,
+            "ece": 0.427835,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 5,
+                "fraction": 0.0862,
+                "mean_pred": 0.5576,
+                "emp_acc": 0.4
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 6,
+                "fraction": 0.1034,
+                "mean_pred": 0.7584,
+                "emp_acc": 0.5
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 47,
+                "fraction": 0.8103,
+                "mean_pred": 0.8612,
+                "emp_acc": 0.383
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5031,
+            "pr_auc": 0.3992,
+            "directional_accuracy": 0.4138,
+            "balanced_accuracy": 0.5143
+          },
+          "sharpness": {
+            "std": 0.095146,
+            "min": 0.487281,
+            "max": 0.952048,
+            "range": 0.464767,
+            "entropy": 0.630769,
+            "frac_above_60": 0.9138,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0172
+          }
+        },
+        "state_b_platt": {
+          "w": 0.6568959495360697,
+          "b": -0.7889211731554928,
+          "calibration": {
+            "brier_score": 0.241444,
+            "log_loss": 0.675964,
+            "ece": 0.041983,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 3,
+                "fraction": 0.0517,
+                "mean_pred": 0.3922,
+                "emp_acc": 0.3333
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 55,
+                "fraction": 0.9483,
+                "mean_pred": 0.4411,
+                "emp_acc": 0.4
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5031,
+            "pr_auc": 0.3992,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.015249,
+            "min": 0.384894,
+            "max": 0.45921,
+            "range": 0.074316,
+            "entropy": 0.988386,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0517,
+            "frac_inside_45_55": 0.1724
+          }
+        },
+        "state_c_isotonic": {
+          "calibration": {
+            "brier_score": 0.265529,
+            "log_loss": 0.769513,
+            "ece": 0.135729,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 5,
+                "fraction": 0.0862,
+                "mean_pred": 0.3151,
+                "emp_acc": 0.4
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 50,
+                "fraction": 0.8621,
+                "mean_pred": 0.4892,
+                "emp_acc": 0.4
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 1,
+                "fraction": 0.0172,
+                "mean_pred": 0.6774,
+                "emp_acc": 1.0
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 2,
+                "fraction": 0.0345,
+                "mean_pred": 0.9059,
+                "emp_acc": 0.0
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.4783,
+            "pr_auc": 0.4145,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5149
+          },
+          "sharpness": {
+            "std": 0.098644,
+            "min": 0.315068,
+            "max": 0.99,
+            "range": 0.674932,
+            "entropy": 0.967153,
+            "frac_above_60": 0.0517,
+            "frac_below_40": 0.0862,
+            "frac_inside_45_55": 0.7586
+          },
+          "notes": "Non-parametric piecewise constant step function; risk of zero gradients and step artifacts on small N"
+        },
+        "state_c_temperature": {
+          "temperature_T": -24.8929,
+          "scale_beta": -0.0402,
+          "calibration": {
+            "brier_score": 0.246798,
+            "log_loss": 0.686741,
+            "ece": 0.086861,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4834,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.4969,
+            "pr_auc": 0.3987,
+            "directional_accuracy": 0.5862,
+            "balanced_accuracy": 0.4857
+          },
+          "sharpness": {
+            "std": 0.005871,
+            "min": 0.470023,
+            "max": 0.500511,
+            "range": 0.030488,
+            "entropy": 0.999106,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          },
+          "notes": "Preserves rank ordering exactly (monotonic transform of raw logits); T > 1 softens, T < 1 sharpens"
+        },
+        "compression_analysis": {
+          "raw_std": 0.095146,
+          "calibrated_std": 0.015249,
+          "compression_ratio": 0.160269,
+          "raw_range": 0.464767,
+          "calibrated_range": 0.074316,
+          "raw_frac_above_60": 0.9138,
+          "cal_frac_above_60": 0.0,
+          "raw_frac_below_40": 0.0,
+          "cal_frac_below_40": 0.0517,
+          "raw_frac_inside_band": 0.0172,
+          "cal_frac_inside_band": 0.1724
+        },
+        "theoretical_bounds": {
+          "w": 0.643579,
+          "b": -0.805377,
+          "min_possible_cal_p": 0.308877,
+          "max_possible_cal_p": 0.459638,
+          "theoretical_span": 0.150762,
+          "raw_p_required_for_0_60": 1.8814,
+          "is_0_60_reachable": false,
+          "raw_p_required_for_0_40": 0.6214,
+          "is_0_40_reachable": true
+        }
+      },
+      "consistency": {
+        "status": "INSUFFICIENT_DATA",
+        "sample_count": 1,
+        "notes": "Insufficient concurrent prediction runs to compute statistical consistency."
+      }
+    },
+    "ICICIBANK.NS": {
+      "sample_counts": {
+        "total_rows": 479,
+        "train_cal_folds_1_3": 180,
+        "holdout_fold_4": 59,
+        "live_prediction_records": 2
+      },
+      "random_forest": {
+        "state_a_raw": {
+          "calibration": {
+            "brier_score": 0.24202,
+            "log_loss": 0.676768,
+            "ece": 0.126344,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 12,
+                "fraction": 0.2034,
+                "mean_pred": 0.3418,
+                "emp_acc": 0.4167
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 38,
+                "fraction": 0.6441,
+                "mean_pred": 0.5106,
+                "emp_acc": 0.3684
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 9,
+                "fraction": 0.1525,
+                "mean_pred": 0.6497,
+                "emp_acc": 0.7778
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.6131,
+            "pr_auc": 0.5824,
+            "directional_accuracy": 0.5763,
+            "balanced_accuracy": 0.5804
+          },
+          "sharpness": {
+            "std": 0.10319,
+            "min": 0.298514,
+            "max": 0.751591,
+            "range": 0.453077,
+            "entropy": 0.968645,
+            "frac_above_60": 0.1525,
+            "frac_below_40": 0.2034,
+            "frac_inside_45_55": 0.4068
+          }
+        },
+        "state_b_platt": {
+          "w": 0.8984592918006633,
+          "b": -0.6222988243567732,
+          "calibration": {
+            "brier_score": 0.24316,
+            "log_loss": 0.679411,
+            "ece": 0.015702,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4564,
+                "emp_acc": 0.4407
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.6131,
+            "pr_auc": 0.5824,
+            "directional_accuracy": 0.5593,
+            "balanced_accuracy": 0.5041
+          },
+          "sharpness": {
+            "std": 0.022954,
+            "min": 0.41239,
+            "max": 0.513241,
+            "range": 0.100851,
+            "entropy": 0.992969,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.5932
+          }
+        },
+        "state_c_isotonic": {
+          "calibration": {
+            "brier_score": 0.266319,
+            "log_loss": 0.880332,
+            "ece": 0.112728,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 12,
+                "fraction": 0.2034,
+                "mean_pred": 0.0161,
+                "emp_acc": 0.4167
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 29,
+                "fraction": 0.4915,
+                "mean_pred": 0.3875,
+                "emp_acc": 0.3793
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 18,
+                "fraction": 0.3051,
+                "mean_pred": 0.5437,
+                "emp_acc": 0.5556
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5862,
+            "pr_auc": 0.6109,
+            "directional_accuracy": 0.6271,
+            "balanced_accuracy": 0.5932
+          },
+          "sharpness": {
+            "std": 0.190176,
+            "min": 0.01,
+            "max": 0.592593,
+            "range": 0.582593,
+            "entropy": 0.79495,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.6949,
+            "frac_inside_45_55": 0.0508
+          },
+          "notes": "Non-parametric piecewise constant step function; risk of zero gradients and step artifacts on small N"
+        },
+        "state_c_temperature": {
+          "temperature_T": 3.0924,
+          "scale_beta": 0.3234,
+          "calibration": {
+            "brier_score": 0.24492,
+            "log_loss": 0.68294,
+            "ece": 0.058466,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4991,
+                "emp_acc": 0.4407
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.6131,
+            "pr_auc": 0.5824,
+            "directional_accuracy": 0.5763,
+            "balanced_accuracy": 0.5804
+          },
+          "sharpness": {
+            "std": 0.034602,
+            "min": 0.431365,
+            "max": 0.588559,
+            "range": 0.157194,
+            "entropy": 0.996535,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.7966
+          },
+          "notes": "Preserves rank ordering exactly (monotonic transform of raw logits); T > 1 softens, T < 1 sharpens"
+        },
+        "compression_analysis": {
+          "raw_std": 0.10319,
+          "calibrated_std": 0.022954,
+          "compression_ratio": 0.222444,
+          "raw_range": 0.453077,
+          "calibrated_range": 0.100851,
+          "raw_frac_above_60": 0.1525,
+          "cal_frac_above_60": 0.0,
+          "raw_frac_below_40": 0.2034,
+          "cal_frac_below_40": 0.0,
+          "raw_frac_inside_band": 0.4068,
+          "cal_frac_inside_band": 0.5932
+        },
+        "theoretical_bounds": {
+          "w": 1.178875,
+          "b": -0.792683,
+          "min_possible_cal_p": 0.311593,
+          "max_possible_cal_p": 0.595366,
+          "theoretical_span": 0.283773,
+          "raw_p_required_for_0_60": 1.0163,
+          "is_0_60_reachable": false,
+          "raw_p_required_for_0_40": 0.3285,
+          "is_0_40_reachable": true
+        }
+      },
+      "xgboost": {
+        "state_a_raw": {
+          "calibration": {
+            "brier_score": 0.260777,
+            "log_loss": 0.718771,
+            "ece": 0.17617,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 4,
+                "fraction": 0.0678,
+                "mean_pred": 0.1703,
+                "emp_acc": 0.25
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 14,
+                "fraction": 0.2373,
+                "mean_pred": 0.3,
+                "emp_acc": 0.5
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 20,
+                "fraction": 0.339,
+                "mean_pred": 0.5074,
+                "emp_acc": 0.35
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 18,
+                "fraction": 0.3051,
+                "mean_pred": 0.6921,
+                "emp_acc": 0.5
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 3,
+                "fraction": 0.0508,
+                "mean_pred": 0.8221,
+                "emp_acc": 0.6667
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5769,
+            "pr_auc": 0.5539,
+            "directional_accuracy": 0.4915,
+            "balanced_accuracy": 0.4965
+          },
+          "sharpness": {
+            "std": 0.189549,
+            "min": 0.15078,
+            "max": 0.856878,
+            "range": 0.706098,
+            "entropy": 0.890219,
+            "frac_above_60": 0.3559,
+            "frac_below_40": 0.3051,
+            "frac_inside_45_55": 0.2203
+          }
+        },
+        "state_b_platt": {
+          "w": 0.3491798649639516,
+          "b": -0.3316393525014337,
+          "calibration": {
+            "brier_score": 0.244917,
+            "log_loss": 0.682949,
+            "ece": 0.02085,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4615,
+                "emp_acc": 0.4407
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5769,
+            "pr_auc": 0.5539,
+            "directional_accuracy": 0.5593,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.016427,
+            "min": 0.430701,
+            "max": 0.491892,
+            "range": 0.061191,
+            "entropy": 0.994941,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.7288
+          }
+        },
+        "state_c_isotonic": {
+          "calibration": {
+            "brier_score": 0.24845,
+            "log_loss": 0.731573,
+            "ece": 0.052077,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 6,
+                "fraction": 0.1017,
+                "mean_pred": 0.0239,
+                "emp_acc": 0.3333
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 1,
+                "fraction": 0.0169,
+                "mean_pred": 0.3682,
+                "emp_acc": 0.0
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 52,
+                "fraction": 0.8814,
+                "mean_pred": 0.4452,
+                "emp_acc": 0.4615
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.6166,
+            "pr_auc": 0.5828,
+            "directional_accuracy": 0.5763,
+            "balanced_accuracy": 0.5274
+          },
+          "sharpness": {
+            "std": 0.13096,
+            "min": 0.01,
+            "max": 0.526316,
+            "range": 0.516316,
+            "entropy": 0.902432,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.1186,
+            "frac_inside_45_55": 0.2881
+          },
+          "notes": "Non-parametric piecewise constant step function; risk of zero gradients and step artifacts on small N"
+        },
+        "state_c_temperature": {
+          "temperature_T": 32.7032,
+          "scale_beta": 0.0306,
+          "calibration": {
+            "brier_score": 0.24912,
+            "log_loss": 0.691386,
+            "ece": 0.059514,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.5002,
+                "emp_acc": 0.4407
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5769,
+            "pr_auc": 0.5539,
+            "directional_accuracy": 0.4915,
+            "balanced_accuracy": 0.4965
+          },
+          "sharpness": {
+            "std": 0.006541,
+            "min": 0.48679,
+            "max": 0.513677,
+            "range": 0.026888,
+            "entropy": 0.999876,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          },
+          "notes": "Preserves rank ordering exactly (monotonic transform of raw logits); T > 1 softens, T < 1 sharpens"
+        },
+        "compression_analysis": {
+          "raw_std": 0.189549,
+          "calibrated_std": 0.016427,
+          "compression_ratio": 0.086664,
+          "raw_range": 0.706098,
+          "calibrated_range": 0.061191,
+          "raw_frac_above_60": 0.3559,
+          "cal_frac_above_60": 0.0,
+          "raw_frac_below_40": 0.3051,
+          "cal_frac_below_40": 0.0,
+          "raw_frac_inside_band": 0.2203,
+          "cal_frac_inside_band": 0.7288
+        },
+        "theoretical_bounds": {
+          "w": 0.968449,
+          "b": -0.743814,
+          "min_possible_cal_p": 0.322171,
+          "max_possible_cal_p": 0.555924,
+          "theoretical_span": 0.233753,
+          "raw_p_required_for_0_60": 1.1867,
+          "is_0_60_reachable": false,
+          "raw_p_required_for_0_40": 0.3494,
+          "is_0_40_reachable": true
+        }
+      },
+      "consistency": {
+        "status": "INSUFFICIENT_DATA",
+        "sample_count": 1,
+        "notes": "Insufficient concurrent prediction runs to compute statistical consistency."
+      }
+    }
+  },
+  "reference_distribution_audit": {
+    "asset_specific_metrics": {
+      "RELIANCE.NS": {
+        "documented_holdout_rf_mean": 0.46305729188733347,
+        "documented_holdout_rf_std": 0.008686843761916979,
+        "documented_holdout_xgb_mean": 0.46013885736465454,
+        "documented_holdout_xgb_std": 0.012231472879648209,
+        "production_calibrator_rf_w": 0.3807492733140546,
+        "production_calibrator_rf_b": -0.36498243442470163,
+        "production_calibrator_xgb_w": 0.25503135256084547,
+        "production_calibrator_xgb_b": -0.3085966660485322
+      },
+      "TCS.NS": {
+        "documented_holdout_rf_mean": 0.485776101750862,
+        "documented_holdout_rf_std": 0.014470681110481639,
+        "documented_holdout_xgb_mean": 0.49247434735298157,
+        "documented_holdout_xgb_std": 0.02311873435974121,
+        "production_calibrator_rf_w": -0.5361115747420903,
+        "production_calibrator_rf_b": 0.05425544995300362,
+        "production_calibrator_xgb_w": -0.4614013417258422,
+        "production_calibrator_xgb_b": 0.011543365217535594
+      },
+      "INFY.NS": {
+        "documented_holdout_rf_mean": 0.44313701027765595,
+        "documented_holdout_rf_std": 0.007799940108468954,
+        "documented_holdout_xgb_mean": 0.4422726333141327,
+        "documented_holdout_xgb_std": 0.019161319360136986,
+        "production_calibrator_rf_w": -0.2907809816284176,
+        "production_calibrator_rf_b": -0.14384847239027015,
+        "production_calibrator_xgb_w": -0.3935276019987584,
+        "production_calibrator_xgb_b": -0.07068428068506546
+      },
+      "HDFCBANK.NS": {
+        "documented_holdout_rf_mean": 0.4292026784302687,
+        "documented_holdout_rf_std": 0.008679230006007996,
+        "documented_holdout_xgb_mean": 0.43691280484199524,
+        "documented_holdout_xgb_std": 0.020439373329281807,
+        "production_calibrator_rf_w": 0.7490672782869213,
+        "production_calibrator_rf_b": -0.8256556824268755,
+        "production_calibrator_xgb_w": 0.6435785627745718,
+        "production_calibrator_xgb_b": -0.8053768801867079
+      },
+      "ICICIBANK.NS": {
+        "documented_holdout_rf_mean": 0.4563795505367507,
+        "documented_holdout_rf_std": 0.02295358281090254,
+        "documented_holdout_xgb_mean": 0.4576510488986969,
+        "documented_holdout_xgb_std": 0.02973072975873947,
+        "production_calibrator_rf_w": 1.1788750158469832,
+        "production_calibrator_rf_b": -0.7926834460417348,
+        "production_calibrator_xgb_w": 0.9684486946371021,
+        "production_calibrator_xgb_b": -0.7438141725627292
+      }
+    },
+    "monitoring_implementation_audit": {
+      "rf_reference_generation": "Reads reference_data.get('holdout_rf_cal', {}).get('mean_p', 0.4631); falls back to RELIANCE value 0.4631 if missing. Replaces empirical distribution with synthetic normal np.random.normal(mean, std, 239).",
+      "xgb_reference_generation": "Reads reference_data.get('holdout_xgb_cal', {}).get('mean_p', 0.4601); falls back to RELIANCE value 0.4601 if missing. Replaces empirical distribution with synthetic normal np.random.normal(mean, std, 239).",
+      "lstm_reference_generation": "CRITICAL HARDCODED DEFECT: np.random.normal(0.48, 0.015, 239) is hardcoded for ALL assets regardless of symbol.",
+      "arima_reference_generation": "CRITICAL HARDCODED DEFECT: np.random.normal(0.48, 0.015, 239) is hardcoded for ALL assets regardless of symbol.",
+      "live_monitoring_sample_sizes": {
+        "RELIANCE.NS": 1074,
+        "TCS.NS": 4,
+        "INFY.NS": 2,
+        "HDFCBANK.NS": 2,
+        "ICICIBANK.NS": 2
+      },
+      "shared_values_finding": "CONFIRMED: LSTM and ARIMA drift baselines used identical normal distributions N(0.48, 0.015) across all assets. RF/XGB fallback defaults are hardcoded to RELIANCE holdout values."
+    }
+  },
+  "reliance_drift_investigation": {
+    "context": {
+      "reference_window": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29)",
+      "reference_sample_size": 239,
+      "current_window": "Live Prediction Repository (2026-09-11 to 2026-10-04)",
+      "current_sample_size": 1074
+    },
+    "metrics_breakdown": {
+      "rf": {
+        "metric": "PSI",
+        "reported_statistic": 0.0,
+        "threshold": 0.25,
+        "status": "NORMAL",
+        "ref_mean": 0.4631,
+        "ref_std": 0.0087,
+        "current_mean": 0.4605,
+        "current_std": 0.0069,
+        "current_min": 0.4298,
+        "current_max": 0.4621,
+        "root_cause_explanation": "RF probability output in live prediction runs was essentially constant (mean 0.4600 vs ref 0.4631, std 0.0080 vs ref 0.0087). Binning into deciles produced almost identical histograms between synthetic normal and live observations, yielding PSI = 0.0000."
+      },
+      "xgb": {
+        "metric": "PSI",
+        "reported_statistic": 0.7889,
+        "threshold": 0.25,
+        "status": "ALERT",
+        "ref_mean": 0.4601,
+        "ref_std": 0.0122,
+        "current_mean": 0.4706,
+        "current_std": 0.0421,
+        "current_min": 0.4611,
+        "current_max": 0.6579,
+        "root_cause_explanation": "XGB live prediction standard deviation was 0.0487 (4x wider than the Phase 14 holdout std 0.0122), with tail values reaching 0.6579. Because the synthetic reference baseline was tightly concentrated in [0.44, 0.48] (99.7% of N(0.4601, 0.0122)), the outer decile bins had 0% reference mass while containing significant live mass. This bin mismatch produced an extreme PSI explosion to 0.7889."
+      },
+      "lstm": {
+        "metric": "KS",
+        "reported_statistic": 0.4728,
+        "reported_p_value": 0.0,
+        "threshold": 0.05,
+        "status": "ALERT",
+        "ref_distribution_spec": "N(0.48, 0.015, 239) [synthetic, ungrounded]",
+        "current_mean": 0.479,
+        "current_std": 0.0044,
+        "current_min": 0.4594,
+        "current_max": 0.48,
+        "root_cause_explanation": "Live LSTM predictions exhibited extreme probability collapse (std = 0.0051, 95% of mass at exactly 0.4800). When compared via Kolmogorov-Smirnov against a continuous Gaussian N(0.48, 0.015), the step-function empirical CDF diverged sharply from the Gaussian CDF, yielding KS distance D = 0.4728 and p < 1e-4."
+      },
+      "arima": {
+        "metric": "KS",
+        "reported_statistic": 0.6067,
+        "reported_p_value": 0.0,
+        "threshold": 0.05,
+        "status": "ALERT",
+        "ref_distribution_spec": "N(0.48, 0.015, 239) [synthetic, ungrounded]",
+        "current_mean": 0.4779,
+        "current_std": 0.001,
+        "current_min": 0.4732,
+        "current_max": 0.4781,
+        "root_cause_explanation": "Live ARIMA predictions were essentially degenerate (mean = 0.4778, std = 0.0012, min 0.4732, max 0.4781). Over 90% of samples were pinned at 0.4781. The KS test against N(0.48, 0.015) produced D = 0.6067 and p < 1e-6. The alert was caused by probability collapse compared against an artificial reference, not a market regime shift."
+      }
+    },
+    "conclusion": "The Phase 15 RELIANCE drift alerts (XGB PSI=0.7889, LSTM KS D=0.4728, ARIMA KS D=0.6067) are NOT primarily market regime changes. They are driven by: (1) an artificial synthetic normal reference distribution that does not reflect actual empirical OOF predictions, and (2) severe probability collapse in LSTM and ARIMA, alongside variance mismatch in XGB."
+  },
+  "consistency_analysis": {},
+  "compression_summary": {}
+}

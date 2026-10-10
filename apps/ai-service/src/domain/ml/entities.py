@@ -321,6 +321,11 @@ class Recommendation:
     data_quality: DataQuality
     contributing_models: tuple[ModelFamily, ...]
     created_at: datetime
+    consensus_probability: float | None = None
+    delta: float | None = None
+    calibrated_probabilities: dict[str, float] = field(default_factory=dict)
+    advisory_warnings: tuple[str, ...] = ()
+    divergence_flag: bool = False
 
     @classmethod
     def create(
@@ -333,6 +338,11 @@ class Recommendation:
         explainability: ExplainabilityPayload,
         data_quality: DataQuality,
         contributing_models: tuple[ModelFamily, ...],
+        consensus_probability: float | None = None,
+        delta: float | None = None,
+        calibrated_probabilities: dict[str, float] | None = None,
+        advisory_warnings: tuple[str, ...] = (),
+        divergence_flag: bool = False,
     ) -> Recommendation:
 
         if not symbol or not symbol.strip():
@@ -366,6 +376,11 @@ class Recommendation:
             data_quality=data_quality,
             contributing_models=contributing_models,
             created_at=datetime.now(UTC),
+            consensus_probability=consensus_probability,
+            delta=delta,
+            calibrated_probabilities=calibrated_probabilities or {},
+            advisory_warnings=advisory_warnings,
+            divergence_flag=divergence_flag,
         )
 
 

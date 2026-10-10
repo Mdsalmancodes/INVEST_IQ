@@ -1,16 +1,16 @@
 {
-  "id": "027aa1a8-e005-44fb-98fa-c0e4e3dc7275",
-  "family": "lstm",
-  "symbol": "TCS.NS",
-  "version_tag": "20260911T162043597526Z",
-  "trained_at": "2026-09-11T16:20:44.362306+00:00",
-  "training_data_range_start": "2025-08-06T18:30:00",
-  "training_data_range_end": "2026-09-10T18:30:00",
-  "validation_metrics": {
-    "rmse": 102.22689857886961,
-    "mae": 80.280071466375
-  },
-  "status": "active",
   "artifact_location": "data/models/lstm/TCS.NS/20260911T162043597526Z.pt",
-  "rollout_percentage": 100
+  "family": "lstm",
+  "id": "027aa1a8-e005-44fb-98fa-c0e4e3dc7275",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "TCS.NS",
+  "trained_at": "2026-09-11T16:20:44.362306+00:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "training_data_range_start": "2025-08-06T18:30:00",
+  "validation_metrics": {
+    "mae": 80.280071466375,
+    "rmse": 102.22689857886961
+  },
+  "version_tag": "20260911T162043597526Z"
 }

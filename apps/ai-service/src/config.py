@@ -173,6 +173,15 @@ class Settings(BaseSettings):
             -> ModelVersion JSON metadata
     """
 
+    ml_max_model_staleness_days: int = 7
+
+    """Maximum allowable staleness in calendar days between a model's
+    training_data_range_end and the latest available market data bar.
+
+    If (latest_market_date - model_training_end_date) > ml_max_model_staleness_days,
+    the model is considered stale and must be excluded from inference.
+    """
+
     # ======================================================================
     # PREDICTION RUN STORAGE
     # ======================================================================
@@ -184,6 +193,118 @@ class Settings(BaseSettings):
     This is the local-disk implementation used in the current environment
     as a substitute for the production MongoDB-backed repository.
     """
+
+    # ======================================================================
+    # PHASE 15 — MODEL HEALTH & DRIFT MONITORING
+    # ======================================================================
+
+    ml_monitoring_storage_path: str = "./data/monitoring"
+
+    """Local filesystem root for persisted model monitoring reports and records."""
+
+    ml_monitoring_ece_alert_threshold: float = 0.15
+    ml_monitoring_ece_warning_threshold: float = 0.10
+
+    """Expected Calibration Error (ECE) monitoring thresholds.
+    ECE > 0.15 triggers an ALERT severity warning.
+    ECE > 0.10 triggers a WARNING severity notification.
+    """
+
+    ml_monitoring_brier_alert_threshold: float = 0.28
+    ml_monitoring_brier_warning_threshold: float = 0.25
+
+    """Brier score monitoring thresholds.
+    Brier > 0.28 triggers an ALERT severity warning.
+    Brier > 0.25 triggers a WARNING severity notification.
+    """
+
+    ml_monitoring_psi_alert_threshold: float = 0.25
+    ml_monitoring_psi_warning_threshold: float = 0.10
+
+    """Population Stability Index (PSI) drift thresholds for RF and XGBoost.
+    PSI < 0.10: NORMAL
+    0.10 <= PSI <= 0.25: WARNING
+    PSI > 0.25: ALERT
+    """
+
+    ml_monitoring_ks_pvalue_threshold: float = 0.05
+
+    """Kolmogorov-Smirnov two-sample test p-value threshold for LSTM and ARIMA.
+    p-value < 0.05 indicates statistically significant distribution drift.
+    """
+
+    ml_monitoring_prob_collapse_std_threshold: float = 0.005
+
+    """Standard deviation threshold below which probability distribution is
+    flagged as collapsed or suspiciously compressed.
+    """
+
+    ml_monitoring_prob_saturation_threshold: float = 0.90
+
+    """Fraction of predictions near extremes (<0.02 or >0.98) above which
+    probability distribution is flagged as saturated.
+    """
+
+    ml_monitoring_min_sample_window_20: int = 20
+    ml_monitoring_min_sample_window_60: int = 30
+    ml_monitoring_min_sample_window_120: int = 60
+
+    """Minimum sample count requirements for 20, 60, and 120 rolling observation windows.
+    If sample count is below these requirements, monitoring returns INSUFFICIENT_DATA.
+    """
+
+    @property
+    def monitoring_storage_path(self) -> str:
+        return self.ml_monitoring_storage_path
+
+    @property
+    def monitoring_ece_alert_threshold(self) -> float:
+        return self.ml_monitoring_ece_alert_threshold
+
+    @property
+    def monitoring_ece_warning_threshold(self) -> float:
+        return self.ml_monitoring_ece_warning_threshold
+
+    @property
+    def monitoring_brier_alert_threshold(self) -> float:
+        return self.ml_monitoring_brier_alert_threshold
+
+    @property
+    def monitoring_brier_warning_threshold(self) -> float:
+        return self.ml_monitoring_brier_warning_threshold
+
+    @property
+    def monitoring_psi_alert_threshold(self) -> float:
+        return self.ml_monitoring_psi_alert_threshold
+
+    @property
+    def monitoring_psi_warning_threshold(self) -> float:
+        return self.ml_monitoring_psi_warning_threshold
+
+    @property
+    def monitoring_ks_pvalue_threshold(self) -> float:
+        return self.ml_monitoring_ks_pvalue_threshold
+
+    @property
+    def monitoring_collapse_std_threshold(self) -> float:
+        return self.ml_monitoring_prob_collapse_std_threshold
+
+    @property
+    def monitoring_saturation_fraction(self) -> float:
+        return self.ml_monitoring_prob_saturation_threshold
+
+    @property
+    def monitoring_min_sample_window_20(self) -> int:
+        return self.ml_monitoring_min_sample_window_20
+
+    @property
+    def monitoring_min_sample_window_60(self) -> int:
+        return self.ml_monitoring_min_sample_window_60
+
+    @property
+    def monitoring_min_sample_window_120(self) -> int:
+        return self.ml_monitoring_min_sample_window_120
+
 
     # ======================================================================
     # INTERNAL SERVICE SECURITY

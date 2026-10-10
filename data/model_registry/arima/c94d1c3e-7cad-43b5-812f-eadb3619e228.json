@@ -1,16 +1,16 @@
 {
-  "id": "c94d1c3e-7cad-43b5-812f-eadb3619e228",
-  "family": "arima",
-  "symbol": "HDFCBANK.NS",
-  "version_tag": "20260913T091329771901Z",
-  "trained_at": "2026-09-13T09:13:30.081278+00:00",
-  "training_data_range_start": "2025-08-10T18:30:00",
-  "training_data_range_end": "2026-09-10T18:30:00",
-  "validation_metrics": {
-    "rmse": 58.73710064788503,
-    "mae": 52.280089295389196
-  },
-  "status": "active",
   "artifact_location": "data/models/arima/HDFCBANK.NS/20260913T091329771901Z.pkl",
-  "rollout_percentage": 100
+  "family": "arima",
+  "id": "c94d1c3e-7cad-43b5-812f-eadb3619e228",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "HDFCBANK.NS",
+  "trained_at": "2026-09-13T09:13:30.081278+00:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "training_data_range_start": "2025-08-10T18:30:00",
+  "validation_metrics": {
+    "mae": 52.280089295389196,
+    "rmse": 58.73710064788503
+  },
+  "version_tag": "20260913T091329771901Z"
 }

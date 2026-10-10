@@ -134,6 +134,10 @@ from src.infrastructure.ml.model_registry.model_loader import (
     ModelLoader,
 )
 
+from src.application.ml.model_monitoring_service import (
+    ModelMonitoringService,
+)
+
 from src.infrastructure.persistence.model_registry_repository import (
     FileSystemModelRegistryRepository,
 )
@@ -142,8 +146,13 @@ from src.infrastructure.persistence.prediction_run_repository import (
     FileSystemPredictionRunRepository,
 )
 
+from src.infrastructure.persistence.monitoring_repository import (
+    FileSystemMonitoringRepository,
+)
+
 
 # ============================================================================
+
 # SHARED HTTP CONFIGURATION
 # ============================================================================
 
@@ -311,6 +320,7 @@ def get_model_loader(
     return ModelLoader(
         model_registry_repository=model_registry_repository,
         artifact_root=settings.ml_artifact_storage_path,
+        max_staleness_days=settings.ml_max_model_staleness_days,
     )
 
 
@@ -712,4 +722,52 @@ def get_retrain_model_use_case(
         market_data_repository=market_data_repository,
         model_registry_repository=model_registry_repository,
         artifact_storage_root=settings.ml_artifact_storage_path,
+    )
+
+
+# ============================================================================
+# MONITORING REPOSITORY & SERVICE (Phase 15)
+# ============================================================================
+
+
+def get_monitoring_repository(
+    settings: Annotated[
+        Settings,
+        Depends(get_settings),
+    ],
+) -> FileSystemMonitoringRepository:
+    """
+    Provide filesystem-backed monitoring persistence.
+    """
+    return FileSystemMonitoringRepository(
+        storage_root=settings.monitoring_storage_path,
+    )
+
+
+def get_monitoring_service(
+    settings: Annotated[
+        Settings,
+        Depends(get_settings),
+    ],
+    monitoring_repository: Annotated[
+        FileSystemMonitoringRepository,
+        Depends(get_monitoring_repository),
+    ],
+    model_registry_repository: Annotated[
+        ModelRegistryRepository,
+        Depends(get_model_registry_repository),
+    ],
+    prediction_run_repository: Annotated[
+        FileSystemPredictionRunRepository,
+        Depends(get_prediction_run_repository),
+    ],
+) -> ModelMonitoringService:
+    """
+    Provide the Phase 15 ModelMonitoringService.
+    """
+    return ModelMonitoringService(
+        monitoring_repository=monitoring_repository,
+        model_registry_repository=model_registry_repository,
+        prediction_run_repository=prediction_run_repository,
+        settings=settings,
     )

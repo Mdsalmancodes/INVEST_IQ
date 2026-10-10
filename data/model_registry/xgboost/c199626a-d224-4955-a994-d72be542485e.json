@@ -1,0 +1,20 @@
+{
+  "artifact_location": "data/models/xgboost/ICICIBANK.NS/20261004T045712829097Z.pkl",
+  "family": "xgboost",
+  "id": "c199626a-d224-4955-a994-d72be542485e",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "ICICIBANK.NS",
+  "trained_at": "2026-10-04T04:58:08.775364+00:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "training_data_range_start": "2024-01-07T18:30:00",
+  "validation_metrics": {
+    "acc": 0.576271186440678,
+    "brier": 0.24226395785808563,
+    "ece": 0.03317101931167863,
+    "log_loss": 0.6775851249694824,
+    "mean_p": 0.4576510488986969,
+    "std_p": 0.02973072975873947
+  },
+  "version_tag": "20261004T045712829097Z"
+}

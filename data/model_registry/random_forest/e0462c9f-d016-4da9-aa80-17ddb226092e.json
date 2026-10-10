@@ -1,0 +1,20 @@
+{
+  "artifact_location": "data/models/random_forest/RELIANCE.NS/20261004T045420235516Z.pkl",
+  "family": "random_forest",
+  "id": "e0462c9f-d016-4da9-aa80-17ddb226092e",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "RELIANCE.NS",
+  "trained_at": "2026-10-04T04:54:27.716756+00:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "training_data_range_start": "2024-01-07T18:30:00",
+  "validation_metrics": {
+    "acc": 0.5423728813559322,
+    "brier": 0.24748357176681776,
+    "ece": 0.005430173243265668,
+    "log_loss": 0.6881000586781357,
+    "mean_p": 0.46305729188733347,
+    "std_p": 0.008686843761916991
+  },
+  "version_tag": "20261004T045420235516Z"
+}

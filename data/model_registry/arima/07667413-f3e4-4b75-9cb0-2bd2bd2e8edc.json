@@ -1,0 +1,16 @@
+{
+  "artifact_location": "data/models/arima/ICICIBANK.NS/20261004T045420235516Z.pkl",
+  "family": "arima",
+  "id": "07667413-f3e4-4b75-9cb0-2bd2bd2e8edc",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "ICICIBANK.NS",
+  "trained_at": "2026-10-04T04:55:41.909744+00:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "training_data_range_start": "2024-01-07T18:30:00",
+  "validation_metrics": {
+    "mae": 98.7858406347783,
+    "rmse": 119.28003316501317
+  },
+  "version_tag": "20261004T045420235516Z"
+}

@@ -1,0 +1,16 @@
+{
+  "artifact_location": "data/models/arima/RELIANCE.NS/20261003T113413176058Z.pkl",
+  "family": "arima",
+  "id": "70293839-b58c-4337-9981-a3ef9622ab6b",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "RELIANCE.NS",
+  "trained_at": "2026-10-03T11:34:13.612022+00:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "training_data_range_start": "2025-08-31T18:30:00",
+  "validation_metrics": {
+    "mae": 32.54794743831688,
+    "rmse": 43.290411669023186
+  },
+  "version_tag": "20261003T113413176058Z"
+}

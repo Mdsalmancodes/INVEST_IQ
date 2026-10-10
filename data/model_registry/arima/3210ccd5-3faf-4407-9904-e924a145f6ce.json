@@ -1,16 +1,16 @@
 {
-  "id": "3210ccd5-3faf-4407-9904-e924a145f6ce",
-  "family": "arima",
-  "symbol": "TCS.NS",
-  "version_tag": "20260911T162141230817Z",
-  "trained_at": "2026-09-11T16:21:41.771523+00:00",
-  "training_data_range_start": "2025-08-07T18:30:00",
-  "training_data_range_end": "2026-09-10T18:30:00",
-  "validation_metrics": {
-    "rmse": 211.80784521173652,
-    "mae": 184.59810196140495
-  },
-  "status": "active",
   "artifact_location": "data/models/arima/TCS.NS/20260911T162141230817Z.pkl",
-  "rollout_percentage": 100
+  "family": "arima",
+  "id": "3210ccd5-3faf-4407-9904-e924a145f6ce",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "TCS.NS",
+  "trained_at": "2026-09-11T16:21:41.771523+00:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "training_data_range_start": "2025-08-07T18:30:00",
+  "validation_metrics": {
+    "mae": 184.59810196140495,
+    "rmse": 211.80784521173652
+  },
+  "version_tag": "20260911T162141230817Z"
 }

@@ -1,16 +1,16 @@
 {
-  "id": "9d1c1214-a862-4ce1-8bdd-9d2dd63492ac",
+  "artifact_location": "data/models/random_forest/TCS.NS/20260911T162222772601Z.pkl",
   "family": "random_forest",
+  "id": "9d1c1214-a862-4ce1-8bdd-9d2dd63492ac",
+  "rollout_percentage": 100,
+  "status": "archived",
   "symbol": "TCS.NS",
-  "version_tag": "20260911T162222772601Z",
   "trained_at": "2026-09-11T16:22:25.947591+00:00",
-  "training_data_range_start": "2025-08-07T18:30:00",
   "training_data_range_end": "2026-09-10T18:30:00",
+  "training_data_range_start": "2025-08-07T18:30:00",
   "validation_metrics": {
     "accuracy": 0.2,
     "directional_accuracy": 0.2
   },
-  "status": "active",
-  "artifact_location": "data/models/random_forest/TCS.NS/20260911T162222772601Z.pkl",
-  "rollout_percentage": 100
+  "version_tag": "20260911T162222772601Z"
 }

@@ -164,6 +164,7 @@ class TestModelStatusEndpoint:
         registry = FakeModelRegistryRepository()
         version = ModelVersion.create(
             family="lstm",
+            symbol="AAPL",
             version_tag="v1",
             training_data_range_start=datetime(2024, 1, 1, tzinfo=UTC),
             training_data_range_end=datetime(2024, 6, 1, tzinfo=UTC),
@@ -197,6 +198,7 @@ class TestDeleteModelEndpoint:
         registry = FakeModelRegistryRepository()
         version = ModelVersion.create(
             family="lstm",
+            symbol="AAPL",
             version_tag="v1",
             training_data_range_start=datetime(2024, 1, 1, tzinfo=UTC),
             training_data_range_end=datetime(2024, 6, 1, tzinfo=UTC),

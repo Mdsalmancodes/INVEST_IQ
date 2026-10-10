@@ -1,16 +1,16 @@
 {
-  "id": "12c44e80-ec0c-48d3-8566-19a9fa76cd84",
+  "artifact_location": "data/models/random_forest/HDFCBANK.NS/20260913T091403508792Z.pkl",
   "family": "random_forest",
+  "id": "12c44e80-ec0c-48d3-8566-19a9fa76cd84",
+  "rollout_percentage": 100,
+  "status": "archived",
   "symbol": "HDFCBANK.NS",
-  "version_tag": "20260913T091403508792Z",
   "trained_at": "2026-09-13T09:14:06.707901+00:00",
-  "training_data_range_start": "2025-08-10T18:30:00",
   "training_data_range_end": "2026-09-10T18:30:00",
+  "training_data_range_start": "2025-08-10T18:30:00",
   "validation_metrics": {
     "accuracy": 0.4666666666666667,
     "directional_accuracy": 0.4666666666666667
   },
-  "status": "active",
-  "artifact_location": "data/models/random_forest/HDFCBANK.NS/20260913T091403508792Z.pkl",
-  "rollout_percentage": 100
+  "version_tag": "20260913T091403508792Z"
 }

@@ -1,0 +1,16 @@
+{
+  "artifact_location": "data/models/random_forest/RELIANCE.NS/20261003T113508202208Z.pkl",
+  "family": "random_forest",
+  "id": "0a09fa20-eda3-4b56-9ff6-e3275615b2f0",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "RELIANCE.NS",
+  "trained_at": "2026-10-03T11:35:11.626842+00:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "training_data_range_start": "2025-08-31T18:30:00",
+  "validation_metrics": {
+    "accuracy": 0.4,
+    "directional_accuracy": 0.4
+  },
+  "version_tag": "20261003T113508202208Z"
+}

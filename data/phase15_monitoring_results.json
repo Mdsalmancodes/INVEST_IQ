@@ -1,0 +1,1719 @@
+{
+  "RELIANCE.NS": {
+    "symbol": "RELIANCE.NS",
+    "timestamp": "2026-10-04T09:21:09.647588+00:00",
+    "overall_health": "ALERT",
+    "latest_market_bar": "2026-09-30T18:30:00+00:00",
+    "current_consensus_probability": 0.4677,
+    "current_verdict": "HOLD",
+    "freshness": {
+      "market_data_bar_time": "2026-09-30T18:30:00+00:00",
+      "market_data_age_days": 3.62,
+      "model_age_days": {
+        "lstm": 0.18,
+        "arima": 0.18,
+        "random_forest": 0.18,
+        "xgboost": 0.18
+      },
+      "freshness_status": "NORMAL",
+      "missing_models": [],
+      "missing_news_count": 0,
+      "max_allowed_staleness_days": 7
+    },
+    "calibration": [
+      {
+        "model_family": "random_forest",
+        "window": 20,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 20,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 20"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "window": 60,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 30"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 60,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 30"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "window": 120,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 60"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 120,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 60"
+        ]
+      }
+    ],
+    "probability_distributions": [
+      {
+        "model_family": "lstm",
+        "mean": 0.47864918032786885,
+        "median": 0.48,
+        "std": 0.005099232438248442,
+        "min": 0.4594,
+        "max": 0.48,
+        "p5": 0.4594,
+        "p95": 0.48,
+        "sample_count": 61,
+        "is_collapsed": false,
+        "is_saturated": false,
+        "status": "NORMAL",
+        "notes": []
+      },
+      {
+        "model_family": "arima",
+        "mean": 0.47777868852459027,
+        "median": 0.4781,
+        "std": 0.0012129242207484195,
+        "min": 0.4732,
+        "max": 0.4781,
+        "p5": 0.4732,
+        "p95": 0.4781,
+        "sample_count": 61,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "WARNING",
+        "notes": [
+          "Probability collapse detected (suspiciously constant/compressed distribution)"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "mean": 0.45998196721311474,
+        "median": 0.4621,
+        "std": 0.00799539843472935,
+        "min": 0.4298,
+        "max": 0.4621,
+        "p5": 0.4298,
+        "p95": 0.4621,
+        "sample_count": 61,
+        "is_collapsed": false,
+        "is_saturated": false,
+        "status": "NORMAL",
+        "notes": []
+      },
+      {
+        "model_family": "xgboost",
+        "mean": 0.47400491803278677,
+        "median": 0.4611,
+        "std": 0.048714997274140456,
+        "min": 0.4611,
+        "max": 0.6579,
+        "p5": 0.4611,
+        "p95": 0.6579,
+        "sample_count": 61,
+        "is_collapsed": false,
+        "is_saturated": false,
+        "status": "NORMAL",
+        "notes": []
+      },
+      {
+        "model_family": "consensus",
+        "mean": 0.47126721311475406,
+        "median": 0.4677,
+        "std": 0.013465934205859963,
+        "min": 0.4677,
+        "max": 0.5221,
+        "p5": 0.4677,
+        "p95": 0.5221,
+        "sample_count": 61,
+        "is_collapsed": false,
+        "is_saturated": false,
+        "status": "NORMAL",
+        "notes": []
+      }
+    ],
+    "distribution_drift": [
+      {
+        "model_family": "random_forest",
+        "metric_type": "PSI",
+        "statistic": 0.0,
+        "p_value": null,
+        "threshold": 0.25,
+        "status": "NORMAL",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": []
+      },
+      {
+        "model_family": "xgboost",
+        "metric_type": "PSI",
+        "statistic": 0.7889,
+        "p_value": null,
+        "threshold": 0.25,
+        "status": "ALERT",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": []
+      },
+      {
+        "model_family": "lstm",
+        "metric_type": "KS",
+        "statistic": 0.4728,
+        "p_value": 0.0,
+        "threshold": 0.05,
+        "status": "ALERT",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": []
+      },
+      {
+        "model_family": "arima",
+        "metric_type": "KS",
+        "statistic": 0.6067,
+        "p_value": 0.0,
+        "threshold": 0.05,
+        "status": "ALERT",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": []
+      }
+    ],
+    "decision_distribution": [
+      {
+        "window": 20,
+        "buy_count": 0,
+        "sell_count": 0,
+        "hold_count": 20,
+        "total_count": 20,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 1.0,
+        "abnormality_flag": true,
+        "status": "WARNING",
+        "notes": [
+          "Complete absence of BUY/SELL verdicts over window (100% HOLD)"
+        ]
+      },
+      {
+        "window": 60,
+        "buy_count": 2,
+        "sell_count": 0,
+        "hold_count": 58,
+        "total_count": 60,
+        "buy_pct": 0.03333333333333333,
+        "sell_pct": 0.0,
+        "hold_pct": 0.9666666666666667,
+        "abnormality_flag": false,
+        "status": "NORMAL",
+        "notes": []
+      },
+      {
+        "window": 120,
+        "buy_count": 59,
+        "sell_count": 0,
+        "hold_count": 61,
+        "total_count": 120,
+        "buy_pct": 0.49166666666666664,
+        "sell_pct": 0.0,
+        "hold_pct": 0.5083333333333333,
+        "abnormality_flag": false,
+        "status": "NORMAL",
+        "notes": []
+      }
+    ],
+    "predictive_performance": [
+      {
+        "window": 20,
+        "sample_count": 20,
+        "directional_accuracy": 0.35,
+        "buy_precision": 0.65,
+        "sell_precision": null,
+        "avg_realized_return": -0.00181,
+        "avg_predicted_return": 0.113633,
+        "prediction_error_mae": 137.0973,
+        "prediction_error_rmse": 137.1338,
+        "status": "WARNING",
+        "notes": [
+          "Directional accuracy (35.0%) below 45% threshold"
+        ]
+      },
+      {
+        "window": 60,
+        "sample_count": 60,
+        "directional_accuracy": 0.7833,
+        "buy_precision": 0.2167,
+        "sell_precision": null,
+        "avg_realized_return": -0.009287,
+        "avg_predicted_return": 0.107912,
+        "prediction_error_mae": 139.9725,
+        "prediction_error_rmse": 139.9991,
+        "status": "NORMAL",
+        "notes": []
+      },
+      {
+        "window": 120,
+        "sample_count": 120,
+        "directional_accuracy": 0.8917,
+        "buy_precision": 0.1083,
+        "sell_precision": null,
+        "avg_realized_return": -0.013015,
+        "avg_predicted_return": 0.101789,
+        "prediction_error_mae": 137.8312,
+        "prediction_error_rmse": 137.9639,
+        "status": "NORMAL",
+        "notes": []
+      }
+    ],
+    "model_disagreement": {
+      "mean_pairwise_disagreement": 0.019,
+      "max_disagreement": 0.2281,
+      "consensus_distance": 0.0137,
+      "divergence_frequency": 0.0656,
+      "sample_count": 61,
+      "status": "NORMAL"
+    },
+    "alerts": [
+      {
+        "timestamp": "2026-10-04T09:21:09.647588+00:00",
+        "symbol": "RELIANCE.NS",
+        "component": "arima",
+        "metric_name": "probability_collapse",
+        "metric_value": 0.0012129242207484195,
+        "threshold": 0.005,
+        "severity": "WARNING",
+        "message": "arima probability collapse detected: std=0.00121 is below 0.005"
+      },
+      {
+        "timestamp": "2026-10-04T09:21:09.647588+00:00",
+        "symbol": "RELIANCE.NS",
+        "component": "xgboost",
+        "metric_name": "drift_psi",
+        "metric_value": 0.7889,
+        "threshold": 0.25,
+        "severity": "ALERT",
+        "message": "XGB PSI drift (0.7889) exceeds ALERT threshold 0.25"
+      },
+      {
+        "timestamp": "2026-10-04T09:21:09.647588+00:00",
+        "symbol": "RELIANCE.NS",
+        "component": "lstm",
+        "metric_name": "drift_ks",
+        "metric_value": 0.0,
+        "threshold": 0.05,
+        "severity": "ALERT",
+        "message": "LSTM KS drift detected (p-value=0.0000 < 0.05)"
+      },
+      {
+        "timestamp": "2026-10-04T09:21:09.647588+00:00",
+        "symbol": "RELIANCE.NS",
+        "component": "arima",
+        "metric_name": "drift_ks",
+        "metric_value": 0.0,
+        "threshold": 0.05,
+        "severity": "ALERT",
+        "message": "ARIMA KS drift detected (p-value=0.0000 < 0.05)"
+      },
+      {
+        "timestamp": "2026-10-04T09:21:09.647588+00:00",
+        "symbol": "RELIANCE.NS",
+        "component": "decision_distribution",
+        "metric_name": "decision_abnormality_w20",
+        "metric_value": "HOLD:100.0%, BUY:0.0%, SELL:0.0%",
+        "threshold": "hold_pct > 0.95 or extreme concentration",
+        "severity": "WARNING",
+        "message": "Abnormal decision distribution in rolling window 20: Complete absence of BUY/SELL verdicts over window (100% HOLD)"
+      },
+      {
+        "timestamp": "2026-10-04T09:21:09.647588+00:00",
+        "symbol": "RELIANCE.NS",
+        "component": "predictive_performance",
+        "metric_name": "directional_accuracy_w20",
+        "metric_value": 0.35,
+        "threshold": 0.45,
+        "severity": "WARNING",
+        "message": "Predictive directional accuracy (35.0%) fell below random walk benchmark in window 20"
+      }
+    ]
+  },
+  "TCS.NS": {
+    "symbol": "TCS.NS",
+    "timestamp": "2026-10-04T09:21:10.831588+00:00",
+    "overall_health": "NORMAL",
+    "latest_market_bar": "2026-09-30T18:30:00+00:00",
+    "current_consensus_probability": 0.4514,
+    "current_verdict": "HOLD",
+    "freshness": {
+      "market_data_bar_time": "2026-09-30T18:30:00+00:00",
+      "market_data_age_days": 3.62,
+      "model_age_days": {
+        "lstm": 0.18,
+        "arima": 0.18,
+        "random_forest": 0.18,
+        "xgboost": 0.18
+      },
+      "freshness_status": "NORMAL",
+      "missing_models": [],
+      "missing_news_count": 0,
+      "max_allowed_staleness_days": 7
+    },
+    "calibration": [
+      {
+        "model_family": "random_forest",
+        "window": 20,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 20,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 20"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "window": 60,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 30"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 60,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 30"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "window": 120,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 60"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 120,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 60"
+        ]
+      }
+    ],
+    "probability_distributions": [
+      {
+        "model_family": "lstm",
+        "mean": 0.4829,
+        "median": 0.4829,
+        "std": 0.0,
+        "min": 0.4829,
+        "max": 0.4829,
+        "p5": 0.4829,
+        "p95": 0.4829,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "arima",
+        "mean": 0.4969,
+        "median": 0.4969,
+        "std": 0.0,
+        "min": 0.4969,
+        "max": 0.4969,
+        "p5": 0.4969,
+        "p95": 0.4969,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "mean": 0.4297,
+        "median": 0.4297,
+        "std": 0.0,
+        "min": 0.4297,
+        "max": 0.4297,
+        "p5": 0.4297,
+        "p95": 0.4297,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "mean": 0.4325,
+        "median": 0.4325,
+        "std": 0.0,
+        "min": 0.4325,
+        "max": 0.4325,
+        "p5": 0.4325,
+        "p95": 0.4325,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "consensus",
+        "mean": 0.4514,
+        "median": 0.4514,
+        "std": 0.0,
+        "min": 0.4514,
+        "max": 0.4514,
+        "p5": 0.4514,
+        "p95": 0.4514,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      }
+    ],
+    "distribution_drift": [
+      {
+        "model_family": "random_forest",
+        "metric_type": "PSI",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.25,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "metric_type": "PSI",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.25,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      },
+      {
+        "model_family": "lstm",
+        "metric_type": "KS",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.05,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      },
+      {
+        "model_family": "arima",
+        "metric_type": "KS",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.05,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      }
+    ],
+    "decision_distribution": [
+      {
+        "window": 20,
+        "buy_count": 1,
+        "sell_count": 0,
+        "hold_count": 3,
+        "total_count": 4,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 0.0,
+        "abnormality_flag": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 4 < required 20"
+        ]
+      },
+      {
+        "window": 60,
+        "buy_count": 1,
+        "sell_count": 0,
+        "hold_count": 3,
+        "total_count": 4,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 0.0,
+        "abnormality_flag": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 4 < required 30"
+        ]
+      },
+      {
+        "window": 120,
+        "buy_count": 1,
+        "sell_count": 0,
+        "hold_count": 3,
+        "total_count": 4,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 0.0,
+        "abnormality_flag": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 4 < required 60"
+        ]
+      }
+    ],
+    "predictive_performance": [
+      {
+        "window": 20,
+        "sample_count": 3,
+        "directional_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return": null,
+        "avg_predicted_return": null,
+        "prediction_error_mae": null,
+        "prediction_error_rmse": null,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 3 < required 20"
+        ]
+      },
+      {
+        "window": 60,
+        "sample_count": 3,
+        "directional_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return": null,
+        "avg_predicted_return": null,
+        "prediction_error_mae": null,
+        "prediction_error_rmse": null,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 3 < required 30"
+        ]
+      },
+      {
+        "window": 120,
+        "sample_count": 3,
+        "directional_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return": null,
+        "avg_predicted_return": null,
+        "prediction_error_mae": null,
+        "prediction_error_rmse": null,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 3 < required 60"
+        ]
+      }
+    ],
+    "model_disagreement": {
+      "mean_pairwise_disagreement": null,
+      "max_disagreement": null,
+      "consensus_distance": null,
+      "divergence_frequency": null,
+      "sample_count": 1,
+      "status": "INSUFFICIENT_DATA"
+    },
+    "alerts": []
+  },
+  "INFY.NS": {
+    "symbol": "INFY.NS",
+    "timestamp": "2026-10-04T09:21:10.889121+00:00",
+    "overall_health": "NORMAL",
+    "latest_market_bar": "2026-09-30T18:30:00+00:00",
+    "current_consensus_probability": 0.4555,
+    "current_verdict": "HOLD",
+    "freshness": {
+      "market_data_bar_time": "2026-09-30T18:30:00+00:00",
+      "market_data_age_days": 3.62,
+      "model_age_days": {
+        "lstm": 0.18,
+        "arima": 0.18,
+        "random_forest": 0.18,
+        "xgboost": 0.18
+      },
+      "freshness_status": "NORMAL",
+      "missing_models": [],
+      "missing_news_count": 0,
+      "max_allowed_staleness_days": 7
+    },
+    "calibration": [
+      {
+        "model_family": "random_forest",
+        "window": 20,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 20,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 20"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "window": 60,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 30"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 60,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 30"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "window": 120,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 60"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 120,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 60"
+        ]
+      }
+    ],
+    "probability_distributions": [
+      {
+        "model_family": "lstm",
+        "mean": 0.4818,
+        "median": 0.4818,
+        "std": 0.0,
+        "min": 0.4818,
+        "max": 0.4818,
+        "p5": 0.4818,
+        "p95": 0.4818,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "arima",
+        "mean": 0.4863,
+        "median": 0.4863,
+        "std": 0.0,
+        "min": 0.4863,
+        "max": 0.4863,
+        "p5": 0.4863,
+        "p95": 0.4863,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "mean": 0.4261,
+        "median": 0.4261,
+        "std": 0.0,
+        "min": 0.4261,
+        "max": 0.4261,
+        "p5": 0.4261,
+        "p95": 0.4261,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "mean": 0.4524,
+        "median": 0.4524,
+        "std": 0.0,
+        "min": 0.4524,
+        "max": 0.4524,
+        "p5": 0.4524,
+        "p95": 0.4524,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "consensus",
+        "mean": 0.4555,
+        "median": 0.4555,
+        "std": 0.0,
+        "min": 0.4555,
+        "max": 0.4555,
+        "p5": 0.4555,
+        "p95": 0.4555,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      }
+    ],
+    "distribution_drift": [
+      {
+        "model_family": "random_forest",
+        "metric_type": "PSI",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.25,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "metric_type": "PSI",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.25,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      },
+      {
+        "model_family": "lstm",
+        "metric_type": "KS",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.05,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      },
+      {
+        "model_family": "arima",
+        "metric_type": "KS",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.05,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      }
+    ],
+    "decision_distribution": [
+      {
+        "window": 20,
+        "buy_count": 1,
+        "sell_count": 0,
+        "hold_count": 1,
+        "total_count": 2,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 0.0,
+        "abnormality_flag": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 2 < required 20"
+        ]
+      },
+      {
+        "window": 60,
+        "buy_count": 1,
+        "sell_count": 0,
+        "hold_count": 1,
+        "total_count": 2,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 0.0,
+        "abnormality_flag": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 2 < required 30"
+        ]
+      },
+      {
+        "window": 120,
+        "buy_count": 1,
+        "sell_count": 0,
+        "hold_count": 1,
+        "total_count": 2,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 0.0,
+        "abnormality_flag": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 2 < required 60"
+        ]
+      }
+    ],
+    "predictive_performance": [
+      {
+        "window": 20,
+        "sample_count": 1,
+        "directional_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return": null,
+        "avg_predicted_return": null,
+        "prediction_error_mae": null,
+        "prediction_error_rmse": null,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 1 < required 20"
+        ]
+      },
+      {
+        "window": 60,
+        "sample_count": 1,
+        "directional_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return": null,
+        "avg_predicted_return": null,
+        "prediction_error_mae": null,
+        "prediction_error_rmse": null,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 1 < required 30"
+        ]
+      },
+      {
+        "window": 120,
+        "sample_count": 1,
+        "directional_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return": null,
+        "avg_predicted_return": null,
+        "prediction_error_mae": null,
+        "prediction_error_rmse": null,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 1 < required 60"
+        ]
+      }
+    ],
+    "model_disagreement": {
+      "mean_pairwise_disagreement": null,
+      "max_disagreement": null,
+      "consensus_distance": null,
+      "divergence_frequency": null,
+      "sample_count": 1,
+      "status": "INSUFFICIENT_DATA"
+    },
+    "alerts": []
+  },
+  "HDFCBANK.NS": {
+    "symbol": "HDFCBANK.NS",
+    "timestamp": "2026-10-04T09:21:10.945548+00:00",
+    "overall_health": "NORMAL",
+    "latest_market_bar": "2026-09-30T18:30:00+00:00",
+    "current_consensus_probability": 0.432,
+    "current_verdict": "HOLD",
+    "freshness": {
+      "market_data_bar_time": "2026-09-30T18:30:00+00:00",
+      "market_data_age_days": 3.62,
+      "model_age_days": {
+        "lstm": 0.18,
+        "arima": 0.18,
+        "random_forest": 0.18,
+        "xgboost": 0.18
+      },
+      "freshness_status": "NORMAL",
+      "missing_models": [],
+      "missing_news_count": 0,
+      "max_allowed_staleness_days": 7
+    },
+    "calibration": [
+      {
+        "model_family": "random_forest",
+        "window": 20,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 20,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 20"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "window": 60,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 30"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 60,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 30"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "window": 120,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 60"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 120,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 60"
+        ]
+      }
+    ],
+    "probability_distributions": [
+      {
+        "model_family": "lstm",
+        "mean": 0.4865,
+        "median": 0.4865,
+        "std": 0.0,
+        "min": 0.4865,
+        "max": 0.4865,
+        "p5": 0.4865,
+        "p95": 0.4865,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "arima",
+        "mean": 0.4133,
+        "median": 0.4133,
+        "std": 0.0,
+        "min": 0.4133,
+        "max": 0.4133,
+        "p5": 0.4133,
+        "p95": 0.4133,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "mean": 0.4206,
+        "median": 0.4206,
+        "std": 0.0,
+        "min": 0.4206,
+        "max": 0.4206,
+        "p5": 0.4206,
+        "p95": 0.4206,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "mean": 0.4186,
+        "median": 0.4186,
+        "std": 0.0,
+        "min": 0.4186,
+        "max": 0.4186,
+        "p5": 0.4186,
+        "p95": 0.4186,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "consensus",
+        "mean": 0.432,
+        "median": 0.432,
+        "std": 0.0,
+        "min": 0.432,
+        "max": 0.432,
+        "p5": 0.432,
+        "p95": 0.432,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      }
+    ],
+    "distribution_drift": [
+      {
+        "model_family": "random_forest",
+        "metric_type": "PSI",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.25,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "metric_type": "PSI",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.25,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      },
+      {
+        "model_family": "lstm",
+        "metric_type": "KS",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.05,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      },
+      {
+        "model_family": "arima",
+        "metric_type": "KS",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.05,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      }
+    ],
+    "decision_distribution": [
+      {
+        "window": 20,
+        "buy_count": 1,
+        "sell_count": 0,
+        "hold_count": 1,
+        "total_count": 2,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 0.0,
+        "abnormality_flag": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 2 < required 20"
+        ]
+      },
+      {
+        "window": 60,
+        "buy_count": 1,
+        "sell_count": 0,
+        "hold_count": 1,
+        "total_count": 2,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 0.0,
+        "abnormality_flag": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 2 < required 30"
+        ]
+      },
+      {
+        "window": 120,
+        "buy_count": 1,
+        "sell_count": 0,
+        "hold_count": 1,
+        "total_count": 2,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 0.0,
+        "abnormality_flag": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 2 < required 60"
+        ]
+      }
+    ],
+    "predictive_performance": [
+      {
+        "window": 20,
+        "sample_count": 1,
+        "directional_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return": null,
+        "avg_predicted_return": null,
+        "prediction_error_mae": null,
+        "prediction_error_rmse": null,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 1 < required 20"
+        ]
+      },
+      {
+        "window": 60,
+        "sample_count": 1,
+        "directional_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return": null,
+        "avg_predicted_return": null,
+        "prediction_error_mae": null,
+        "prediction_error_rmse": null,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 1 < required 30"
+        ]
+      },
+      {
+        "window": 120,
+        "sample_count": 1,
+        "directional_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return": null,
+        "avg_predicted_return": null,
+        "prediction_error_mae": null,
+        "prediction_error_rmse": null,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 1 < required 60"
+        ]
+      }
+    ],
+    "model_disagreement": {
+      "mean_pairwise_disagreement": null,
+      "max_disagreement": null,
+      "consensus_distance": null,
+      "divergence_frequency": null,
+      "sample_count": 1,
+      "status": "INSUFFICIENT_DATA"
+    },
+    "alerts": []
+  },
+  "ICICIBANK.NS": {
+    "symbol": "ICICIBANK.NS",
+    "timestamp": "2026-10-04T09:21:11.001473+00:00",
+    "overall_health": "NORMAL",
+    "latest_market_bar": "2026-09-30T18:30:00+00:00",
+    "current_consensus_probability": 0.4545,
+    "current_verdict": "HOLD",
+    "freshness": {
+      "market_data_bar_time": "2026-09-30T18:30:00+00:00",
+      "market_data_age_days": 3.62,
+      "model_age_days": {
+        "lstm": 0.18,
+        "arima": 0.18,
+        "random_forest": 0.18,
+        "xgboost": 0.18
+      },
+      "freshness_status": "NORMAL",
+      "missing_models": [],
+      "missing_news_count": 0,
+      "max_allowed_staleness_days": 7
+    },
+    "calibration": [
+      {
+        "model_family": "random_forest",
+        "window": 20,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 20,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 20"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "window": 60,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 30"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 60,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 30"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "window": 120,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 60"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "window": 120,
+        "brier_score": null,
+        "log_loss": null,
+        "ece": null,
+        "sample_count": 0,
+        "status": "INSUFFICIENT_DATA",
+        "alert_reasons": [
+          "Sample size 0 < required 60"
+        ]
+      }
+    ],
+    "probability_distributions": [
+      {
+        "model_family": "lstm",
+        "mean": 0.5185,
+        "median": 0.5185,
+        "std": 0.0,
+        "min": 0.5185,
+        "max": 0.5185,
+        "p5": 0.5185,
+        "p95": 0.5185,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "arima",
+        "mean": 0.4991,
+        "median": 0.4991,
+        "std": 0.0,
+        "min": 0.4991,
+        "max": 0.4991,
+        "p5": 0.4991,
+        "p95": 0.4991,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "random_forest",
+        "mean": 0.4273,
+        "median": 0.4273,
+        "std": 0.0,
+        "min": 0.4273,
+        "max": 0.4273,
+        "p5": 0.4273,
+        "p95": 0.4273,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "mean": 0.4222,
+        "median": 0.4222,
+        "std": 0.0,
+        "min": 0.4222,
+        "max": 0.4222,
+        "p5": 0.4222,
+        "p95": 0.4222,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      },
+      {
+        "model_family": "consensus",
+        "mean": 0.4545,
+        "median": 0.4545,
+        "std": 0.0,
+        "min": 0.4545,
+        "max": 0.4545,
+        "p5": 0.4545,
+        "p95": 0.4545,
+        "sample_count": 1,
+        "is_collapsed": true,
+        "is_saturated": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample count (1) below minimum threshold 20"
+        ]
+      }
+    ],
+    "distribution_drift": [
+      {
+        "model_family": "random_forest",
+        "metric_type": "PSI",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.25,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      },
+      {
+        "model_family": "xgboost",
+        "metric_type": "PSI",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.25,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      },
+      {
+        "model_family": "lstm",
+        "metric_type": "KS",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.05,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      },
+      {
+        "model_family": "arima",
+        "metric_type": "KS",
+        "statistic": null,
+        "p_value": null,
+        "threshold": 0.05,
+        "status": "INSUFFICIENT_DATA",
+        "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
+        "notes": [
+          "Sample size 1 < 20"
+        ]
+      }
+    ],
+    "decision_distribution": [
+      {
+        "window": 20,
+        "buy_count": 0,
+        "sell_count": 0,
+        "hold_count": 2,
+        "total_count": 2,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 0.0,
+        "abnormality_flag": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 2 < required 20"
+        ]
+      },
+      {
+        "window": 60,
+        "buy_count": 0,
+        "sell_count": 0,
+        "hold_count": 2,
+        "total_count": 2,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 0.0,
+        "abnormality_flag": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 2 < required 30"
+        ]
+      },
+      {
+        "window": 120,
+        "buy_count": 0,
+        "sell_count": 0,
+        "hold_count": 2,
+        "total_count": 2,
+        "buy_pct": 0.0,
+        "sell_pct": 0.0,
+        "hold_pct": 0.0,
+        "abnormality_flag": false,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 2 < required 60"
+        ]
+      }
+    ],
+    "predictive_performance": [
+      {
+        "window": 20,
+        "sample_count": 1,
+        "directional_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return": null,
+        "avg_predicted_return": null,
+        "prediction_error_mae": null,
+        "prediction_error_rmse": null,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 1 < required 20"
+        ]
+      },
+      {
+        "window": 60,
+        "sample_count": 1,
+        "directional_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return": null,
+        "avg_predicted_return": null,
+        "prediction_error_mae": null,
+        "prediction_error_rmse": null,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 1 < required 30"
+        ]
+      },
+      {
+        "window": 120,
+        "sample_count": 1,
+        "directional_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return": null,
+        "avg_predicted_return": null,
+        "prediction_error_mae": null,
+        "prediction_error_rmse": null,
+        "status": "INSUFFICIENT_DATA",
+        "notes": [
+          "Sample size 1 < required 60"
+        ]
+      }
+    ],
+    "model_disagreement": {
+      "mean_pairwise_disagreement": null,
+      "max_disagreement": null,
+      "consensus_distance": null,
+      "divergence_frequency": null,
+      "sample_count": 1,
+      "status": "INSUFFICIENT_DATA"
+    },
+    "alerts": []
+  }
+}

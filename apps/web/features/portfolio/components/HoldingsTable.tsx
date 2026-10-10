@@ -1,7 +1,5 @@
 "use client";
 
-import { Card } from "@investiq/ui";
-
 import { usePortfolioSummary } from "../hooks/useTransactions";
 
 export interface HoldingsTableProps {

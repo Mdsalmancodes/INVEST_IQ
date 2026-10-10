@@ -10,7 +10,7 @@
     "rmse": 43.055779796378914,
     "mae": 37.40728506918899
   },
-  "status": "active",
+  "status": "retired",
   "artifact_location": "data/models/prophet/RELIANCE.NS/20260911T141225484001Z.pkl",
   "rollout_percentage": 100
 }

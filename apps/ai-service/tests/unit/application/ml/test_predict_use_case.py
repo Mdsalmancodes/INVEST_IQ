@@ -23,6 +23,9 @@ from dataclasses import dataclass
 from src.application.ml.predict_use_case import (
     PredictUseCase,
 )
+from src.infrastructure.ml.model_registry.model_loader import (
+    LoadedModels,
+)
 
 from src.domain.ml.entities import (
     Forecast,
@@ -76,6 +79,7 @@ class FakeDecisionEngine:
     def __init__(self) -> None:
 
         self.calls: list[dict] = []
+        self._model_version_ids: dict = {}
 
     def decide(
         self,
@@ -209,20 +213,24 @@ class FakeModelLoader:
     async def load_all_models(
         self,
         symbol: str,
-    ) -> dict:
+        latest_market_date=None,
+    ) -> LoadedModels:
 
         self.loaded_symbols.append(
             symbol
         )
 
-        return {
-            "lstm": object(),
-            "arima": object(),
-            "prophet": object(),
-            "random_forest": object(),
-            "xgboost": object(),
-            "finbert": object(),
-        }
+        return LoadedModels(
+            models={
+                "lstm": object(),
+                "arima": object(),
+                "prophet": object(),
+                "random_forest": object(),
+                "xgboost": object(),
+                "finbert": object(),
+            },
+            model_version_ids={},
+        )
 
 
 # ============================================================================

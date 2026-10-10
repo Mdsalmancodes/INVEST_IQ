@@ -1,16 +1,16 @@
 {
-  "id": "ffabdc01-897c-46c1-a035-b09e5cf50e38",
-  "family": "arima",
-  "symbol": "INFY.NS",
-  "version_tag": "20260911T162615615387Z",
-  "trained_at": "2026-09-11T16:26:15.875963+00:00",
-  "training_data_range_start": "2025-08-07T18:30:00",
-  "training_data_range_end": "2026-09-10T18:30:00",
-  "validation_metrics": {
-    "rmse": 82.76039978154179,
-    "mae": 68.89195396408209
-  },
-  "status": "active",
   "artifact_location": "data/models/arima/INFY.NS/20260911T162615615387Z.pkl",
-  "rollout_percentage": 100
+  "family": "arima",
+  "id": "ffabdc01-897c-46c1-a035-b09e5cf50e38",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "INFY.NS",
+  "trained_at": "2026-09-11T16:26:15.875963+00:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "training_data_range_start": "2025-08-07T18:30:00",
+  "validation_metrics": {
+    "mae": 68.89195396408209,
+    "rmse": 82.76039978154179
+  },
+  "version_tag": "20260911T162615615387Z"
 }

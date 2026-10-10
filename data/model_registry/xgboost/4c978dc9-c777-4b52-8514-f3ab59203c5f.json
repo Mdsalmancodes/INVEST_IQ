@@ -10,7 +10,7 @@
     "accuracy": 0.6363636363636364,
     "directional_accuracy": 0.6363636363636364
   },
-  "status": "active",
+  "status": "retired",
   "artifact_location": "data/models/xgboost/RELIANCE.NS/20260911T151438411563Z.pkl",
   "rollout_percentage": 100
 }

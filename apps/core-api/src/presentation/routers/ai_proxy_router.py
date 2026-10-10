@@ -146,7 +146,20 @@ async def get_prediction_history(
     return _forward(response, result)
 
 
+@router.get("/monitoring/{symbol}")
+async def get_model_monitoring(
+    symbol: str,
+    response: Response,
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    client: Annotated[AiServiceClient, Depends(get_ai_service_client)],
+) -> dict[str, object]:
+    """Phase 15: Read-only model drift, calibration and health monitoring report."""
+    result = await client.get_model_monitoring(symbol)
+    return _forward(response, result)
+
+
 # --- Admin-only: Train Models, Retrain Models, Delete Models, View Model Registry ---
+
 
 
 @router.get("/models/status")

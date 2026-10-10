@@ -12,16 +12,18 @@ from src.infrastructure.persistence.model_registry_repository import (
 
 def _model_version(
     family: str = "xgboost",
+    symbol: str = "AAPL",
     version_tag: str = "v1",
     trained_at: datetime | None = None,
 ) -> ModelVersion:
     version = ModelVersion.create(
         family=family,  # type: ignore[arg-type]
+        symbol=symbol,
         version_tag=version_tag,
         training_data_range_start=datetime(2024, 1, 1, tzinfo=UTC),
         training_data_range_end=datetime(2024, 12, 31, tzinfo=UTC),
         validation_metrics={"accuracy": 0.62},
-        artifact_location=f"/models/{family}/{version_tag}.pkl",
+        artifact_location=f"/models/{family}/{symbol}/{version_tag}.pkl",
     )
     if trained_at is not None:
         # ModelVersion.create() always stamps datetime.now(UTC) — tests
@@ -44,6 +46,7 @@ class TestFileSystemModelRegistryRepositorySaveAndGet:
 
         assert fetched is not None
         assert fetched.family == "xgboost"
+        assert fetched.symbol == "AAPL"
         assert fetched.version_tag == "v1"
         assert fetched.validation_metrics == {"accuracy": 0.62}
 
@@ -98,4 +101,26 @@ class TestFileSystemModelRegistryRepositoryGetActiveForFamily:
 
         active = await repo.get_active_for_family("xgboost")
 
+        assert active is None
+
+
+class TestFileSystemModelRegistryRepositoryGetActiveForFamilyAndSymbol:
+    async def test_returns_model_matching_family_and_symbol(self, tmp_path) -> None:  # type: ignore[no-untyped-def]
+        repo = FileSystemModelRegistryRepository(tmp_path)
+        aapl = _model_version(family="xgboost", symbol="AAPL", version_tag="v1")
+        tsla = _model_version(family="xgboost", symbol="TSLA", version_tag="v2")
+        await repo.save(aapl)
+        await repo.save(tsla)
+
+        active = await repo.get_active_for_family_and_symbol("xgboost", "AAPL")
+        assert active is not None
+        assert active.symbol == "AAPL"
+        assert active.version_tag == "v1"
+
+    async def test_does_not_return_model_for_different_symbol(self, tmp_path) -> None:  # type: ignore[no-untyped-def]
+        repo = FileSystemModelRegistryRepository(tmp_path)
+        tsla = _model_version(family="xgboost", symbol="TSLA", version_tag="v1")
+        await repo.save(tsla)
+
+        active = await repo.get_active_for_family_and_symbol("xgboost", "AAPL")
         assert active is None

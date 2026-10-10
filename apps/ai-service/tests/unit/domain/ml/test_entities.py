@@ -265,6 +265,7 @@ class TestRecommendationCreate:
 class TestModelVersionCreate:
     def test_creates_as_active(self) -> None:
         version = ModelVersion.create(
+            symbol="AAPL",
             family="xgboost",
             version_tag="v1",
             training_data_range_start=datetime(2024, 1, 1, tzinfo=UTC),
@@ -277,6 +278,7 @@ class TestModelVersionCreate:
 
     def test_retire_changes_status(self) -> None:
         version = ModelVersion.create(
+            symbol="AAPL",
             family="lstm",
             version_tag="v1",
             training_data_range_start=datetime(2024, 1, 1, tzinfo=UTC),

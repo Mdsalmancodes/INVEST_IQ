@@ -38,6 +38,7 @@ class FakeModelRegistryRepository:
 
 def _model_version() -> ModelVersion:
     return ModelVersion.create(
+        symbol="AAPL",
         family="xgboost",
         version_tag="v1",
         training_data_range_start=datetime(2024, 1, 1, tzinfo=UTC),

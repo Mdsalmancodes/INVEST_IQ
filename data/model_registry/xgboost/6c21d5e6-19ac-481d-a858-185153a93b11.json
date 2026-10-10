@@ -1,16 +1,16 @@
 {
-  "id": "6c21d5e6-19ac-481d-a858-185153a93b11",
+  "artifact_location": "data/models/xgboost/ICICIBANK.NS/20260913T091927908848Z.pkl",
   "family": "xgboost",
+  "id": "6c21d5e6-19ac-481d-a858-185153a93b11",
+  "rollout_percentage": 100,
+  "status": "archived",
   "symbol": "ICICIBANK.NS",
-  "version_tag": "20260913T091927908848Z",
   "trained_at": "2026-09-13T09:19:28.195887+00:00",
-  "training_data_range_start": "2025-08-10T18:30:00",
   "training_data_range_end": "2026-09-10T18:30:00",
+  "training_data_range_start": "2025-08-10T18:30:00",
   "validation_metrics": {
     "accuracy": 0.6,
     "directional_accuracy": 0.6
   },
-  "status": "active",
-  "artifact_location": "data/models/xgboost/ICICIBANK.NS/20260913T091927908848Z.pkl",
-  "rollout_percentage": 100
+  "version_tag": "20260913T091927908848Z"
 }

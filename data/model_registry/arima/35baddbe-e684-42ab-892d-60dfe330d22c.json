@@ -10,7 +10,7 @@
     "rmse": 20.68672984686631,
     "mae": 17.423618780326407
   },
-  "status": "active",
+  "status": "retired",
   "artifact_location": "data/models/arima/RELIANCE.NS/20260911T141202402475Z.pkl",
   "rollout_percentage": 100
 }

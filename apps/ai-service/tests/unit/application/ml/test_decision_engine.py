@@ -526,10 +526,10 @@ class TestDecisionEngineDecide:
             for signal in result.member_signals
         }
 
+        # In Phase 7, Prophet is excluded from direct price forecast/signals.
         expected_models = {
             "lstm",
             "arima",
-            "prophet",
             "random_forest",
             "xgboost",
             "finbert",
@@ -538,13 +538,13 @@ class TestDecisionEngineDecide:
         assert active_models == expected_models
 
         # --------------------------------------------------------------------
-        # Exclusions
+        # Exclusions (Prophet is excluded by architectural design)
         # --------------------------------------------------------------------
 
-        assert result.excluded_models == ()
+        assert "prophet" in result.excluded_models
 
         # --------------------------------------------------------------------
-        # Forecast models
+        # Forecast models (LSTM + ARIMA short-term price ensemble)
         # --------------------------------------------------------------------
 
         forecast_models = {
@@ -555,7 +555,6 @@ class TestDecisionEngineDecide:
         assert forecast_models == {
             "lstm",
             "arima",
-            "prophet",
         }
 
     # ========================================================================
@@ -566,16 +565,17 @@ class TestDecisionEngineDecide:
         self,
     ) -> None:
         """
-        100 rows are sufficient for ARIMA and Prophet but insufficient
-        for LSTM.
+        80 rows are sufficient for ARIMA (30) but insufficient
+        for LSTM (90).
 
         Random Forest and XGBoost are also expected to run.
 
         FinBERT is excluded because no news was supplied.
+        Prophet is excluded by Phase 7 architecture.
         """
 
         data = _ohlcv(
-            100
+            80
         )
 
         engine = _engine_with_all_models(
@@ -613,15 +613,15 @@ class TestDecisionEngineDecide:
         )
 
         # --------------------------------------------------------------------
-        # Prophet must execute.
+        # Prophet is excluded from direct short-term signals in Phase 7.
         # --------------------------------------------------------------------
 
         assert (
             "prophet"
-            not in result.excluded_models
+            in result.excluded_models
         )
 
-        assert any(
+        assert not any(
             signal.model_family
             == "prophet"
             for signal
@@ -703,7 +703,7 @@ class TestDecisionEngineDecide:
             in result.member_signals
         )
 
-        # ARIMA and Prophet should still be active.
+        # ARIMA should still be active.
         assert any(
             signal.model_family
             == "arima"
@@ -711,7 +711,13 @@ class TestDecisionEngineDecide:
             in result.member_signals
         )
 
-        assert any(
+        # Prophet is excluded from signals in Phase 7.
+        assert (
+            "prophet"
+            in result.excluded_models
+        )
+
+        assert not any(
             signal.model_family
             == "prophet"
             for signal
@@ -923,7 +929,7 @@ class TestDecisionEngineDecide:
 
         assert (
             len(result.member_forecasts)
-            >= 3
+            >= 2
         )
 
         for forecast in result.member_forecasts:

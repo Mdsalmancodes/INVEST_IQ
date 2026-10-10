@@ -1,0 +1,447 @@
+{
+  "RELIANCE.NS": {
+    "metadata": {
+      "date_range": [
+        "2025-10-19",
+        "2026-09-29"
+      ],
+      "sample_count": 239,
+      "unconditional_base_rate": 0.4823
+    },
+    "rf_raw": {
+      "status": "VALID",
+      "sample_count": 239,
+      "mean": 0.539378,
+      "median": 0.585409,
+      "std": 0.167562,
+      "min": 0.22424,
+      "max": 0.803651,
+      "p5": 0.251362,
+      "p25": 0.379829,
+      "p75": 0.675887,
+      "p95": 0.7614,
+      "skewness": -0.4064,
+      "kurtosis": -1.1409
+    },
+    "rf_calibrated": {
+      "status": "VALID",
+      "sample_count": 239,
+      "mean": 0.460223,
+      "median": 0.464538,
+      "std": 0.015823,
+      "min": 0.430551,
+      "max": 0.485256,
+      "p5": 0.433085,
+      "p25": 0.445131,
+      "p75": 0.473116,
+      "p95": 0.481239,
+      "skewness": -0.4008,
+      "kurtosis": -1.1451
+    },
+    "xgb_raw": {
+      "status": "VALID",
+      "sample_count": 239,
+      "mean": 0.557083,
+      "median": 0.645474,
+      "std": 0.280372,
+      "min": 0.090506,
+      "max": 0.917928,
+      "p5": 0.11168,
+      "p25": 0.252541,
+      "p75": 0.81379,
+      "p95": 0.888228,
+      "skewness": -0.4221,
+      "kurtosis": -1.3547
+    },
+    "xgb_calibrated": {
+      "status": "VALID",
+      "sample_count": 239,
+      "mean": 0.460186,
+      "median": 0.467964,
+      "std": 0.024914,
+      "min": 0.418863,
+      "max": 0.49236,
+      "p5": 0.420713,
+      "p25": 0.433078,
+      "p75": 0.483025,
+      "p95": 0.489697,
+      "skewness": -0.4158,
+      "kurtosis": -1.3593
+    },
+    "lstm_probability": {
+      "status": "VALID",
+      "sample_count": 102,
+      "mean": 0.479192,
+      "median": 0.48,
+      "std": 0.003999,
+      "min": 0.4594,
+      "max": 0.48,
+      "p5": 0.48,
+      "p25": 0.48,
+      "p75": 0.48,
+      "p95": 0.48,
+      "skewness": -4.8189,
+      "kurtosis": 21.6457
+    },
+    "arima_probability": {
+      "status": "VALID",
+      "sample_count": 102,
+      "mean": 0.477908,
+      "median": 0.4781,
+      "std": 0.000951,
+      "min": 0.4732,
+      "max": 0.4781,
+      "p5": 0.4781,
+      "p25": 0.4781,
+      "p75": 0.4781,
+      "p95": 0.4781,
+      "skewness": -4.8189,
+      "kurtosis": 21.6457
+    },
+    "empirical_targets": {
+      "sample_count": 239,
+      "up_day_count": 110,
+      "up_day_rate": 0.4603
+    }
+  },
+  "TCS.NS": {
+    "metadata": {
+      "date_range": [
+        "2025-10-20",
+        "2026-09-29"
+      ],
+      "sample_count": 238,
+      "unconditional_base_rate": 0.4289
+    },
+    "rf_raw": {
+      "status": "VALID",
+      "sample_count": 238,
+      "mean": 0.543398,
+      "median": 0.529987,
+      "std": 0.196534,
+      "min": 0.237701,
+      "max": 0.829753,
+      "p5": 0.253869,
+      "p25": 0.363789,
+      "p75": 0.760968,
+      "p95": 0.811918,
+      "skewness": 0.0426,
+      "kurtosis": -1.4714
+    },
+    "rf_calibrated": {
+      "status": "VALID",
+      "sample_count": 238,
+      "mean": 0.441171,
+      "median": 0.442783,
+      "std": 0.025933,
+      "min": 0.403576,
+      "max": 0.481714,
+      "p5": 0.40588,
+      "p25": 0.412483,
+      "p75": 0.464864,
+      "p95": 0.47955,
+      "skewness": -0.0329,
+      "kurtosis": -1.4697
+    },
+    "xgb_raw": {
+      "status": "VALID",
+      "sample_count": 238,
+      "mean": 0.546795,
+      "median": 0.565373,
+      "std": 0.276466,
+      "min": 0.105912,
+      "max": 0.93335,
+      "p5": 0.118392,
+      "p25": 0.287847,
+      "p75": 0.820651,
+      "p95": 0.902247,
+      "skewness": -0.1662,
+      "kurtosis": -1.4766
+    },
+    "xgb_calibrated": {
+      "status": "VALID",
+      "sample_count": 238,
+      "mean": 0.441106,
+      "median": 0.438366,
+      "std": 0.036233,
+      "min": 0.390865,
+      "max": 0.499196,
+      "p5": 0.394814,
+      "p25": 0.405238,
+      "p75": 0.475005,
+      "p95": 0.497535,
+      "skewness": 0.1783,
+      "kurtosis": -1.472
+    },
+    "lstm_probability": {
+      "status": "INSUFFICIENT_DATA",
+      "sample_count": 1,
+      "reason": "Phase 14 did not store walk-forward daily probability vectors for LSTM. Live observations < 20."
+    },
+    "arima_probability": {
+      "status": "INSUFFICIENT_DATA",
+      "sample_count": 1,
+      "reason": "Phase 14 did not store walk-forward daily probability vectors for ARIMA. Live observations < 20."
+    },
+    "empirical_targets": {
+      "sample_count": 238,
+      "up_day_count": 105,
+      "up_day_rate": 0.4412
+    }
+  },
+  "INFY.NS": {
+    "metadata": {
+      "date_range": [
+        "2025-10-20",
+        "2026-09-29"
+      ],
+      "sample_count": 238,
+      "unconditional_base_rate": 0.4582
+    },
+    "rf_raw": {
+      "status": "VALID",
+      "sample_count": 238,
+      "mean": 0.554942,
+      "median": 0.575665,
+      "std": 0.193593,
+      "min": 0.188462,
+      "max": 0.847503,
+      "p5": 0.249287,
+      "p25": 0.355781,
+      "p75": 0.743716,
+      "p95": 0.814033,
+      "skewness": -0.2396,
+      "kurtosis": -1.3381
+    },
+    "rf_calibrated": {
+      "status": "VALID",
+      "sample_count": 238,
+      "mean": 0.424341,
+      "median": 0.422812,
+      "std": 0.013759,
+      "min": 0.403648,
+      "max": 0.4505,
+      "p5": 0.405993,
+      "p25": 0.410934,
+      "p75": 0.438487,
+      "p95": 0.446126,
+      "skewness": 0.2472,
+      "kurtosis": -1.3341
+    },
+    "xgb_raw": {
+      "status": "VALID",
+      "sample_count": 238,
+      "mean": 0.593111,
+      "median": 0.703923,
+      "std": 0.253383,
+      "min": 0.106713,
+      "max": 0.913199,
+      "p5": 0.172781,
+      "p25": 0.345067,
+      "p75": 0.822219,
+      "p95": 0.880868,
+      "skewness": -0.445,
+      "kurtosis": -1.3544
+    },
+    "xgb_calibrated": {
+      "status": "VALID",
+      "sample_count": 238,
+      "mean": 0.424345,
+      "median": 0.414029,
+      "std": 0.023344,
+      "min": 0.395055,
+      "max": 0.469407,
+      "p5": 0.397968,
+      "p25": 0.403269,
+      "p75": 0.447136,
+      "p95": 0.463218,
+      "skewness": 0.454,
+      "kurtosis": -1.3445
+    },
+    "lstm_probability": {
+      "status": "INSUFFICIENT_DATA",
+      "sample_count": 1,
+      "reason": "Phase 14 did not store walk-forward daily probability vectors for LSTM. Live observations < 20."
+    },
+    "arima_probability": {
+      "status": "INSUFFICIENT_DATA",
+      "sample_count": 1,
+      "reason": "Phase 14 did not store walk-forward daily probability vectors for ARIMA. Live observations < 20."
+    },
+    "empirical_targets": {
+      "sample_count": 238,
+      "up_day_count": 101,
+      "up_day_rate": 0.4244
+    }
+  },
+  "HDFCBANK.NS": {
+    "metadata": {
+      "date_range": [
+        "2025-10-20",
+        "2026-09-29"
+      ],
+      "sample_count": 238,
+      "unconditional_base_rate": 0.4623
+    },
+    "rf_raw": {
+      "status": "VALID",
+      "sample_count": 238,
+      "mean": 0.60223,
+      "median": 0.616064,
+      "std": 0.095997,
+      "min": 0.334328,
+      "max": 0.803779,
+      "p5": 0.437965,
+      "p25": 0.531044,
+      "p75": 0.677019,
+      "p95": 0.718707,
+      "skewness": -0.6357,
+      "kurtosis": -0.1239
+    },
+    "rf_calibrated": {
+      "status": "VALID",
+      "sample_count": 238,
+      "mean": 0.407563,
+      "median": 0.409948,
+      "std": 0.01727,
+      "min": 0.360033,
+      "max": 0.444339,
+      "p5": 0.378107,
+      "p25": 0.394636,
+      "p75": 0.421036,
+      "p95": 0.428666,
+      "skewness": -0.6044,
+      "kurtosis": -0.1801
+    },
+    "xgb_raw": {
+      "status": "VALID",
+      "sample_count": 238,
+      "mean": 0.693275,
+      "median": 0.783435,
+      "std": 0.202559,
+      "min": 0.207093,
+      "max": 0.952048,
+      "p5": 0.311511,
+      "p25": 0.529538,
+      "p75": 0.855733,
+      "p95": 0.901334,
+      "skewness": -0.7783,
+      "kurtosis": -0.8375
+    },
+    "xgb_calibrated": {
+      "status": "VALID",
+      "sample_count": 238,
+      "mean": 0.407554,
+      "median": 0.418877,
+      "std": 0.025702,
+      "min": 0.346782,
+      "max": 0.440802,
+      "p5": 0.359437,
+      "p25": 0.386485,
+      "p75": 0.428244,
+      "p95": 0.434179,
+      "skewness": -0.7597,
+      "kurtosis": -0.8713
+    },
+    "lstm_probability": {
+      "status": "INSUFFICIENT_DATA",
+      "sample_count": 1,
+      "reason": "Phase 14 did not store walk-forward daily probability vectors for LSTM. Live observations < 20."
+    },
+    "arima_probability": {
+      "status": "INSUFFICIENT_DATA",
+      "sample_count": 1,
+      "reason": "Phase 14 did not store walk-forward daily probability vectors for ARIMA. Live observations < 20."
+    },
+    "empirical_targets": {
+      "sample_count": 238,
+      "up_day_count": 97,
+      "up_day_rate": 0.4076
+    }
+  },
+  "ICICIBANK.NS": {
+    "metadata": {
+      "date_range": [
+        "2025-10-19",
+        "2026-09-29"
+      ],
+      "sample_count": 239,
+      "unconditional_base_rate": 0.4906
+    },
+    "rf_raw": {
+      "status": "VALID",
+      "sample_count": 239,
+      "mean": 0.551056,
+      "median": 0.545053,
+      "std": 0.10197,
+      "min": 0.298514,
+      "max": 0.796222,
+      "p5": 0.385632,
+      "p25": 0.492589,
+      "p75": 0.598714,
+      "p95": 0.751756,
+      "skewness": 0.2169,
+      "kurtosis": 0.0783
+    },
+    "rf_calibrated": {
+      "status": "VALID",
+      "sample_count": 239,
+      "mean": 0.464416,
+      "median": 0.462537,
+      "std": 0.02982,
+      "min": 0.391557,
+      "max": 0.536426,
+      "p5": 0.416278,
+      "p25": 0.447202,
+      "p75": 0.478295,
+      "p95": 0.523369,
+      "skewness": 0.2424,
+      "kurtosis": 0.0645
+    },
+    "xgb_raw": {
+      "status": "VALID",
+      "sample_count": 239,
+      "mean": 0.600399,
+      "median": 0.606209,
+      "std": 0.192526,
+      "min": 0.15078,
+      "max": 0.933645,
+      "p5": 0.255725,
+      "p25": 0.470464,
+      "p75": 0.760964,
+      "p95": 0.904163,
+      "skewness": -0.1806,
+      "kurtosis": -0.7525
+    },
+    "xgb_calibrated": {
+      "status": "VALID",
+      "sample_count": 239,
+      "mean": 0.46441,
+      "median": 0.465122,
+      "std": 0.027183,
+      "min": 0.40155,
+      "max": 0.511665,
+      "p5": 0.415987,
+      "p25": 0.445958,
+      "p75": 0.487094,
+      "p95": 0.507471,
+      "skewness": -0.1643,
+      "kurtosis": -0.7709
+    },
+    "lstm_probability": {
+      "status": "INSUFFICIENT_DATA",
+      "sample_count": 1,
+      "reason": "Phase 14 did not store walk-forward daily probability vectors for LSTM. Live observations < 20."
+    },
+    "arima_probability": {
+      "status": "INSUFFICIENT_DATA",
+      "sample_count": 1,
+      "reason": "Phase 14 did not store walk-forward daily probability vectors for ARIMA. Live observations < 20."
+    },
+    "empirical_targets": {
+      "sample_count": 239,
+      "up_day_count": 111,
+      "up_day_rate": 0.4644
+    }
+  }
+}

@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@investiq/ui";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";

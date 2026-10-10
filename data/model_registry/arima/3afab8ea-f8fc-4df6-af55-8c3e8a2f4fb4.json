@@ -1,0 +1,16 @@
+{
+  "artifact_location": "data/models/arima/TCS.NS/20261004T045712829097Z.pkl",
+  "family": "arima",
+  "id": "3afab8ea-f8fc-4df6-af55-8c3e8a2f4fb4",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "TCS.NS",
+  "trained_at": "2026-10-04T04:57:34.487256+00:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "training_data_range_start": "2024-01-07T18:30:00",
+  "validation_metrics": {
+    "mae": 134.41032240779606,
+    "rmse": 161.7983270702373
+  },
+  "version_tag": "20261004T045712829097Z"
+}

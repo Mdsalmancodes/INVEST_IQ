@@ -1,0 +1,5651 @@
+{
+  "metadata": {
+    "timestamp": "2026-10-04T09:44:17.907587+00:00",
+    "phase": "16B",
+    "status": "RESEARCH_AND_AUDIT_ONLY_STRICTLY_NON_PRODUCTION",
+    "symbols_evaluated": [
+      "RELIANCE.NS",
+      "TCS.NS",
+      "INFY.NS",
+      "HDFCBANK.NS",
+      "ICICIBANK.NS"
+    ]
+  },
+  "empirical_reference_distributions": {
+    "RELIANCE.NS": {
+      "metadata": {
+        "date_range": [
+          "2025-10-19",
+          "2026-09-29"
+        ],
+        "sample_count": 239,
+        "unconditional_base_rate": 0.4823
+      },
+      "rf_raw": {
+        "status": "VALID",
+        "sample_count": 239,
+        "mean": 0.539378,
+        "median": 0.585409,
+        "std": 0.167562,
+        "min": 0.22424,
+        "max": 0.803651,
+        "p5": 0.251362,
+        "p25": 0.379829,
+        "p75": 0.675887,
+        "p95": 0.7614,
+        "skewness": -0.4064,
+        "kurtosis": -1.1409
+      },
+      "rf_calibrated": {
+        "status": "VALID",
+        "sample_count": 239,
+        "mean": 0.460223,
+        "median": 0.464538,
+        "std": 0.015823,
+        "min": 0.430551,
+        "max": 0.485256,
+        "p5": 0.433085,
+        "p25": 0.445131,
+        "p75": 0.473116,
+        "p95": 0.481239,
+        "skewness": -0.4008,
+        "kurtosis": -1.1451
+      },
+      "xgb_raw": {
+        "status": "VALID",
+        "sample_count": 239,
+        "mean": 0.557083,
+        "median": 0.645474,
+        "std": 0.280372,
+        "min": 0.090506,
+        "max": 0.917928,
+        "p5": 0.11168,
+        "p25": 0.252541,
+        "p75": 0.81379,
+        "p95": 0.888228,
+        "skewness": -0.4221,
+        "kurtosis": -1.3547
+      },
+      "xgb_calibrated": {
+        "status": "VALID",
+        "sample_count": 239,
+        "mean": 0.460186,
+        "median": 0.467964,
+        "std": 0.024914,
+        "min": 0.418863,
+        "max": 0.49236,
+        "p5": 0.420713,
+        "p25": 0.433078,
+        "p75": 0.483025,
+        "p95": 0.489697,
+        "skewness": -0.4158,
+        "kurtosis": -1.3593
+      },
+      "lstm_probability": {
+        "status": "VALID",
+        "sample_count": 102,
+        "mean": 0.479192,
+        "median": 0.48,
+        "std": 0.003999,
+        "min": 0.4594,
+        "max": 0.48,
+        "p5": 0.48,
+        "p25": 0.48,
+        "p75": 0.48,
+        "p95": 0.48,
+        "skewness": -4.8189,
+        "kurtosis": 21.6457
+      },
+      "arima_probability": {
+        "status": "VALID",
+        "sample_count": 102,
+        "mean": 0.477908,
+        "median": 0.4781,
+        "std": 0.000951,
+        "min": 0.4732,
+        "max": 0.4781,
+        "p5": 0.4781,
+        "p25": 0.4781,
+        "p75": 0.4781,
+        "p95": 0.4781,
+        "skewness": -4.8189,
+        "kurtosis": 21.6457
+      },
+      "empirical_targets": {
+        "sample_count": 239,
+        "up_day_count": 110,
+        "up_day_rate": 0.4603
+      }
+    },
+    "TCS.NS": {
+      "metadata": {
+        "date_range": [
+          "2025-10-20",
+          "2026-09-29"
+        ],
+        "sample_count": 238,
+        "unconditional_base_rate": 0.4289
+      },
+      "rf_raw": {
+        "status": "VALID",
+        "sample_count": 238,
+        "mean": 0.543398,
+        "median": 0.529987,
+        "std": 0.196534,
+        "min": 0.237701,
+        "max": 0.829753,
+        "p5": 0.253869,
+        "p25": 0.363789,
+        "p75": 0.760968,
+        "p95": 0.811918,
+        "skewness": 0.0426,
+        "kurtosis": -1.4714
+      },
+      "rf_calibrated": {
+        "status": "VALID",
+        "sample_count": 238,
+        "mean": 0.441171,
+        "median": 0.442783,
+        "std": 0.025933,
+        "min": 0.403576,
+        "max": 0.481714,
+        "p5": 0.40588,
+        "p25": 0.412483,
+        "p75": 0.464864,
+        "p95": 0.47955,
+        "skewness": -0.0329,
+        "kurtosis": -1.4697
+      },
+      "xgb_raw": {
+        "status": "VALID",
+        "sample_count": 238,
+        "mean": 0.546795,
+        "median": 0.565373,
+        "std": 0.276466,
+        "min": 0.105912,
+        "max": 0.93335,
+        "p5": 0.118392,
+        "p25": 0.287847,
+        "p75": 0.820651,
+        "p95": 0.902247,
+        "skewness": -0.1662,
+        "kurtosis": -1.4766
+      },
+      "xgb_calibrated": {
+        "status": "VALID",
+        "sample_count": 238,
+        "mean": 0.441106,
+        "median": 0.438366,
+        "std": 0.036233,
+        "min": 0.390865,
+        "max": 0.499196,
+        "p5": 0.394814,
+        "p25": 0.405238,
+        "p75": 0.475005,
+        "p95": 0.497535,
+        "skewness": 0.1783,
+        "kurtosis": -1.472
+      },
+      "lstm_probability": {
+        "status": "INSUFFICIENT_DATA",
+        "sample_count": 1,
+        "reason": "Phase 14 did not store walk-forward daily probability vectors for LSTM. Live observations < 20."
+      },
+      "arima_probability": {
+        "status": "INSUFFICIENT_DATA",
+        "sample_count": 1,
+        "reason": "Phase 14 did not store walk-forward daily probability vectors for ARIMA. Live observations < 20."
+      },
+      "empirical_targets": {
+        "sample_count": 238,
+        "up_day_count": 105,
+        "up_day_rate": 0.4412
+      }
+    },
+    "INFY.NS": {
+      "metadata": {
+        "date_range": [
+          "2025-10-20",
+          "2026-09-29"
+        ],
+        "sample_count": 238,
+        "unconditional_base_rate": 0.4582
+      },
+      "rf_raw": {
+        "status": "VALID",
+        "sample_count": 238,
+        "mean": 0.554942,
+        "median": 0.575665,
+        "std": 0.193593,
+        "min": 0.188462,
+        "max": 0.847503,
+        "p5": 0.249287,
+        "p25": 0.355781,
+        "p75": 0.743716,
+        "p95": 0.814033,
+        "skewness": -0.2396,
+        "kurtosis": -1.3381
+      },
+      "rf_calibrated": {
+        "status": "VALID",
+        "sample_count": 238,
+        "mean": 0.424341,
+        "median": 0.422812,
+        "std": 0.013759,
+        "min": 0.403648,
+        "max": 0.4505,
+        "p5": 0.405993,
+        "p25": 0.410934,
+        "p75": 0.438487,
+        "p95": 0.446126,
+        "skewness": 0.2472,
+        "kurtosis": -1.3341
+      },
+      "xgb_raw": {
+        "status": "VALID",
+        "sample_count": 238,
+        "mean": 0.593111,
+        "median": 0.703923,
+        "std": 0.253383,
+        "min": 0.106713,
+        "max": 0.913199,
+        "p5": 0.172781,
+        "p25": 0.345067,
+        "p75": 0.822219,
+        "p95": 0.880868,
+        "skewness": -0.445,
+        "kurtosis": -1.3544
+      },
+      "xgb_calibrated": {
+        "status": "VALID",
+        "sample_count": 238,
+        "mean": 0.424345,
+        "median": 0.414029,
+        "std": 0.023344,
+        "min": 0.395055,
+        "max": 0.469407,
+        "p5": 0.397968,
+        "p25": 0.403269,
+        "p75": 0.447136,
+        "p95": 0.463218,
+        "skewness": 0.454,
+        "kurtosis": -1.3445
+      },
+      "lstm_probability": {
+        "status": "INSUFFICIENT_DATA",
+        "sample_count": 1,
+        "reason": "Phase 14 did not store walk-forward daily probability vectors for LSTM. Live observations < 20."
+      },
+      "arima_probability": {
+        "status": "INSUFFICIENT_DATA",
+        "sample_count": 1,
+        "reason": "Phase 14 did not store walk-forward daily probability vectors for ARIMA. Live observations < 20."
+      },
+      "empirical_targets": {
+        "sample_count": 238,
+        "up_day_count": 101,
+        "up_day_rate": 0.4244
+      }
+    },
+    "HDFCBANK.NS": {
+      "metadata": {
+        "date_range": [
+          "2025-10-20",
+          "2026-09-29"
+        ],
+        "sample_count": 238,
+        "unconditional_base_rate": 0.4623
+      },
+      "rf_raw": {
+        "status": "VALID",
+        "sample_count": 238,
+        "mean": 0.60223,
+        "median": 0.616064,
+        "std": 0.095997,
+        "min": 0.334328,
+        "max": 0.803779,
+        "p5": 0.437965,
+        "p25": 0.531044,
+        "p75": 0.677019,
+        "p95": 0.718707,
+        "skewness": -0.6357,
+        "kurtosis": -0.1239
+      },
+      "rf_calibrated": {
+        "status": "VALID",
+        "sample_count": 238,
+        "mean": 0.407563,
+        "median": 0.409948,
+        "std": 0.01727,
+        "min": 0.360033,
+        "max": 0.444339,
+        "p5": 0.378107,
+        "p25": 0.394636,
+        "p75": 0.421036,
+        "p95": 0.428666,
+        "skewness": -0.6044,
+        "kurtosis": -0.1801
+      },
+      "xgb_raw": {
+        "status": "VALID",
+        "sample_count": 238,
+        "mean": 0.693275,
+        "median": 0.783435,
+        "std": 0.202559,
+        "min": 0.207093,
+        "max": 0.952048,
+        "p5": 0.311511,
+        "p25": 0.529538,
+        "p75": 0.855733,
+        "p95": 0.901334,
+        "skewness": -0.7783,
+        "kurtosis": -0.8375
+      },
+      "xgb_calibrated": {
+        "status": "VALID",
+        "sample_count": 238,
+        "mean": 0.407554,
+        "median": 0.418877,
+        "std": 0.025702,
+        "min": 0.346782,
+        "max": 0.440802,
+        "p5": 0.359437,
+        "p25": 0.386485,
+        "p75": 0.428244,
+        "p95": 0.434179,
+        "skewness": -0.7597,
+        "kurtosis": -0.8713
+      },
+      "lstm_probability": {
+        "status": "INSUFFICIENT_DATA",
+        "sample_count": 1,
+        "reason": "Phase 14 did not store walk-forward daily probability vectors for LSTM. Live observations < 20."
+      },
+      "arima_probability": {
+        "status": "INSUFFICIENT_DATA",
+        "sample_count": 1,
+        "reason": "Phase 14 did not store walk-forward daily probability vectors for ARIMA. Live observations < 20."
+      },
+      "empirical_targets": {
+        "sample_count": 238,
+        "up_day_count": 97,
+        "up_day_rate": 0.4076
+      }
+    },
+    "ICICIBANK.NS": {
+      "metadata": {
+        "date_range": [
+          "2025-10-19",
+          "2026-09-29"
+        ],
+        "sample_count": 239,
+        "unconditional_base_rate": 0.4906
+      },
+      "rf_raw": {
+        "status": "VALID",
+        "sample_count": 239,
+        "mean": 0.551056,
+        "median": 0.545053,
+        "std": 0.10197,
+        "min": 0.298514,
+        "max": 0.796222,
+        "p5": 0.385632,
+        "p25": 0.492589,
+        "p75": 0.598714,
+        "p95": 0.751756,
+        "skewness": 0.2169,
+        "kurtosis": 0.0783
+      },
+      "rf_calibrated": {
+        "status": "VALID",
+        "sample_count": 239,
+        "mean": 0.464416,
+        "median": 0.462537,
+        "std": 0.02982,
+        "min": 0.391557,
+        "max": 0.536426,
+        "p5": 0.416278,
+        "p25": 0.447202,
+        "p75": 0.478295,
+        "p95": 0.523369,
+        "skewness": 0.2424,
+        "kurtosis": 0.0645
+      },
+      "xgb_raw": {
+        "status": "VALID",
+        "sample_count": 239,
+        "mean": 0.600399,
+        "median": 0.606209,
+        "std": 0.192526,
+        "min": 0.15078,
+        "max": 0.933645,
+        "p5": 0.255725,
+        "p25": 0.470464,
+        "p75": 0.760964,
+        "p95": 0.904163,
+        "skewness": -0.1806,
+        "kurtosis": -0.7525
+      },
+      "xgb_calibrated": {
+        "status": "VALID",
+        "sample_count": 239,
+        "mean": 0.46441,
+        "median": 0.465122,
+        "std": 0.027183,
+        "min": 0.40155,
+        "max": 0.511665,
+        "p5": 0.415987,
+        "p25": 0.445958,
+        "p75": 0.487094,
+        "p95": 0.507471,
+        "skewness": -0.1643,
+        "kurtosis": -0.7709
+      },
+      "lstm_probability": {
+        "status": "INSUFFICIENT_DATA",
+        "sample_count": 1,
+        "reason": "Phase 14 did not store walk-forward daily probability vectors for LSTM. Live observations < 20."
+      },
+      "arima_probability": {
+        "status": "INSUFFICIENT_DATA",
+        "sample_count": 1,
+        "reason": "Phase 14 did not store walk-forward daily probability vectors for ARIMA. Live observations < 20."
+      },
+      "empirical_targets": {
+        "sample_count": 239,
+        "up_day_count": 111,
+        "up_day_rate": 0.4644
+      }
+    }
+  },
+  "negative_slope_analysis": {
+    "RELIANCE.NS": {
+      "folds": [
+        {
+          "fold": 1,
+          "val_range": [
+            "2025-10-19",
+            "2026-01-13"
+          ],
+          "rows": 60,
+          "base_rate": 0.4833,
+          "rf_slope": 0.2565,
+          "rf_auc": 0.6196,
+          "xgb_slope": 0.2734,
+          "xgb_auc": 0.5673
+        },
+        {
+          "fold": 2,
+          "val_range": [
+            "2026-01-14",
+            "2026-04-15"
+          ],
+          "rows": 60,
+          "base_rate": 0.4833,
+          "rf_slope": 0.5673,
+          "rf_auc": 0.6429,
+          "xgb_slope": 1.0814,
+          "xgb_auc": 0.6908
+        },
+        {
+          "fold": 3,
+          "val_range": [
+            "2026-04-16",
+            "2026-07-08"
+          ],
+          "rows": 60,
+          "base_rate": 0.4167,
+          "rf_slope": 0.3178,
+          "rf_auc": 0.592,
+          "xgb_slope": 0.776,
+          "xgb_auc": 0.6491
+        },
+        {
+          "fold": 4,
+          "val_range": [
+            "2026-07-09",
+            "2026-09-29"
+          ],
+          "rows": 59,
+          "base_rate": 0.4576,
+          "rf_slope": 0.2898,
+          "rf_auc": 0.5683,
+          "xgb_slope": 0.1962,
+          "xgb_auc": 0.5475
+        }
+      ],
+      "pooled_folds_1_3": {
+        "rf_slope_w": 0.2731,
+        "rf_intercept_b": -0.3015,
+        "xgb_slope_w": 0.3426,
+        "xgb_intercept_b": -0.3454
+      },
+      "rf_stability_classification": "STABLE POSITIVE",
+      "xgb_stability_classification": "STABLE POSITIVE",
+      "root_cause_explanation": "RF classified as STABLE POSITIVE (slopes: [0.2565, 0.5673, 0.3178, 0.2898]); XGB classified as STABLE POSITIVE (slopes: [0.2734, 1.0814, 0.776, 0.1962]). Negative slopes occur when individual 60-day folds experience market regime shifts or noise where raw technical indicators diverge from binary next-day return."
+    },
+    "TCS.NS": {
+      "folds": [
+        {
+          "fold": 1,
+          "val_range": [
+            "2025-10-20",
+            "2026-01-14"
+          ],
+          "rows": 60,
+          "base_rate": 0.5333,
+          "rf_slope": -0.2136,
+          "rf_auc": 0.4275,
+          "xgb_slope": -0.397,
+          "xgb_auc": 0.4219
+        },
+        {
+          "fold": 2,
+          "val_range": [
+            "2026-01-15",
+            "2026-04-16"
+          ],
+          "rows": 60,
+          "base_rate": 0.4333,
+          "rf_slope": -0.2699,
+          "rf_auc": 0.44,
+          "xgb_slope": -0.2255,
+          "xgb_auc": 0.4429
+        },
+        {
+          "fold": 3,
+          "val_range": [
+            "2026-04-19",
+            "2026-07-09"
+          ],
+          "rows": 60,
+          "base_rate": 0.4,
+          "rf_slope": 0.1241,
+          "rf_auc": 0.4919,
+          "xgb_slope": 0.0152,
+          "xgb_auc": 0.4942
+        },
+        {
+          "fold": 4,
+          "val_range": [
+            "2026-07-12",
+            "2026-09-29"
+          ],
+          "rows": 58,
+          "base_rate": 0.3966,
+          "rf_slope": 0.1969,
+          "rf_auc": 0.5553,
+          "xgb_slope": 0.0705,
+          "xgb_auc": 0.5081
+        }
+      ],
+      "pooled_folds_1_3": {
+        "rf_slope_w": -0.7993,
+        "rf_intercept_b": 0.2848,
+        "xgb_slope_w": -0.7029,
+        "xgb_intercept_b": 0.2358
+      },
+      "rf_stability_classification": "UNSTABLE",
+      "xgb_stability_classification": "UNSTABLE",
+      "root_cause_explanation": "RF classified as UNSTABLE (slopes: [-0.2136, -0.2699, 0.1241, 0.1969]); XGB classified as UNSTABLE (slopes: [-0.397, -0.2255, 0.0152, 0.0705]). Negative slopes occur when individual 60-day folds experience market regime shifts or noise where raw technical indicators diverge from binary next-day return."
+    },
+    "INFY.NS": {
+      "folds": [
+        {
+          "fold": 1,
+          "val_range": [
+            "2025-10-20",
+            "2026-01-14"
+          ],
+          "rows": 60,
+          "base_rate": 0.5333,
+          "rf_slope": 0.4606,
+          "rf_auc": 0.5882,
+          "xgb_slope": 0.3823,
+          "xgb_auc": 0.5424
+        },
+        {
+          "fold": 2,
+          "val_range": [
+            "2026-01-15",
+            "2026-04-16"
+          ],
+          "rows": 60,
+          "base_rate": 0.4,
+          "rf_slope": 0.5804,
+          "rf_auc": 0.6377,
+          "xgb_slope": 0.5336,
+          "xgb_auc": 0.6279
+        },
+        {
+          "fold": 3,
+          "val_range": [
+            "2026-04-19",
+            "2026-07-09"
+          ],
+          "rows": 60,
+          "base_rate": 0.3833,
+          "rf_slope": -0.0598,
+          "rf_auc": 0.4924,
+          "xgb_slope": 0.1029,
+          "xgb_auc": 0.5476
+        },
+        {
+          "fold": 4,
+          "val_range": [
+            "2026-07-12",
+            "2026-09-29"
+          ],
+          "rows": 58,
+          "base_rate": 0.3793,
+          "rf_slope": 0.045,
+          "rf_auc": 0.4886,
+          "xgb_slope": -0.2239,
+          "xgb_auc": 0.4609
+        }
+      ],
+      "pooled_folds_1_3": {
+        "rf_slope_w": -0.3595,
+        "rf_intercept_b": -0.0423,
+        "xgb_slope_w": -0.3373,
+        "xgb_intercept_b": -0.0474
+      },
+      "rf_stability_classification": "UNSTABLE",
+      "xgb_stability_classification": "UNSTABLE",
+      "root_cause_explanation": "RF classified as UNSTABLE (slopes: [0.4606, 0.5804, -0.0598, 0.045]); XGB classified as UNSTABLE (slopes: [0.3823, 0.5336, 0.1029, -0.2239]). Negative slopes occur when individual 60-day folds experience market regime shifts or noise where raw technical indicators diverge from binary next-day return."
+    },
+    "HDFCBANK.NS": {
+      "folds": [
+        {
+          "fold": 1,
+          "val_range": [
+            "2025-10-20",
+            "2026-01-14"
+          ],
+          "rows": 60,
+          "base_rate": 0.4333,
+          "rf_slope": 0.5936,
+          "rf_auc": 0.629,
+          "xgb_slope": 0.6971,
+          "xgb_auc": 0.5973
+        },
+        {
+          "fold": 2,
+          "val_range": [
+            "2026-01-15",
+            "2026-04-16"
+          ],
+          "rows": 60,
+          "base_rate": 0.3667,
+          "rf_slope": 0.1549,
+          "rf_auc": 0.5562,
+          "xgb_slope": 0.3667,
+          "xgb_auc": 0.5837
+        },
+        {
+          "fold": 3,
+          "val_range": [
+            "2026-04-19",
+            "2026-07-09"
+          ],
+          "rows": 60,
+          "base_rate": 0.4333,
+          "rf_slope": 0.0576,
+          "rf_auc": 0.5192,
+          "xgb_slope": 0.1008,
+          "xgb_auc": 0.4423
+        },
+        {
+          "fold": 4,
+          "val_range": [
+            "2026-07-12",
+            "2026-09-29"
+          ],
+          "rows": 58,
+          "base_rate": 0.3966,
+          "rf_slope": 0.1259,
+          "rf_auc": 0.554,
+          "xgb_slope": -0.0225,
+          "xgb_auc": 0.5031
+        }
+      ],
+      "pooled_folds_1_3": {
+        "rf_slope_w": 0.7709,
+        "rf_intercept_b": -0.8061,
+        "xgb_slope_w": 0.6569,
+        "xgb_intercept_b": -0.7889
+      },
+      "rf_stability_classification": "STABLE POSITIVE",
+      "xgb_stability_classification": "UNSTABLE",
+      "root_cause_explanation": "RF classified as STABLE POSITIVE (slopes: [0.5936, 0.1549, 0.0576, 0.1259]); XGB classified as UNSTABLE (slopes: [0.6971, 0.3667, 0.1008, -0.0225]). Negative slopes occur when individual 60-day folds experience market regime shifts or noise where raw technical indicators diverge from binary next-day return."
+    },
+    "ICICIBANK.NS": {
+      "folds": [
+        {
+          "fold": 1,
+          "val_range": [
+            "2025-10-19",
+            "2026-01-13"
+          ],
+          "rows": 60,
+          "base_rate": 0.45,
+          "rf_slope": 0.1781,
+          "rf_auc": 0.5612,
+          "xgb_slope": 0.0992,
+          "xgb_auc": 0.4905
+        },
+        {
+          "fold": 2,
+          "val_range": [
+            "2026-01-14",
+            "2026-04-15"
+          ],
+          "rows": 60,
+          "base_rate": 0.45,
+          "rf_slope": 0.7315,
+          "rf_auc": 0.6319,
+          "xgb_slope": 0.3486,
+          "xgb_auc": 0.5836
+        },
+        {
+          "fold": 3,
+          "val_range": [
+            "2026-04-16",
+            "2026-07-08"
+          ],
+          "rows": 60,
+          "base_rate": 0.5167,
+          "rf_slope": 0.2828,
+          "rf_auc": 0.6073,
+          "xgb_slope": 0.2429,
+          "xgb_auc": 0.5317
+        },
+        {
+          "fold": 4,
+          "val_range": [
+            "2026-07-09",
+            "2026-09-29"
+          ],
+          "rows": 59,
+          "base_rate": 0.4407,
+          "rf_slope": 0.4685,
+          "rf_auc": 0.6131,
+          "xgb_slope": 0.5066,
+          "xgb_auc": 0.5769
+        }
+      ],
+      "pooled_folds_1_3": {
+        "rf_slope_w": 0.8985,
+        "rf_intercept_b": -0.6223,
+        "xgb_slope_w": 0.3492,
+        "xgb_intercept_b": -0.3316
+      },
+      "rf_stability_classification": "STABLE POSITIVE",
+      "xgb_stability_classification": "STABLE POSITIVE",
+      "root_cause_explanation": "RF classified as STABLE POSITIVE (slopes: [0.1781, 0.7315, 0.2828, 0.4685]); XGB classified as STABLE POSITIVE (slopes: [0.0992, 0.3486, 0.2429, 0.5066]). Negative slopes occur when individual 60-day folds experience market regime shifts or noise where raw technical indicators diverge from binary next-day return."
+    }
+  },
+  "calibration_models_comparison": {
+    "RELIANCE.NS": {
+      "random_forest": {
+        "unconstrained_platt": {
+          "calibration": {
+            "brier_score": 0.247484,
+            "log_loss": 0.6881,
+            "ece": 0.00543,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4631,
+                "emp_acc": 0.4576
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5683,
+            "pr_auc": 0.5065,
+            "directional_accuracy": 0.5424,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.008687,
+            "min": 0.449063,
+            "max": 0.479509,
+            "range": 0.030446,
+            "entropy": 0.99584,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.9831
+          }
+        },
+        "non_negative_platt": {
+          "calibration": {
+            "brier_score": 0.247487,
+            "log_loss": 0.688106,
+            "ece": 0.005477,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4631,
+                "emp_acc": 0.4576
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5683,
+            "pr_auc": 0.5065,
+            "directional_accuracy": 0.5424,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.008655,
+            "min": 0.449162,
+            "max": 0.479495,
+            "range": 0.030333,
+            "entropy": 0.995851,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.9831
+          }
+        },
+        "base_rate_baseline": {
+          "calibration": {
+            "brier_score": 0.248217,
+            "log_loss": 0.689576,
+            "ece": 0.003484,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4611,
+                "emp_acc": 0.4576
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.7288,
+            "directional_accuracy": 0.5424,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.461111,
+            "max": 0.461111,
+            "range": 0.0,
+            "entropy": 0.995632,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          }
+        },
+        "parameters": {
+          "unconstrained": {
+            "w": 0.2730950951919982,
+            "b": -0.30148157439912054
+          },
+          "non_negative": {
+            "w": 0.272077,
+            "b": -0.300723
+          },
+          "base_rate": {
+            "p": 0.4611
+          }
+        }
+      },
+      "xgboost": {
+        "unconstrained_platt": {
+          "calibration": {
+            "brier_score": 0.24761,
+            "log_loss": 0.68837,
+            "ece": 0.005287,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4629,
+                "emp_acc": 0.4576
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5475,
+            "pr_auc": 0.5322,
+            "directional_accuracy": 0.5424,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.018386,
+            "min": 0.429265,
+            "max": 0.491156,
+            "range": 0.061891,
+            "entropy": 0.995046,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.7458
+          }
+        },
+        "non_negative_platt": {
+          "calibration": {
+            "brier_score": 0.24761,
+            "log_loss": 0.688371,
+            "ece": 0.005324,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.463,
+                "emp_acc": 0.4576
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5475,
+            "pr_auc": 0.5322,
+            "directional_accuracy": 0.5424,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.018384,
+            "min": 0.429306,
+            "max": 0.491189,
+            "range": 0.061883,
+            "entropy": 0.995055,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.7458
+          }
+        },
+        "base_rate_baseline": {
+          "calibration": {
+            "brier_score": 0.248217,
+            "log_loss": 0.689576,
+            "ece": 0.003484,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4611,
+                "emp_acc": 0.4576
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.7288,
+            "directional_accuracy": 0.5424,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.461111,
+            "max": 0.461111,
+            "range": 0.0,
+            "entropy": 0.995632,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          }
+        },
+        "parameters": {
+          "unconstrained": {
+            "w": 0.342597097158432,
+            "b": -0.34543341398239136
+          },
+          "non_negative": {
+            "w": 0.342548,
+            "b": -0.345256
+          },
+          "base_rate": {
+            "p": 0.4611
+          }
+        }
+      }
+    },
+    "TCS.NS": {
+      "random_forest": {
+        "unconstrained_platt": {
+          "calibration": {
+            "brier_score": 0.248919,
+            "log_loss": 0.690991,
+            "ece": 0.089224,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4858,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.4447,
+            "pr_auc": 0.3542,
+            "directional_accuracy": 0.5172,
+            "balanced_accuracy": 0.4509
+          },
+          "sharpness": {
+            "std": 0.014471,
+            "min": 0.443966,
+            "max": 0.50892,
+            "range": 0.064954,
+            "entropy": 0.998811,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.9655
+          }
+        },
+        "non_negative_platt": {
+          "calibration": {
+            "brier_score": 0.24278,
+            "log_loss": 0.678674,
+            "ece": 0.059004,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4556,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6983,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.455556,
+            "max": 0.455556,
+            "range": 0.0,
+            "entropy": 0.994293,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          }
+        },
+        "base_rate_baseline": {
+          "calibration": {
+            "brier_score": 0.24278,
+            "log_loss": 0.678674,
+            "ece": 0.059004,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4556,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6983,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.455556,
+            "max": 0.455556,
+            "range": 0.0,
+            "entropy": 0.994293,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          }
+        },
+        "parameters": {
+          "unconstrained": {
+            "w": -0.7992721740399295,
+            "b": 0.28478834231354216
+          },
+          "non_negative": {
+            "w": 0.0,
+            "b": -0.178248
+          },
+          "base_rate": {
+            "p": 0.4556
+          }
+        }
+      },
+      "xgboost": {
+        "unconstrained_platt": {
+          "calibration": {
+            "brier_score": 0.24846,
+            "log_loss": 0.690064,
+            "ece": 0.090681,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4872,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.4919,
+            "pr_auc": 0.3828,
+            "directional_accuracy": 0.5172,
+            "balanced_accuracy": 0.4807
+          },
+          "sharpness": {
+            "std": 0.020745,
+            "min": 0.446106,
+            "max": 0.522262,
+            "range": 0.076155,
+            "entropy": 0.998286,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.9655
+          }
+        },
+        "non_negative_platt": {
+          "calibration": {
+            "brier_score": 0.24278,
+            "log_loss": 0.678674,
+            "ece": 0.059004,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4556,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6983,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.455556,
+            "max": 0.455556,
+            "range": 0.0,
+            "entropy": 0.994293,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          }
+        },
+        "base_rate_baseline": {
+          "calibration": {
+            "brier_score": 0.24278,
+            "log_loss": 0.678674,
+            "ece": 0.059004,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4556,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6983,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.455556,
+            "max": 0.455556,
+            "range": 0.0,
+            "entropy": 0.994293,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          }
+        },
+        "parameters": {
+          "unconstrained": {
+            "w": -0.7029266953468323,
+            "b": 0.23578126728534698
+          },
+          "non_negative": {
+            "w": 0.0,
+            "b": -0.178248
+          },
+          "base_rate": {
+            "p": 0.4556
+          }
+        }
+      }
+    },
+    "INFY.NS": {
+      "random_forest": {
+        "unconstrained_platt": {
+          "calibration": {
+            "brier_score": 0.239722,
+            "log_loss": 0.672514,
+            "ece": 0.063827,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4431,
+                "emp_acc": 0.3793
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5114,
+            "pr_auc": 0.358,
+            "directional_accuracy": 0.6207,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0078,
+            "min": 0.428664,
+            "max": 0.458919,
+            "range": 0.030255,
+            "entropy": 0.990472,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.1724
+          }
+        },
+        "non_negative_platt": {
+          "calibration": {
+            "brier_score": 0.238984,
+            "log_loss": 0.671022,
+            "ece": 0.059578,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4389,
+                "emp_acc": 0.3793
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6897,
+            "directional_accuracy": 0.6207,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.438889,
+            "max": 0.438889,
+            "range": 0.0,
+            "entropy": 0.989197,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0
+          }
+        },
+        "base_rate_baseline": {
+          "calibration": {
+            "brier_score": 0.238984,
+            "log_loss": 0.671023,
+            "ece": 0.059579,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4389,
+                "emp_acc": 0.3793
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6897,
+            "directional_accuracy": 0.6207,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.438889,
+            "max": 0.438889,
+            "range": 0.0,
+            "entropy": 0.989197,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0
+          }
+        },
+        "parameters": {
+          "unconstrained": {
+            "w": -0.3594921304998862,
+            "b": -0.0423181239324227
+          },
+          "non_negative": {
+            "w": 0.0,
+            "b": -0.245673
+          },
+          "base_rate": {
+            "p": 0.4389
+          }
+        }
+      },
+      "xgboost": {
+        "unconstrained_platt": {
+          "calibration": {
+            "brier_score": 0.238115,
+            "log_loss": 0.669221,
+            "ece": 0.058303,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4376,
+                "emp_acc": 0.3793
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5391,
+            "pr_auc": 0.3777,
+            "directional_accuracy": 0.6207,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.018279,
+            "min": 0.412335,
+            "max": 0.473601,
+            "range": 0.061266,
+            "entropy": 0.987761,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.3103
+          }
+        },
+        "non_negative_platt": {
+          "calibration": {
+            "brier_score": 0.238984,
+            "log_loss": 0.671022,
+            "ece": 0.059578,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4389,
+                "emp_acc": 0.3793
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6897,
+            "directional_accuracy": 0.6207,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.438889,
+            "max": 0.438889,
+            "range": 0.0,
+            "entropy": 0.989197,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0
+          }
+        },
+        "base_rate_baseline": {
+          "calibration": {
+            "brier_score": 0.238984,
+            "log_loss": 0.671023,
+            "ece": 0.059579,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4389,
+                "emp_acc": 0.3793
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6897,
+            "directional_accuracy": 0.6207,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.438889,
+            "max": 0.438889,
+            "range": 0.0,
+            "entropy": 0.989197,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0
+          }
+        },
+        "parameters": {
+          "unconstrained": {
+            "w": -0.3373086750507355,
+            "b": -0.04735494405031204
+          },
+          "non_negative": {
+            "w": 0.0,
+            "b": -0.245673
+          },
+          "base_rate": {
+            "p": 0.4389
+          }
+        }
+      }
+    },
+    "HDFCBANK.NS": {
+      "random_forest": {
+        "unconstrained_platt": {
+          "calibration": {
+            "brier_score": 0.239601,
+            "log_loss": 0.672212,
+            "ece": 0.032651,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4292,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.554,
+            "pr_auc": 0.4109,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.008679,
+            "min": 0.402691,
+            "max": 0.442517,
+            "range": 0.039826,
+            "entropy": 0.985266,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0
+          }
+        },
+        "non_negative_platt": {
+          "calibration": {
+            "brier_score": 0.239603,
+            "log_loss": 0.672217,
+            "ece": 0.032658,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4292,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.554,
+            "pr_auc": 0.4109,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.008654,
+            "min": 0.402773,
+            "max": 0.442486,
+            "range": 0.039712,
+            "entropy": 0.985271,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0
+          }
+        },
+        "base_rate_baseline": {
+          "calibration": {
+            "brier_score": 0.23951,
+            "log_loss": 0.672028,
+            "ece": 0.014559,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4111,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6983,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.411111,
+            "max": 0.411111,
+            "range": 0.0,
+            "entropy": 0.97708,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0
+          }
+        },
+        "parameters": {
+          "unconstrained": {
+            "w": 0.7708863854302389,
+            "b": -0.8061080804307691
+          },
+          "non_negative": {
+            "w": 0.76866,
+            "b": -0.804575
+          },
+          "base_rate": {
+            "p": 0.4111
+          }
+        }
+      },
+      "xgboost": {
+        "unconstrained_platt": {
+          "calibration": {
+            "brier_score": 0.241444,
+            "log_loss": 0.675964,
+            "ece": 0.041984,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 3,
+                "fraction": 0.0517,
+                "mean_pred": 0.3922,
+                "emp_acc": 0.3333
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 55,
+                "fraction": 0.9483,
+                "mean_pred": 0.4411,
+                "emp_acc": 0.4
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5031,
+            "pr_auc": 0.3992,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.015249,
+            "min": 0.384894,
+            "max": 0.45921,
+            "range": 0.074316,
+            "entropy": 0.988386,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0517,
+            "frac_inside_45_55": 0.1724
+          }
+        },
+        "non_negative_platt": {
+          "calibration": {
+            "brier_score": 0.241446,
+            "log_loss": 0.675967,
+            "ece": 0.042003,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 3,
+                "fraction": 0.0517,
+                "mean_pred": 0.3922,
+                "emp_acc": 0.3333
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 55,
+                "fraction": 0.9483,
+                "mean_pred": 0.4411,
+                "emp_acc": 0.4
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5031,
+            "pr_auc": 0.3992,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.015244,
+            "min": 0.38493,
+            "max": 0.459222,
+            "range": 0.074292,
+            "entropy": 0.988394,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0517,
+            "frac_inside_45_55": 0.1724
+          }
+        },
+        "base_rate_baseline": {
+          "calibration": {
+            "brier_score": 0.23951,
+            "log_loss": 0.672028,
+            "ece": 0.014559,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 58,
+                "fraction": 1.0,
+                "mean_pred": 0.4111,
+                "emp_acc": 0.3966
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.6983,
+            "directional_accuracy": 0.6034,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.411111,
+            "max": 0.411111,
+            "range": 0.0,
+            "entropy": 0.97708,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.0
+          }
+        },
+        "parameters": {
+          "unconstrained": {
+            "w": 0.6568960547447205,
+            "b": -0.7889211773872375
+          },
+          "non_negative": {
+            "w": 0.656676,
+            "b": -0.788662
+          },
+          "base_rate": {
+            "p": 0.4111
+          }
+        }
+      }
+    },
+    "ICICIBANK.NS": {
+      "random_forest": {
+        "unconstrained_platt": {
+          "calibration": {
+            "brier_score": 0.24316,
+            "log_loss": 0.679411,
+            "ece": 0.015702,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4564,
+                "emp_acc": 0.4407
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.6131,
+            "pr_auc": 0.5824,
+            "directional_accuracy": 0.5593,
+            "balanced_accuracy": 0.5041
+          },
+          "sharpness": {
+            "std": 0.022954,
+            "min": 0.41239,
+            "max": 0.513241,
+            "range": 0.100851,
+            "entropy": 0.992969,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.5932
+          }
+        },
+        "non_negative_platt": {
+          "calibration": {
+            "brier_score": 0.243162,
+            "log_loss": 0.679415,
+            "ece": 0.015716,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4564,
+                "emp_acc": 0.4407
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.6131,
+            "pr_auc": 0.5824,
+            "directional_accuracy": 0.5593,
+            "balanced_accuracy": 0.5041
+          },
+          "sharpness": {
+            "std": 0.022943,
+            "min": 0.412424,
+            "max": 0.513228,
+            "range": 0.100804,
+            "entropy": 0.992974,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.5932
+          }
+        },
+        "base_rate_baseline": {
+          "calibration": {
+            "brier_score": 0.247476,
+            "log_loss": 0.688095,
+            "ece": 0.031544,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4722,
+                "emp_acc": 0.4407
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.7203,
+            "directional_accuracy": 0.5593,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.472222,
+            "max": 0.472222,
+            "range": 0.0,
+            "entropy": 0.997772,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          }
+        },
+        "parameters": {
+          "unconstrained": {
+            "w": 0.8984592918006631,
+            "b": -0.6222988243567731
+          },
+          "non_negative": {
+            "w": 0.898037,
+            "b": -0.622031
+          },
+          "base_rate": {
+            "p": 0.4722
+          }
+        }
+      },
+      "xgboost": {
+        "unconstrained_platt": {
+          "calibration": {
+            "brier_score": 0.244917,
+            "log_loss": 0.682949,
+            "ece": 0.02085,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4615,
+                "emp_acc": 0.4407
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5769,
+            "pr_auc": 0.5539,
+            "directional_accuracy": 0.5593,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.016427,
+            "min": 0.430701,
+            "max": 0.491892,
+            "range": 0.061191,
+            "entropy": 0.994941,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.7288
+          }
+        },
+        "non_negative_platt": {
+          "calibration": {
+            "brier_score": 0.244919,
+            "log_loss": 0.682954,
+            "ece": 0.02087,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4615,
+                "emp_acc": 0.4407
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5769,
+            "pr_auc": 0.5539,
+            "directional_accuracy": 0.5593,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.016411,
+            "min": 0.430752,
+            "max": 0.491882,
+            "range": 0.06113,
+            "entropy": 0.994947,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 0.7288
+          }
+        },
+        "base_rate_baseline": {
+          "calibration": {
+            "brier_score": 0.247476,
+            "log_loss": 0.688095,
+            "ece": 0.031544,
+            "reliability_bins": [
+              {
+                "bin_idx": 1,
+                "range": [
+                  0.0,
+                  0.2
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 2,
+                "range": [
+                  0.2,
+                  0.4
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 3,
+                "range": [
+                  0.4,
+                  0.6
+                ],
+                "count": 59,
+                "fraction": 1.0,
+                "mean_pred": 0.4722,
+                "emp_acc": 0.4407
+              },
+              {
+                "bin_idx": 4,
+                "range": [
+                  0.6,
+                  0.8
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              },
+              {
+                "bin_idx": 5,
+                "range": [
+                  0.8,
+                  1.0
+                ],
+                "count": 0,
+                "fraction": 0.0,
+                "mean_pred": null,
+                "emp_acc": null
+              }
+            ]
+          },
+          "discrimination": {
+            "roc_auc": 0.5,
+            "pr_auc": 0.7203,
+            "directional_accuracy": 0.5593,
+            "balanced_accuracy": 0.5
+          },
+          "sharpness": {
+            "std": 0.0,
+            "min": 0.472222,
+            "max": 0.472222,
+            "range": 0.0,
+            "entropy": 0.997772,
+            "frac_above_60": 0.0,
+            "frac_below_40": 0.0,
+            "frac_inside_45_55": 1.0
+          }
+        },
+        "parameters": {
+          "unconstrained": {
+            "w": 0.3491796553134918,
+            "b": -0.33163920044898987
+          },
+          "non_negative": {
+            "w": 0.348829,
+            "b": -0.331379
+          },
+          "base_rate": {
+            "p": 0.4722
+          }
+        }
+      }
+    }
+  },
+  "threshold_research_results": {
+    "RELIANCE.NS": {
+      "holdout_samples": 59,
+      "train_base_rate": 0.4611,
+      "eval_base_rate": 0.4576,
+      "fixed_center_50": [
+        {
+          "threshold": 0.01,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 59,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 59,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.5424,
+          "buy_precision": null,
+          "sell_precision": 0.5424,
+          "avg_realized_return_pct": -0.2322,
+          "annualized_vol_pct": 14.6008,
+          "sharpe_ratio": -4.0068,
+          "max_drawdown_pct": 16.1836,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.02,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 50,
+          "coverage": 0.8475,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 50,
+          "sell_coverage": 0.8475,
+          "hold_count": 9,
+          "hold_coverage": 0.1525,
+          "active_accuracy": 0.56,
+          "buy_precision": null,
+          "sell_precision": 0.56,
+          "avg_realized_return_pct": -0.2311,
+          "annualized_vol_pct": 14.1934,
+          "sharpe_ratio": -4.1037,
+          "max_drawdown_pct": 16.1836,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.03,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 38,
+          "coverage": 0.6441,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 38,
+          "sell_coverage": 0.6441,
+          "hold_count": 21,
+          "hold_coverage": 0.3559,
+          "active_accuracy": 0.6053,
+          "buy_precision": null,
+          "sell_precision": 0.6053,
+          "avg_realized_return_pct": -0.1882,
+          "annualized_vol_pct": 11.68,
+          "sharpe_ratio": -4.0595,
+          "max_drawdown_pct": 12.1815,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.04,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 27,
+          "coverage": 0.4576,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 27,
+          "sell_coverage": 0.4576,
+          "hold_count": 32,
+          "hold_coverage": 0.5424,
+          "active_accuracy": 0.5185,
+          "buy_precision": null,
+          "sell_precision": 0.5185,
+          "avg_realized_return_pct": -0.0848,
+          "annualized_vol_pct": 10.4711,
+          "sharpe_ratio": -2.0414,
+          "max_drawdown_pct": 7.6926,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.05,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 13,
+          "coverage": 0.2203,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 13,
+          "sell_coverage": 0.2203,
+          "hold_count": 46,
+          "hold_coverage": 0.7797,
+          "active_accuracy": 0.6154,
+          "buy_precision": null,
+          "sell_precision": 0.6154,
+          "avg_realized_return_pct": -0.0371,
+          "annualized_vol_pct": 6.4343,
+          "sharpe_ratio": -1.4546,
+          "max_drawdown_pct": 2.8252,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.06,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.08,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.1,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        }
+      ],
+      "base_rate_centered": [
+        {
+          "threshold": 0.01,
+          "center_point": 0.4611,
+          "total_samples": 59,
+          "active_trades": 36,
+          "coverage": 0.6102,
+          "buy_count": 21,
+          "buy_coverage": 0.3559,
+          "sell_count": 15,
+          "sell_coverage": 0.2542,
+          "hold_count": 23,
+          "hold_coverage": 0.3898,
+          "active_accuracy": 0.6111,
+          "buy_precision": 0.5714,
+          "sell_precision": 0.6667,
+          "avg_realized_return_pct": -0.0659,
+          "annualized_vol_pct": 11.6276,
+          "sharpe_ratio": -1.4276,
+          "max_drawdown_pct": 4.5794,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.02,
+          "center_point": 0.4611,
+          "total_samples": 59,
+          "active_trades": 11,
+          "coverage": 0.1864,
+          "buy_count": 8,
+          "buy_coverage": 0.1356,
+          "sell_count": 3,
+          "sell_coverage": 0.0508,
+          "hold_count": 48,
+          "hold_coverage": 0.8136,
+          "active_accuracy": 0.4545,
+          "buy_precision": 0.5,
+          "sell_precision": 0.3333,
+          "avg_realized_return_pct": 0.004,
+          "annualized_vol_pct": 5.6577,
+          "sharpe_ratio": 0.1791,
+          "max_drawdown_pct": 1.6113,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.03,
+          "center_point": 0.4611,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.04,
+          "center_point": 0.4611,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.05,
+          "center_point": 0.4611,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.06,
+          "center_point": 0.4611,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.08,
+          "center_point": 0.4611,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.1,
+          "center_point": 0.4611,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        }
+      ],
+      "data_sufficiency_audit": {
+        "holdout_sample_size": 59,
+        "threshold_selection_status": "INSUFFICIENT_DATA_FOR_THRESHOLD_SELECTION",
+        "finding": "Holdout Fold 4 contains only 58-59 observations. Selecting an optimal threshold on this sample would lead to severe overfitting. A statistically valid threshold selection requires an independent tuning split with at least 250+ bars."
+      }
+    },
+    "TCS.NS": {
+      "holdout_samples": 58,
+      "train_base_rate": 0.4556,
+      "eval_base_rate": 0.3966,
+      "fixed_center_50": [
+        {
+          "threshold": 0.01,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6034,
+          "buy_precision": null,
+          "sell_precision": 0.6034,
+          "avg_realized_return_pct": -0.1413,
+          "annualized_vol_pct": 17.285,
+          "sharpe_ratio": -2.0598,
+          "max_drawdown_pct": 14.0172,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.02,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6034,
+          "buy_precision": null,
+          "sell_precision": 0.6034,
+          "avg_realized_return_pct": -0.1413,
+          "annualized_vol_pct": 17.285,
+          "sharpe_ratio": -2.0598,
+          "max_drawdown_pct": 14.0172,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.03,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6034,
+          "buy_precision": null,
+          "sell_precision": 0.6034,
+          "avg_realized_return_pct": -0.1413,
+          "annualized_vol_pct": 17.285,
+          "sharpe_ratio": -2.0598,
+          "max_drawdown_pct": 14.0172,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.04,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6034,
+          "buy_precision": null,
+          "sell_precision": 0.6034,
+          "avg_realized_return_pct": -0.1413,
+          "annualized_vol_pct": 17.285,
+          "sharpe_ratio": -2.0598,
+          "max_drawdown_pct": 14.0172,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.05,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.06,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.08,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.1,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        }
+      ],
+      "base_rate_centered": [
+        {
+          "threshold": 0.01,
+          "center_point": 0.4556,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.02,
+          "center_point": 0.4556,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.03,
+          "center_point": 0.4556,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.04,
+          "center_point": 0.4556,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.05,
+          "center_point": 0.4556,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.06,
+          "center_point": 0.4556,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.08,
+          "center_point": 0.4556,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.1,
+          "center_point": 0.4556,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        }
+      ],
+      "data_sufficiency_audit": {
+        "holdout_sample_size": 58,
+        "threshold_selection_status": "INSUFFICIENT_DATA_FOR_THRESHOLD_SELECTION",
+        "finding": "Holdout Fold 4 contains only 58-59 observations. Selecting an optimal threshold on this sample would lead to severe overfitting. A statistically valid threshold selection requires an independent tuning split with at least 250+ bars."
+      }
+    },
+    "INFY.NS": {
+      "holdout_samples": 58,
+      "train_base_rate": 0.4389,
+      "eval_base_rate": 0.3793,
+      "fixed_center_50": [
+        {
+          "threshold": 0.01,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6207,
+          "buy_precision": null,
+          "sell_precision": 0.6207,
+          "avg_realized_return_pct": -0.1744,
+          "annualized_vol_pct": 20.2191,
+          "sharpe_ratio": -2.174,
+          "max_drawdown_pct": 14.1393,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.02,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6207,
+          "buy_precision": null,
+          "sell_precision": 0.6207,
+          "avg_realized_return_pct": -0.1744,
+          "annualized_vol_pct": 20.2191,
+          "sharpe_ratio": -2.174,
+          "max_drawdown_pct": 14.1393,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.03,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6207,
+          "buy_precision": null,
+          "sell_precision": 0.6207,
+          "avg_realized_return_pct": -0.1744,
+          "annualized_vol_pct": 20.2191,
+          "sharpe_ratio": -2.174,
+          "max_drawdown_pct": 14.1393,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.04,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6207,
+          "buy_precision": null,
+          "sell_precision": 0.6207,
+          "avg_realized_return_pct": -0.1744,
+          "annualized_vol_pct": 20.2191,
+          "sharpe_ratio": -2.174,
+          "max_drawdown_pct": 14.1393,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.05,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6207,
+          "buy_precision": null,
+          "sell_precision": 0.6207,
+          "avg_realized_return_pct": -0.1744,
+          "annualized_vol_pct": 20.2191,
+          "sharpe_ratio": -2.174,
+          "max_drawdown_pct": 14.1393,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.06,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6207,
+          "buy_precision": null,
+          "sell_precision": 0.6207,
+          "avg_realized_return_pct": -0.1744,
+          "annualized_vol_pct": 20.2191,
+          "sharpe_ratio": -2.174,
+          "max_drawdown_pct": 14.1393,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.08,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.1,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        }
+      ],
+      "base_rate_centered": [
+        {
+          "threshold": 0.01,
+          "center_point": 0.4389,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.02,
+          "center_point": 0.4389,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.03,
+          "center_point": 0.4389,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.04,
+          "center_point": 0.4389,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.05,
+          "center_point": 0.4389,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.06,
+          "center_point": 0.4389,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.08,
+          "center_point": 0.4389,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.1,
+          "center_point": 0.4389,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        }
+      ],
+      "data_sufficiency_audit": {
+        "holdout_sample_size": 58,
+        "threshold_selection_status": "INSUFFICIENT_DATA_FOR_THRESHOLD_SELECTION",
+        "finding": "Holdout Fold 4 contains only 58-59 observations. Selecting an optimal threshold on this sample would lead to severe overfitting. A statistically valid threshold selection requires an independent tuning split with at least 250+ bars."
+      }
+    },
+    "HDFCBANK.NS": {
+      "holdout_samples": 58,
+      "train_base_rate": 0.4111,
+      "eval_base_rate": 0.3966,
+      "fixed_center_50": [
+        {
+          "threshold": 0.01,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6034,
+          "buy_precision": null,
+          "sell_precision": 0.6034,
+          "avg_realized_return_pct": -0.1002,
+          "annualized_vol_pct": 11.3244,
+          "sharpe_ratio": -2.2289,
+          "max_drawdown_pct": 8.7572,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.02,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6034,
+          "buy_precision": null,
+          "sell_precision": 0.6034,
+          "avg_realized_return_pct": -0.1002,
+          "annualized_vol_pct": 11.3244,
+          "sharpe_ratio": -2.2289,
+          "max_drawdown_pct": 8.7572,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.03,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6034,
+          "buy_precision": null,
+          "sell_precision": 0.6034,
+          "avg_realized_return_pct": -0.1002,
+          "annualized_vol_pct": 11.3244,
+          "sharpe_ratio": -2.2289,
+          "max_drawdown_pct": 8.7572,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.04,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6034,
+          "buy_precision": null,
+          "sell_precision": 0.6034,
+          "avg_realized_return_pct": -0.1002,
+          "annualized_vol_pct": 11.3244,
+          "sharpe_ratio": -2.2289,
+          "max_drawdown_pct": 8.7572,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.05,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 58,
+          "coverage": 1.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 58,
+          "sell_coverage": 1.0,
+          "hold_count": 0,
+          "hold_coverage": 0.0,
+          "active_accuracy": 0.6034,
+          "buy_precision": null,
+          "sell_precision": 0.6034,
+          "avg_realized_return_pct": -0.1002,
+          "annualized_vol_pct": 11.3244,
+          "sharpe_ratio": -2.2289,
+          "max_drawdown_pct": 8.7572,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.06,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 40,
+          "coverage": 0.6897,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 40,
+          "sell_coverage": 0.6897,
+          "hold_count": 18,
+          "hold_coverage": 0.3103,
+          "active_accuracy": 0.625,
+          "buy_precision": null,
+          "sell_precision": 0.625,
+          "avg_realized_return_pct": -0.0336,
+          "annualized_vol_pct": 9.0101,
+          "sharpe_ratio": -0.9397,
+          "max_drawdown_pct": 5.1293,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.08,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 5,
+          "coverage": 0.0862,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 5,
+          "sell_coverage": 0.0862,
+          "hold_count": 53,
+          "hold_coverage": 0.9138,
+          "active_accuracy": 0.6,
+          "buy_precision": null,
+          "sell_precision": 0.6,
+          "avg_realized_return_pct": 0.0068,
+          "annualized_vol_pct": 2.0246,
+          "sharpe_ratio": 0.8473,
+          "max_drawdown_pct": 0.7292,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.1,
+          "center_point": 0.5,
+          "total_samples": 58,
+          "active_trades": 2,
+          "coverage": 0.0345,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 2,
+          "sell_coverage": 0.0345,
+          "hold_count": 56,
+          "hold_coverage": 0.9655,
+          "active_accuracy": 1.0,
+          "buy_precision": null,
+          "sell_precision": 1.0,
+          "avg_realized_return_pct": 0.0057,
+          "annualized_vol_pct": 0.9793,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.1237,
+          "cost_drag_bps": 5.0
+        }
+      ],
+      "base_rate_centered": [
+        {
+          "threshold": 0.01,
+          "center_point": 0.4111,
+          "total_samples": 58,
+          "active_trades": 55,
+          "coverage": 0.9483,
+          "buy_count": 53,
+          "buy_coverage": 0.9138,
+          "sell_count": 2,
+          "sell_coverage": 0.0345,
+          "hold_count": 3,
+          "hold_coverage": 0.0517,
+          "active_accuracy": 0.4182,
+          "buy_precision": 0.3962,
+          "sell_precision": 1.0,
+          "avg_realized_return_pct": 0.0213,
+          "annualized_vol_pct": 11.1545,
+          "sharpe_ratio": 0.4814,
+          "max_drawdown_pct": 4.2856,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.02,
+          "center_point": 0.4111,
+          "total_samples": 58,
+          "active_trades": 47,
+          "coverage": 0.8103,
+          "buy_count": 47,
+          "buy_coverage": 0.8103,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 11,
+          "hold_coverage": 0.1897,
+          "active_accuracy": 0.383,
+          "buy_precision": 0.383,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0238,
+          "annualized_vol_pct": 10.2581,
+          "sharpe_ratio": 0.5858,
+          "max_drawdown_pct": 3.1327,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.03,
+          "center_point": 0.4111,
+          "total_samples": 58,
+          "active_trades": 15,
+          "coverage": 0.2586,
+          "buy_count": 15,
+          "buy_coverage": 0.2586,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 43,
+          "hold_coverage": 0.7414,
+          "active_accuracy": 0.4667,
+          "buy_precision": 0.4667,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0542,
+          "annualized_vol_pct": 6.2616,
+          "sharpe_ratio": 2.1815,
+          "max_drawdown_pct": 1.4639,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.04,
+          "center_point": 0.4111,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.05,
+          "center_point": 0.4111,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.06,
+          "center_point": 0.4111,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.08,
+          "center_point": 0.4111,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.1,
+          "center_point": 0.4111,
+          "total_samples": 58,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 58,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        }
+      ],
+      "data_sufficiency_audit": {
+        "holdout_sample_size": 58,
+        "threshold_selection_status": "INSUFFICIENT_DATA_FOR_THRESHOLD_SELECTION",
+        "finding": "Holdout Fold 4 contains only 58-59 observations. Selecting an optimal threshold on this sample would lead to severe overfitting. A statistically valid threshold selection requires an independent tuning split with at least 250+ bars."
+      }
+    },
+    "ICICIBANK.NS": {
+      "holdout_samples": 59,
+      "train_base_rate": 0.4722,
+      "eval_base_rate": 0.4407,
+      "fixed_center_50": [
+        {
+          "threshold": 0.01,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 55,
+          "coverage": 0.9322,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 55,
+          "sell_coverage": 0.9322,
+          "hold_count": 4,
+          "hold_coverage": 0.0678,
+          "active_accuracy": 0.5818,
+          "buy_precision": null,
+          "sell_precision": 0.5818,
+          "avg_realized_return_pct": -0.0419,
+          "annualized_vol_pct": 14.6176,
+          "sharpe_ratio": -0.7216,
+          "max_drawdown_pct": 7.0558,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.02,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 49,
+          "coverage": 0.8305,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 49,
+          "sell_coverage": 0.8305,
+          "hold_count": 10,
+          "hold_coverage": 0.1695,
+          "active_accuracy": 0.6122,
+          "buy_precision": null,
+          "sell_precision": 0.6122,
+          "avg_realized_return_pct": -0.0494,
+          "annualized_vol_pct": 14.4349,
+          "sharpe_ratio": -0.8617,
+          "max_drawdown_pct": 6.9795,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.03,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 40,
+          "coverage": 0.678,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 40,
+          "sell_coverage": 0.678,
+          "hold_count": 19,
+          "hold_coverage": 0.322,
+          "active_accuracy": 0.6,
+          "buy_precision": null,
+          "sell_precision": 0.6,
+          "avg_realized_return_pct": -0.0178,
+          "annualized_vol_pct": 13.558,
+          "sharpe_ratio": -0.3303,
+          "max_drawdown_pct": 6.4548,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.04,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 29,
+          "coverage": 0.4915,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 29,
+          "sell_coverage": 0.4915,
+          "hold_count": 30,
+          "hold_coverage": 0.5085,
+          "active_accuracy": 0.6207,
+          "buy_precision": null,
+          "sell_precision": 0.6207,
+          "avg_realized_return_pct": -0.0944,
+          "annualized_vol_pct": 10.7217,
+          "sharpe_ratio": -2.2179,
+          "max_drawdown_pct": 6.4548,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.05,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 17,
+          "coverage": 0.2881,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 17,
+          "sell_coverage": 0.2881,
+          "hold_count": 42,
+          "hold_coverage": 0.7119,
+          "active_accuracy": 0.5882,
+          "buy_precision": null,
+          "sell_precision": 0.5882,
+          "avg_realized_return_pct": -0.0939,
+          "annualized_vol_pct": 7.9772,
+          "sharpe_ratio": -2.966,
+          "max_drawdown_pct": 5.8345,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.06,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 12,
+          "coverage": 0.2034,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 12,
+          "sell_coverage": 0.2034,
+          "hold_count": 47,
+          "hold_coverage": 0.7966,
+          "active_accuracy": 0.5833,
+          "buy_precision": null,
+          "sell_precision": 0.5833,
+          "avg_realized_return_pct": -0.0446,
+          "annualized_vol_pct": 6.3815,
+          "sharpe_ratio": -1.7603,
+          "max_drawdown_pct": 2.9943,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.08,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.1,
+          "center_point": 0.5,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        }
+      ],
+      "base_rate_centered": [
+        {
+          "threshold": 0.01,
+          "center_point": 0.4722,
+          "total_samples": 59,
+          "active_trades": 37,
+          "coverage": 0.6271,
+          "buy_count": 5,
+          "buy_coverage": 0.0847,
+          "sell_count": 32,
+          "sell_coverage": 0.5424,
+          "hold_count": 22,
+          "hold_coverage": 0.3729,
+          "active_accuracy": 0.6486,
+          "buy_precision": 0.8,
+          "sell_precision": 0.625,
+          "avg_realized_return_pct": -0.0907,
+          "annualized_vol_pct": 13.355,
+          "sharpe_ratio": -1.7116,
+          "max_drawdown_pct": 6.4548,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.02,
+          "center_point": 0.4722,
+          "total_samples": 59,
+          "active_trades": 22,
+          "coverage": 0.3729,
+          "buy_count": 3,
+          "buy_coverage": 0.0508,
+          "sell_count": 19,
+          "sell_coverage": 0.322,
+          "hold_count": 37,
+          "hold_coverage": 0.6271,
+          "active_accuracy": 0.5909,
+          "buy_precision": 0.6667,
+          "sell_precision": 0.5789,
+          "avg_realized_return_pct": -0.0872,
+          "annualized_vol_pct": 9.0609,
+          "sharpe_ratio": -2.4252,
+          "max_drawdown_pct": 4.8761,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.03,
+          "center_point": 0.4722,
+          "total_samples": 59,
+          "active_trades": 12,
+          "coverage": 0.2034,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 12,
+          "sell_coverage": 0.2034,
+          "hold_count": 47,
+          "hold_coverage": 0.7966,
+          "active_accuracy": 0.5833,
+          "buy_precision": null,
+          "sell_precision": 0.5833,
+          "avg_realized_return_pct": -0.0446,
+          "annualized_vol_pct": 6.3815,
+          "sharpe_ratio": -1.7603,
+          "max_drawdown_pct": 2.9943,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.04,
+          "center_point": 0.4722,
+          "total_samples": 59,
+          "active_trades": 8,
+          "coverage": 0.1356,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 8,
+          "sell_coverage": 0.1356,
+          "hold_count": 51,
+          "hold_coverage": 0.8644,
+          "active_accuracy": 0.625,
+          "buy_precision": null,
+          "sell_precision": 0.625,
+          "avg_realized_return_pct": 0.0277,
+          "annualized_vol_pct": 3.6106,
+          "sharpe_ratio": 1.9305,
+          "max_drawdown_pct": 0.93,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.05,
+          "center_point": 0.4722,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.06,
+          "center_point": 0.4722,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.08,
+          "center_point": 0.4722,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        },
+        {
+          "threshold": 0.1,
+          "center_point": 0.4722,
+          "total_samples": 59,
+          "active_trades": 0,
+          "coverage": 0.0,
+          "buy_count": 0,
+          "buy_coverage": 0.0,
+          "sell_count": 0,
+          "sell_coverage": 0.0,
+          "hold_count": 59,
+          "hold_coverage": 1.0,
+          "active_accuracy": null,
+          "buy_precision": null,
+          "sell_precision": null,
+          "avg_realized_return_pct": 0.0,
+          "annualized_vol_pct": 0.0,
+          "sharpe_ratio": null,
+          "max_drawdown_pct": 0.0,
+          "cost_drag_bps": 5.0
+        }
+      ],
+      "data_sufficiency_audit": {
+        "holdout_sample_size": 59,
+        "threshold_selection_status": "INSUFFICIENT_DATA_FOR_THRESHOLD_SELECTION",
+        "finding": "Holdout Fold 4 contains only 58-59 observations. Selecting an optimal threshold on this sample would lead to severe overfitting. A statistically valid threshold selection requires an independent tuning split with at least 250+ bars."
+      }
+    }
+  },
+  "candidate_architectures_results": {
+    "RELIANCE.NS": {
+      "candidate_a_unconstrained_prod_band": {
+        "threshold": 0.1,
+        "center_point": 0.5,
+        "total_samples": 59,
+        "active_trades": 0,
+        "coverage": 0.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 0,
+        "sell_coverage": 0.0,
+        "hold_count": 59,
+        "hold_coverage": 1.0,
+        "active_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return_pct": 0.0,
+        "annualized_vol_pct": 0.0,
+        "sharpe_ratio": null,
+        "max_drawdown_pct": 0.0,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_b_non_negative_prod_band": {
+        "threshold": 0.1,
+        "center_point": 0.5,
+        "total_samples": 59,
+        "active_trades": 0,
+        "coverage": 0.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 0,
+        "sell_coverage": 0.0,
+        "hold_count": 59,
+        "hold_coverage": 1.0,
+        "active_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return_pct": 0.0,
+        "annualized_vol_pct": 0.0,
+        "sharpe_ratio": null,
+        "max_drawdown_pct": 0.0,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_c_non_negative_tight_band": {
+        "threshold": 0.02,
+        "center_point": 0.5,
+        "total_samples": 59,
+        "active_trades": 50,
+        "coverage": 0.8475,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 50,
+        "sell_coverage": 0.8475,
+        "hold_count": 9,
+        "hold_coverage": 0.1525,
+        "active_accuracy": 0.56,
+        "buy_precision": null,
+        "sell_precision": 0.56,
+        "avg_realized_return_pct": -0.2311,
+        "annualized_vol_pct": 14.1934,
+        "sharpe_ratio": -4.1037,
+        "max_drawdown_pct": 16.1836,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_d_base_rate_centered_band": {
+        "threshold": 0.02,
+        "center_point": 0.4611,
+        "total_samples": 59,
+        "active_trades": 11,
+        "coverage": 0.1864,
+        "buy_count": 8,
+        "buy_coverage": 0.1356,
+        "sell_count": 3,
+        "sell_coverage": 0.0508,
+        "hold_count": 48,
+        "hold_coverage": 0.8136,
+        "active_accuracy": 0.4545,
+        "buy_precision": 0.5,
+        "sell_precision": 0.3333,
+        "avg_realized_return_pct": 0.004,
+        "annualized_vol_pct": 5.6577,
+        "sharpe_ratio": 0.1791,
+        "max_drawdown_pct": 1.6113,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_e_continuous_score_only": {
+        "architecture": "Continuous Calibrated Probability Score",
+        "brier_score": 0.247522,
+        "log_loss": 0.688183,
+        "ece": 0.005395,
+        "coverage": 0.0,
+        "notes": "No discrete BUY/SELL execution layer; pure probability output for risk sizing / portfolio management."
+      }
+    },
+    "TCS.NS": {
+      "candidate_a_unconstrained_prod_band": {
+        "threshold": 0.1,
+        "center_point": 0.5,
+        "total_samples": 58,
+        "active_trades": 0,
+        "coverage": 0.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 0,
+        "sell_coverage": 0.0,
+        "hold_count": 58,
+        "hold_coverage": 1.0,
+        "active_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return_pct": 0.0,
+        "annualized_vol_pct": 0.0,
+        "sharpe_ratio": null,
+        "max_drawdown_pct": 0.0,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_b_non_negative_prod_band": {
+        "threshold": 0.1,
+        "center_point": 0.5,
+        "total_samples": 58,
+        "active_trades": 0,
+        "coverage": 0.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 0,
+        "sell_coverage": 0.0,
+        "hold_count": 58,
+        "hold_coverage": 1.0,
+        "active_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return_pct": 0.0,
+        "annualized_vol_pct": 0.0,
+        "sharpe_ratio": null,
+        "max_drawdown_pct": 0.0,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_c_non_negative_tight_band": {
+        "threshold": 0.02,
+        "center_point": 0.5,
+        "total_samples": 58,
+        "active_trades": 58,
+        "coverage": 1.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 58,
+        "sell_coverage": 1.0,
+        "hold_count": 0,
+        "hold_coverage": 0.0,
+        "active_accuracy": 0.6034,
+        "buy_precision": null,
+        "sell_precision": 0.6034,
+        "avg_realized_return_pct": -0.1413,
+        "annualized_vol_pct": 17.285,
+        "sharpe_ratio": -2.0598,
+        "max_drawdown_pct": 14.0172,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_d_base_rate_centered_band": {
+        "threshold": 0.02,
+        "center_point": 0.4556,
+        "total_samples": 58,
+        "active_trades": 0,
+        "coverage": 0.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 0,
+        "sell_coverage": 0.0,
+        "hold_count": 58,
+        "hold_coverage": 1.0,
+        "active_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return_pct": 0.0,
+        "annualized_vol_pct": 0.0,
+        "sharpe_ratio": null,
+        "max_drawdown_pct": 0.0,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_e_continuous_score_only": {
+        "architecture": "Continuous Calibrated Probability Score",
+        "brier_score": 0.24278,
+        "log_loss": 0.678674,
+        "ece": 0.059004,
+        "coverage": 0.0,
+        "notes": "No discrete BUY/SELL execution layer; pure probability output for risk sizing / portfolio management."
+      }
+    },
+    "INFY.NS": {
+      "candidate_a_unconstrained_prod_band": {
+        "threshold": 0.1,
+        "center_point": 0.5,
+        "total_samples": 58,
+        "active_trades": 0,
+        "coverage": 0.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 0,
+        "sell_coverage": 0.0,
+        "hold_count": 58,
+        "hold_coverage": 1.0,
+        "active_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return_pct": 0.0,
+        "annualized_vol_pct": 0.0,
+        "sharpe_ratio": null,
+        "max_drawdown_pct": 0.0,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_b_non_negative_prod_band": {
+        "threshold": 0.1,
+        "center_point": 0.5,
+        "total_samples": 58,
+        "active_trades": 0,
+        "coverage": 0.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 0,
+        "sell_coverage": 0.0,
+        "hold_count": 58,
+        "hold_coverage": 1.0,
+        "active_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return_pct": 0.0,
+        "annualized_vol_pct": 0.0,
+        "sharpe_ratio": null,
+        "max_drawdown_pct": 0.0,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_c_non_negative_tight_band": {
+        "threshold": 0.02,
+        "center_point": 0.5,
+        "total_samples": 58,
+        "active_trades": 58,
+        "coverage": 1.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 58,
+        "sell_coverage": 1.0,
+        "hold_count": 0,
+        "hold_coverage": 0.0,
+        "active_accuracy": 0.6207,
+        "buy_precision": null,
+        "sell_precision": 0.6207,
+        "avg_realized_return_pct": -0.1744,
+        "annualized_vol_pct": 20.2191,
+        "sharpe_ratio": -2.174,
+        "max_drawdown_pct": 14.1393,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_d_base_rate_centered_band": {
+        "threshold": 0.02,
+        "center_point": 0.4389,
+        "total_samples": 58,
+        "active_trades": 0,
+        "coverage": 0.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 0,
+        "sell_coverage": 0.0,
+        "hold_count": 58,
+        "hold_coverage": 1.0,
+        "active_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return_pct": 0.0,
+        "annualized_vol_pct": 0.0,
+        "sharpe_ratio": null,
+        "max_drawdown_pct": 0.0,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_e_continuous_score_only": {
+        "architecture": "Continuous Calibrated Probability Score",
+        "brier_score": 0.238984,
+        "log_loss": 0.671022,
+        "ece": 0.059578,
+        "coverage": 0.0,
+        "notes": "No discrete BUY/SELL execution layer; pure probability output for risk sizing / portfolio management."
+      }
+    },
+    "HDFCBANK.NS": {
+      "candidate_a_unconstrained_prod_band": {
+        "threshold": 0.1,
+        "center_point": 0.5,
+        "total_samples": 58,
+        "active_trades": 2,
+        "coverage": 0.0345,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 2,
+        "sell_coverage": 0.0345,
+        "hold_count": 56,
+        "hold_coverage": 0.9655,
+        "active_accuracy": 1.0,
+        "buy_precision": null,
+        "sell_precision": 1.0,
+        "avg_realized_return_pct": 0.0057,
+        "annualized_vol_pct": 0.9793,
+        "sharpe_ratio": null,
+        "max_drawdown_pct": 0.1237,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_b_non_negative_prod_band": {
+        "threshold": 0.1,
+        "center_point": 0.5,
+        "total_samples": 58,
+        "active_trades": 2,
+        "coverage": 0.0345,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 2,
+        "sell_coverage": 0.0345,
+        "hold_count": 56,
+        "hold_coverage": 0.9655,
+        "active_accuracy": 1.0,
+        "buy_precision": null,
+        "sell_precision": 1.0,
+        "avg_realized_return_pct": 0.0057,
+        "annualized_vol_pct": 0.9793,
+        "sharpe_ratio": null,
+        "max_drawdown_pct": 0.1237,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_c_non_negative_tight_band": {
+        "threshold": 0.02,
+        "center_point": 0.5,
+        "total_samples": 58,
+        "active_trades": 58,
+        "coverage": 1.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 58,
+        "sell_coverage": 1.0,
+        "hold_count": 0,
+        "hold_coverage": 0.0,
+        "active_accuracy": 0.6034,
+        "buy_precision": null,
+        "sell_precision": 0.6034,
+        "avg_realized_return_pct": -0.1002,
+        "annualized_vol_pct": 11.3244,
+        "sharpe_ratio": -2.2289,
+        "max_drawdown_pct": 8.7572,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_d_base_rate_centered_band": {
+        "threshold": 0.02,
+        "center_point": 0.4111,
+        "total_samples": 58,
+        "active_trades": 47,
+        "coverage": 0.8103,
+        "buy_count": 47,
+        "buy_coverage": 0.8103,
+        "sell_count": 0,
+        "sell_coverage": 0.0,
+        "hold_count": 11,
+        "hold_coverage": 0.1897,
+        "active_accuracy": 0.383,
+        "buy_precision": 0.383,
+        "sell_precision": null,
+        "avg_realized_return_pct": 0.0238,
+        "annualized_vol_pct": 10.2581,
+        "sharpe_ratio": 0.5858,
+        "max_drawdown_pct": 3.1327,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_e_continuous_score_only": {
+        "architecture": "Continuous Calibrated Probability Score",
+        "brier_score": 0.240554,
+        "log_loss": 0.674156,
+        "ece": 0.03769,
+        "coverage": 0.0,
+        "notes": "No discrete BUY/SELL execution layer; pure probability output for risk sizing / portfolio management."
+      }
+    },
+    "ICICIBANK.NS": {
+      "candidate_a_unconstrained_prod_band": {
+        "threshold": 0.1,
+        "center_point": 0.5,
+        "total_samples": 59,
+        "active_trades": 0,
+        "coverage": 0.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 0,
+        "sell_coverage": 0.0,
+        "hold_count": 59,
+        "hold_coverage": 1.0,
+        "active_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return_pct": 0.0,
+        "annualized_vol_pct": 0.0,
+        "sharpe_ratio": null,
+        "max_drawdown_pct": 0.0,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_b_non_negative_prod_band": {
+        "threshold": 0.1,
+        "center_point": 0.5,
+        "total_samples": 59,
+        "active_trades": 0,
+        "coverage": 0.0,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 0,
+        "sell_coverage": 0.0,
+        "hold_count": 59,
+        "hold_coverage": 1.0,
+        "active_accuracy": null,
+        "buy_precision": null,
+        "sell_precision": null,
+        "avg_realized_return_pct": 0.0,
+        "annualized_vol_pct": 0.0,
+        "sharpe_ratio": null,
+        "max_drawdown_pct": 0.0,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_c_non_negative_tight_band": {
+        "threshold": 0.02,
+        "center_point": 0.5,
+        "total_samples": 59,
+        "active_trades": 49,
+        "coverage": 0.8305,
+        "buy_count": 0,
+        "buy_coverage": 0.0,
+        "sell_count": 49,
+        "sell_coverage": 0.8305,
+        "hold_count": 10,
+        "hold_coverage": 0.1695,
+        "active_accuracy": 0.6122,
+        "buy_precision": null,
+        "sell_precision": 0.6122,
+        "avg_realized_return_pct": -0.0494,
+        "annualized_vol_pct": 14.4349,
+        "sharpe_ratio": -0.8617,
+        "max_drawdown_pct": 6.9795,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_d_base_rate_centered_band": {
+        "threshold": 0.02,
+        "center_point": 0.4722,
+        "total_samples": 59,
+        "active_trades": 22,
+        "coverage": 0.3729,
+        "buy_count": 3,
+        "buy_coverage": 0.0508,
+        "sell_count": 19,
+        "sell_coverage": 0.322,
+        "hold_count": 37,
+        "hold_coverage": 0.6271,
+        "active_accuracy": 0.5909,
+        "buy_precision": 0.6667,
+        "sell_precision": 0.5789,
+        "avg_realized_return_pct": -0.0872,
+        "annualized_vol_pct": 9.0609,
+        "sharpe_ratio": -2.4252,
+        "max_drawdown_pct": 4.8761,
+        "cost_drag_bps": 5.0
+      },
+      "candidate_e_continuous_score_only": {
+        "architecture": "Continuous Calibrated Probability Score",
+        "brier_score": 0.244079,
+        "log_loss": 0.681264,
+        "ece": 0.035381,
+        "coverage": 0.0,
+        "notes": "No discrete BUY/SELL execution layer; pure probability output for risk sizing / portfolio management."
+      }
+    }
+  },
+  "return_classifier_comparability": {
+    "sample_count": 1093,
+    "return_models": {
+      "lstm": {
+        "status": "VALID",
+        "sample_count": 102,
+        "mean": 0.479192,
+        "median": 0.48,
+        "std": 0.003999,
+        "min": 0.4594,
+        "max": 0.48,
+        "p5": 0.48,
+        "p25": 0.48,
+        "p75": 0.48,
+        "p95": 0.48,
+        "skewness": -4.8189,
+        "kurtosis": 21.6457
+      },
+      "arima": {
+        "status": "VALID",
+        "sample_count": 102,
+        "mean": 0.477908,
+        "median": 0.4781,
+        "std": 0.000951,
+        "min": 0.4732,
+        "max": 0.4781,
+        "p5": 0.4781,
+        "p25": 0.4781,
+        "p75": 0.4781,
+        "p95": 0.4781,
+        "skewness": -4.8189,
+        "kurtosis": 21.6457
+      },
+      "transformation": "Gaussian Normal CDF Phi(predicted_return / sigma_eff)",
+      "nature": "Parametric tail probability of continuous point forecast"
+    },
+    "classifier_models": {
+      "rf": {
+        "status": "VALID",
+        "sample_count": 102,
+        "mean": 0.460833,
+        "median": 0.4621,
+        "std": 0.00627,
+        "min": 0.4298,
+        "max": 0.4621,
+        "p5": 0.4621,
+        "p25": 0.4621,
+        "p75": 0.4621,
+        "p95": 0.4621,
+        "skewness": -4.8189,
+        "kurtosis": 21.6457
+      },
+      "xgb": {
+        "status": "VALID",
+        "sample_count": 102,
+        "mean": 0.468818,
+        "median": 0.4611,
+        "std": 0.0382,
+        "min": 0.4611,
+        "max": 0.6579,
+        "p5": 0.4611,
+        "p25": 0.4611,
+        "p75": 0.4611,
+        "p95": 0.4611,
+        "skewness": 4.8189,
+        "kurtosis": 21.6457
+      },
+      "transformation": "Platt Sigmoid 1 / (1 + exp(-(w * p + b)))",
+      "nature": "Calibrated empirical conditional posterior P(y=1 | x)"
+    },
+    "scale_comparability_verdict": "FUNDAMENTALLY INCOMPARABLE",
+    "findings": [
+      "Return models (LSTM/ARIMA) output pseudo-probabilities derived from standard normal CDF on point return forecasts. They have near-zero variance (std <= 0.0051) and are not calibrated on actual binary win rates.",
+      "Classifier models (RF/XGB) output Platt-calibrated empirical posterior win probabilities with variance std ~ 0.015-0.048.",
+      "Averaging them directly in DecisionEngine weights (0.20 LSTM, 0.15 ARIMA, 0.30 RF, 0.35 XGB) combines disparate mathematical quantities."
+    ]
+  }
+}

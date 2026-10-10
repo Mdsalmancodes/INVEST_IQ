@@ -72,7 +72,12 @@ class ModelVersionId:
         return cls(uuid.uuid4())
 
     @classmethod
+    def generate(cls) -> ModelVersionId:
+        return cls.new()
+
+    @classmethod
     def from_string(cls, raw: str) -> ModelVersionId:
+
         return cls(uuid.UUID(raw))
 
     def __str__(self) -> str:

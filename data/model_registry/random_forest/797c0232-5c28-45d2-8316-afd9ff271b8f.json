@@ -1,0 +1,20 @@
+{
+  "artifact_location": "data/models/random_forest/ICICIBANK.NS/20261004T045712829097Z.pkl",
+  "family": "random_forest",
+  "id": "797c0232-5c28-45d2-8316-afd9ff271b8f",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "ICICIBANK.NS",
+  "trained_at": "2026-10-04T04:58:08.608019+00:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
+  "training_data_range_start": "2024-01-07T18:30:00",
+  "validation_metrics": {
+    "acc": 0.559322033898305,
+    "brier": 0.24315999569226812,
+    "ece": 0.015701584435055805,
+    "log_loss": 0.6794110136830316,
+    "mean_p": 0.4563795505367507,
+    "std_p": 0.02295358281090254
+  },
+  "version_tag": "20261004T045712829097Z"
+}

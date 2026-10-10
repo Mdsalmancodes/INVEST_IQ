@@ -1,16 +1,16 @@
 {
-  "id": "91f76e01-45e9-4d44-9542-a8852908ca06",
+  "artifact_location": "data/models/random_forest/INFY.NS/20260911T162649026435Z.pkl",
   "family": "random_forest",
+  "id": "91f76e01-45e9-4d44-9542-a8852908ca06",
+  "rollout_percentage": 100,
+  "status": "archived",
   "symbol": "INFY.NS",
-  "version_tag": "20260911T162649026435Z",
   "trained_at": "2026-09-11T16:26:53.625868+00:00",
-  "training_data_range_start": "2025-08-07T18:30:00",
   "training_data_range_end": "2026-09-10T18:30:00",
+  "training_data_range_start": "2025-08-07T18:30:00",
   "validation_metrics": {
     "accuracy": 0.6,
     "directional_accuracy": 0.6
   },
-  "status": "active",
-  "artifact_location": "data/models/random_forest/INFY.NS/20260911T162649026435Z.pkl",
-  "rollout_percentage": 100
+  "version_tag": "20260911T162649026435Z"
 }

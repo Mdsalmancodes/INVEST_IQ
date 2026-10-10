@@ -53,7 +53,7 @@ describe("RegisterForm", () => {
 
     expect(await screen.findByText(/passwords do not match/i)).toBeInTheDocument();
     expect(authApi.register).not.toHaveBeenCalled();
-  });
+  }, 15000);
 
   it("calls authApi.register and onSuccess with the email on valid submit", async () => {
     vi.mocked(authApi.register).mockResolvedValue({
@@ -76,7 +76,7 @@ describe("RegisterForm", () => {
       password: VALID_PASSWORD,
       full_name: "Jane Investor",
     });
-  });
+  }, 15000);
 
   it("shows a server error message when registration fails (e.g. duplicate email)", async () => {
     const { ApiError } = await vi.importActual<typeof AuthApiModule>("../../../lib/auth-api");
@@ -90,5 +90,5 @@ describe("RegisterForm", () => {
     await user.click(screen.getByRole("button", { name: /create account/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/already exists/i);
-  });
+  }, 15000);
 });

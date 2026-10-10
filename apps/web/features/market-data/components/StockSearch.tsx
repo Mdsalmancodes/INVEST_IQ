@@ -7,7 +7,7 @@ import { useInstrumentSearch } from "../hooks/useMarketData";
 
 
 export interface StockSearchProps {
-  onSelect: (symbolOrInstrument: any) => void;
+  onSelect: (symbolOrInstrument: string | { symbol?: string; [key: string]: unknown }) => void;
 }
 
 /**

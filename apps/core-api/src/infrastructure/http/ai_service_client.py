@@ -178,10 +178,15 @@ class HttpAiServiceClient:
                 body = response.json()
 
             except ValueError:
-                body = {
-                    "error": response.text,
-                    "status_code": response.status_code,
-                }
+                body = (
+                    {}
+                    if response.status_code == 204 or not response.text
+                    else {
+                        "error": response.text,
+                        "status_code": response.status_code,
+                    }
+                )
+
 
             # --------------------------------------------------------
             # FORWARD AI-SERVICE RESPONSE
@@ -443,9 +448,10 @@ class HttpAiServiceClient:
     ) -> AiServiceResponse:
         return await self._request(
             "POST",
-            "/api/v1/ml/models/train",
+            "/api/v1/ml/train",
             json_body=payload,
         )
+
 
     # ============================================================
     # ML — RETRAIN MODEL
@@ -500,4 +506,17 @@ class HttpAiServiceClient:
             "POST",
             "/api/v1/portfolio-intelligence/monte-carlo",
             json_body=payload,
+        )
+
+    # ============================================================
+    # PHASE 15 — MODEL MONITORING
+    # ============================================================
+
+    async def get_model_monitoring(
+        self,
+        symbol: str,
+    ) -> AiServiceResponse:
+        return await self._request(
+            "GET",
+            f"/api/v1/ml/monitoring/{symbol}",
         )

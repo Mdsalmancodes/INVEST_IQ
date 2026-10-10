@@ -1,16 +1,16 @@
 {
-  "id": "befbd646-cb79-430d-8307-fe6579f16506",
-  "family": "arima",
-  "symbol": "ICICIBANK.NS",
-  "version_tag": "20260913T091840608994Z",
-  "trained_at": "2026-09-13T09:18:40.844600+00:00",
-  "training_data_range_start": "2025-08-10T18:30:00",
-  "training_data_range_end": "2026-09-10T18:30:00",
-  "validation_metrics": {
-    "rmse": 37.07290550478693,
-    "mae": 32.16128010332599
-  },
-  "status": "active",
   "artifact_location": "data/models/arima/ICICIBANK.NS/20260913T091840608994Z.pkl",
-  "rollout_percentage": 100
+  "family": "arima",
+  "id": "befbd646-cb79-430d-8307-fe6579f16506",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "ICICIBANK.NS",
+  "trained_at": "2026-09-13T09:18:40.844600+00:00",
+  "training_data_range_end": "2026-09-10T18:30:00",
+  "training_data_range_start": "2025-08-10T18:30:00",
+  "validation_metrics": {
+    "mae": 32.16128010332599,
+    "rmse": 37.07290550478693
+  },
+  "version_tag": "20260913T091840608994Z"
 }

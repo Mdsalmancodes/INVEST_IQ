@@ -1,0 +1,1294 @@
+{
+  "aggregate": {
+    "calibration": {
+      "rf_raw": {
+        "brier": 0.2601223869977114,
+        "log_loss": 0.7141091509083464,
+        "ece": 0.07483790472084521,
+        "dir_acc": 50.0,
+        "mean_p": 0.5248379047208451,
+        "std_p": 0.07872761756292253,
+        "pct_extreme": 0.0
+      },
+      "rf_cal": {
+        "brier": 0.25522785414524785,
+        "log_loss": 0.7038440987324938,
+        "ece": 0.0705376263923361,
+        "dir_acc": 48.888888888888886,
+        "mean_p": 0.4588475413257794,
+        "std_p": 0.0428519951673857,
+        "pct_extreme": 0.0
+      },
+      "xgb_raw": {
+        "brier": 0.28108397378570155,
+        "log_loss": 0.765231157869029,
+        "ece": 0.13663018825981355,
+        "dir_acc": 48.888888888888886,
+        "mean_p": 0.5504177946183416,
+        "std_p": 0.16242166034945052,
+        "pct_extreme": 0.0
+      },
+      "xgb_cal": {
+        "brier": 0.25686933987513777,
+        "log_loss": 0.7073732279636408,
+        "ece": 0.06572528638636542,
+        "dir_acc": 50.0,
+        "mean_p": 0.4499931597275943,
+        "std_p": 0.05482483160083308,
+        "pct_extreme": 0.0
+      }
+    },
+    "xgb_stress": {
+      "xgb_sole_divergence_count": 4,
+      "xgb_sole_divergence_pct": 2.2222222222222223,
+      "xgb_flips_to_buy_count": 0,
+      "xgb_flips_to_buy_pct": 0.0,
+      "stats_raw_c1": {
+        "total": 180,
+        "n_buy": 46,
+        "n_sell": 12,
+        "n_hold": 122,
+        "pct_buy": 25.555555555555554,
+        "pct_sell": 6.666666666666667,
+        "pct_hold": 67.77777777777779,
+        "buy_acc": 41.30434782608695,
+        "sell_acc": 66.66666666666666,
+        "active_acc": 46.55172413793103
+      },
+      "stats_no_xgb": {
+        "total": 180,
+        "n_buy": 1,
+        "n_sell": 0,
+        "n_hold": 179,
+        "pct_buy": 0.5555555555555556,
+        "pct_sell": 0.0,
+        "pct_hold": 99.44444444444444,
+        "buy_acc": 0.0,
+        "sell_acc": 0.0,
+        "active_acc": 0.0
+      },
+      "stats_ts_only": {
+        "total": 180,
+        "n_buy": 0,
+        "n_sell": 0,
+        "n_hold": 180,
+        "pct_buy": 0.0,
+        "pct_sell": 0.0,
+        "pct_hold": 100.0,
+        "buy_acc": 0.0,
+        "sell_acc": 0.0,
+        "active_acc": 0.0
+      }
+    },
+    "architectures": {
+      "1. Naive Baseline": {
+        "metrics": {
+          "n": 180,
+          "mae": 1.055293766790457,
+          "rmse": 1.3727167658226427,
+          "mape": 0.9718982186884293,
+          "dir_acc": 2.7777777777777777,
+          "mean_bias": 0.0,
+          "med_ret": 0.0,
+          "std_ret": 0.0,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 50.0
+        }
+      },
+      "2. ARIMA": {
+        "metrics": {
+          "n": 180,
+          "mae": 1.0655431148347239,
+          "rmse": 1.3882255773184315,
+          "mape": 17.813889511996983,
+          "dir_acc": 45.0,
+          "mean_bias": -0.004926713408814871,
+          "med_ret": -0.005423286385642467,
+          "std_ret": 0.1037944246653594,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 45.0
+        }
+      },
+      "3. Return-LSTM": {
+        "metrics": {
+          "n": 180,
+          "mae": 1.056403587606093,
+          "rmse": 1.3776680823719163,
+          "mape": 12.718163145355428,
+          "dir_acc": 51.66666666666667,
+          "mean_bias": 0.0023353024683735926,
+          "med_ret": -0.005453641549627493,
+          "std_ret": 0.0625936562315195,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 51.66666666666667
+        }
+      },
+      "4. Current Price Ensemble (LSTM+ARIMA)": {
+        "metrics": {
+          "n": 180,
+          "mae": 1.0584334950472323,
+          "rmse": 1.3809225044127793,
+          "mape": 10.156224120917633,
+          "dir_acc": 51.11111111111111,
+          "mean_bias": -0.0006549393634035592,
+          "med_ret": -0.001640990693325489,
+          "std_ret": 0.06088703897800965,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 51.11111111111111
+        }
+      },
+      "5. Current DecisionEngine (Candidate 1)": {
+        "metrics": {
+          "n": 180,
+          "mae": 1.0584334950472323,
+          "rmse": 1.3809225044127793,
+          "mape": 10.156224120917633,
+          "dir_acc": 51.11111111111111,
+          "mean_bias": -0.0006549393634035592,
+          "med_ret": -0.001640990693325489,
+          "std_ret": 0.06088703897800965,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 180,
+          "n_buy": 46,
+          "n_sell": 12,
+          "n_hold": 122,
+          "pct_buy": 25.555555555555554,
+          "pct_sell": 6.666666666666667,
+          "pct_hold": 67.77777777777779,
+          "buy_acc": 41.30434782608695,
+          "sell_acc": 66.66666666666666,
+          "active_acc": 46.55172413793103
+        }
+      },
+      "6. Candidate 2 (Common Probability Space)": {
+        "metrics": {
+          "n": 180,
+          "mae": 1.0584334950472323,
+          "rmse": 1.3809225044127793,
+          "mape": 10.156224120917633,
+          "dir_acc": 51.11111111111111,
+          "mean_bias": -0.0006549393634035592,
+          "med_ret": -0.001640990693325489,
+          "std_ret": 0.06088703897800965,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 180,
+          "n_buy": 54,
+          "n_sell": 21,
+          "n_hold": 105,
+          "pct_buy": 30.0,
+          "pct_sell": 11.666666666666666,
+          "pct_hold": 58.333333333333336,
+          "buy_acc": 44.44444444444444,
+          "sell_acc": 61.904761904761905,
+          "active_acc": 49.333333333333336
+        }
+      },
+      "7. Candidate 3 (Standardized Return Space)": {
+        "metrics": {
+          "n": 180,
+          "mae": 1.0584334950472323,
+          "rmse": 1.3809225044127793,
+          "mape": 10.156224120917633,
+          "dir_acc": 51.11111111111111,
+          "mean_bias": -0.0006549393634035592,
+          "med_ret": -0.001640990693325489,
+          "std_ret": 0.06088703897800965,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 180,
+          "n_buy": 1,
+          "n_sell": 0,
+          "n_hold": 179,
+          "pct_buy": 0.5555555555555556,
+          "pct_sell": 0.0,
+          "pct_hold": 99.44444444444444,
+          "buy_acc": 0.0,
+          "sell_acc": 0.0,
+          "active_acc": 0.0
+        }
+      },
+      "8. Candidate 4 (Base-Weight-Only Aggregation)": {
+        "metrics": {
+          "n": 180,
+          "mae": 1.0584334950472323,
+          "rmse": 1.3809225044127793,
+          "mape": 10.156224120917633,
+          "dir_acc": 51.11111111111111,
+          "mean_bias": -0.0006549393634035592,
+          "med_ret": -0.001640990693325489,
+          "std_ret": 0.06088703897800965,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 180,
+          "n_buy": 45,
+          "n_sell": 11,
+          "n_hold": 124,
+          "pct_buy": 25.0,
+          "pct_sell": 6.111111111111111,
+          "pct_hold": 68.88888888888889,
+          "buy_acc": 40.0,
+          "sell_acc": 63.63636363636363,
+          "active_acc": 44.642857142857146
+        }
+      },
+      "9. Candidate 5 (Calibrated Probability Space)": {
+        "metrics": {
+          "n": 180,
+          "mae": 1.0584334950472323,
+          "rmse": 1.3809225044127793,
+          "mape": 10.156224120917633,
+          "dir_acc": 51.11111111111111,
+          "mean_bias": -0.0006549393634035592,
+          "med_ret": -0.001640990693325489,
+          "std_ret": 0.06088703897800965,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 180,
+          "n_buy": 0,
+          "n_sell": 11,
+          "n_hold": 169,
+          "pct_buy": 0.0,
+          "pct_sell": 6.111111111111111,
+          "pct_hold": 93.88888888888889,
+          "buy_acc": 0.0,
+          "sell_acc": 36.36363636363637,
+          "active_acc": 36.36363636363637
+        }
+      },
+      "10. Candidate 6 (Calibrated + Conf Gating >= 50%)": {
+        "metrics": {
+          "n": 180,
+          "mae": 1.0584334950472323,
+          "rmse": 1.3809225044127793,
+          "mape": 10.156224120917633,
+          "dir_acc": 51.11111111111111,
+          "mean_bias": -0.0006549393634035592,
+          "med_ret": -0.001640990693325489,
+          "std_ret": 0.06088703897800965,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 180,
+          "n_buy": 0,
+          "n_sell": 8,
+          "n_hold": 172,
+          "pct_buy": 0.0,
+          "pct_sell": 4.444444444444445,
+          "pct_hold": 95.55555555555556,
+          "buy_acc": 0.0,
+          "sell_acc": 37.5,
+          "active_acc": 37.5
+        }
+      },
+      "11. Candidate 7 (Calibrated + Price Consistency Veto)": {
+        "metrics": {
+          "n": 180,
+          "mae": 1.0584334950472323,
+          "rmse": 1.3809225044127793,
+          "mape": 10.156224120917633,
+          "dir_acc": 51.11111111111111,
+          "mean_bias": -0.0006549393634035592,
+          "med_ret": -0.001640990693325489,
+          "std_ret": 0.06088703897800965,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 180,
+          "n_buy": 0,
+          "n_sell": 9,
+          "n_hold": 171,
+          "pct_buy": 0.0,
+          "pct_sell": 5.0,
+          "pct_hold": 95.0,
+          "buy_acc": 0.0,
+          "sell_acc": 44.44444444444444,
+          "active_acc": 44.44444444444444
+        }
+      }
+    }
+  },
+  "window1": {
+    "calibration": {
+      "rf_raw": {
+        "brier": 0.25853848441707106,
+        "log_loss": 0.7106695727491211,
+        "ece": 0.08162549946351733,
+        "dir_acc": 50.0,
+        "mean_p": 0.5195809951859965,
+        "std_p": 0.07552220614546881,
+        "pct_extreme": 0.0
+      },
+      "rf_cal": {
+        "brier": 0.2594861184558165,
+        "log_loss": 0.7124563740477171,
+        "ece": 0.036716252415237904,
+        "dir_acc": 48.333333333333336,
+        "mean_p": 0.4611038556510396,
+        "std_p": 0.044557435583407176,
+        "pct_extreme": 0.0
+      },
+      "xgb_raw": {
+        "brier": 0.2812891342551485,
+        "log_loss": 0.7651837737237334,
+        "ece": 0.20406783968210218,
+        "dir_acc": 46.666666666666664,
+        "mean_p": 0.5203922445575396,
+        "std_p": 0.16431257449777925,
+        "pct_extreme": 0.0
+      },
+      "xgb_cal": {
+        "brier": 0.26070039755282787,
+        "log_loss": 0.7151126417018477,
+        "ece": 0.05576625098406569,
+        "dir_acc": 50.0,
+        "mean_p": 0.4523874719928064,
+        "std_p": 0.05349668786638412,
+        "pct_extreme": 0.0
+      }
+    },
+    "xgb_stress": {
+      "xgb_sole_divergence_count": 0,
+      "xgb_sole_divergence_pct": 0.0,
+      "xgb_flips_to_buy_count": 0,
+      "xgb_flips_to_buy_pct": 0.0,
+      "stats_raw_c1": {
+        "total": 60,
+        "n_buy": 12,
+        "n_sell": 7,
+        "n_hold": 41,
+        "pct_buy": 20.0,
+        "pct_sell": 11.666666666666666,
+        "pct_hold": 68.33333333333333,
+        "buy_acc": 50.0,
+        "sell_acc": 57.14285714285714,
+        "active_acc": 52.63157894736842
+      },
+      "stats_no_xgb": {
+        "total": 60,
+        "n_buy": 0,
+        "n_sell": 0,
+        "n_hold": 60,
+        "pct_buy": 0.0,
+        "pct_sell": 0.0,
+        "pct_hold": 100.0,
+        "buy_acc": 0.0,
+        "sell_acc": 0.0,
+        "active_acc": 0.0
+      },
+      "stats_ts_only": {
+        "total": 60,
+        "n_buy": 0,
+        "n_sell": 0,
+        "n_hold": 60,
+        "pct_buy": 0.0,
+        "pct_sell": 0.0,
+        "pct_hold": 100.0,
+        "buy_acc": 0.0,
+        "sell_acc": 0.0,
+        "active_acc": 0.0
+      }
+    },
+    "architectures": {
+      "1. Naive Baseline": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9656593955173122,
+          "rmse": 1.2030074460551075,
+          "mape": 0.9831481265752824,
+          "dir_acc": 1.6666666666666667,
+          "mean_bias": 0.0,
+          "med_ret": 0.0,
+          "std_ret": 0.0,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 50.0
+        }
+      },
+      "2. ARIMA": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9615333569156719,
+          "rmse": 1.2115158096437884,
+          "mape": 8.095162155921505,
+          "dir_acc": 50.0,
+          "mean_bias": 0.0015525913471608874,
+          "med_ret": -0.001995675429165344,
+          "std_ret": 0.10742696686207837,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 50.0
+        }
+      },
+      "3. Return-LSTM": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9609901532009818,
+          "rmse": 1.1989134466564892,
+          "mape": 3.31287499286393,
+          "dir_acc": 55.00000000000001,
+          "mean_bias": -0.019072779744801927,
+          "med_ret": -0.02130788543777392,
+          "std_ret": 0.021755928321368263,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 55.00000000000001
+        }
+      },
+      "4. Current Price Ensemble (LSTM+ARIMA)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9597981526089587,
+          "rmse": 1.2028279557989239,
+          "mape": 2.531799163065162,
+          "dir_acc": 58.333333333333336,
+          "mean_bias": -0.010579979883398998,
+          "med_ret": -0.007100132519718085,
+          "std_ret": 0.045020828213713435,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 58.333333333333336
+        }
+      },
+      "5. Current DecisionEngine (Candidate 1)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9597981526089587,
+          "rmse": 1.2028279557989239,
+          "mape": 2.531799163065162,
+          "dir_acc": 58.333333333333336,
+          "mean_bias": -0.010579979883398998,
+          "med_ret": -0.007100132519718085,
+          "std_ret": 0.045020828213713435,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 12,
+          "n_sell": 7,
+          "n_hold": 41,
+          "pct_buy": 20.0,
+          "pct_sell": 11.666666666666666,
+          "pct_hold": 68.33333333333333,
+          "buy_acc": 50.0,
+          "sell_acc": 57.14285714285714,
+          "active_acc": 52.63157894736842
+        }
+      },
+      "6. Candidate 2 (Common Probability Space)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9597981526089587,
+          "rmse": 1.2028279557989239,
+          "mape": 2.531799163065162,
+          "dir_acc": 58.333333333333336,
+          "mean_bias": -0.010579979883398998,
+          "med_ret": -0.007100132519718085,
+          "std_ret": 0.045020828213713435,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 17,
+          "n_sell": 9,
+          "n_hold": 34,
+          "pct_buy": 28.333333333333332,
+          "pct_sell": 15.0,
+          "pct_hold": 56.666666666666664,
+          "buy_acc": 52.94117647058824,
+          "sell_acc": 55.55555555555556,
+          "active_acc": 53.84615384615385
+        }
+      },
+      "7. Candidate 3 (Standardized Return Space)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9597981526089587,
+          "rmse": 1.2028279557989239,
+          "mape": 2.531799163065162,
+          "dir_acc": 58.333333333333336,
+          "mean_bias": -0.010579979883398998,
+          "med_ret": -0.007100132519718085,
+          "std_ret": 0.045020828213713435,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 0,
+          "n_sell": 0,
+          "n_hold": 60,
+          "pct_buy": 0.0,
+          "pct_sell": 0.0,
+          "pct_hold": 100.0,
+          "buy_acc": 0.0,
+          "sell_acc": 0.0,
+          "active_acc": 0.0
+        }
+      },
+      "8. Candidate 4 (Base-Weight-Only Aggregation)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9597981526089587,
+          "rmse": 1.2028279557989239,
+          "mape": 2.531799163065162,
+          "dir_acc": 58.333333333333336,
+          "mean_bias": -0.010579979883398998,
+          "med_ret": -0.007100132519718085,
+          "std_ret": 0.045020828213713435,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 11,
+          "n_sell": 6,
+          "n_hold": 43,
+          "pct_buy": 18.333333333333332,
+          "pct_sell": 10.0,
+          "pct_hold": 71.66666666666667,
+          "buy_acc": 45.45454545454545,
+          "sell_acc": 50.0,
+          "active_acc": 47.05882352941176
+        }
+      },
+      "9. Candidate 5 (Calibrated Probability Space)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9597981526089587,
+          "rmse": 1.2028279557989239,
+          "mape": 2.531799163065162,
+          "dir_acc": 58.333333333333336,
+          "mean_bias": -0.010579979883398998,
+          "med_ret": -0.007100132519718085,
+          "std_ret": 0.045020828213713435,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 0,
+          "n_sell": 2,
+          "n_hold": 58,
+          "pct_buy": 0.0,
+          "pct_sell": 3.3333333333333335,
+          "pct_hold": 96.66666666666667,
+          "buy_acc": 0.0,
+          "sell_acc": 50.0,
+          "active_acc": 50.0
+        }
+      },
+      "10. Candidate 6 (Calibrated + Conf Gating >= 50%)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9597981526089587,
+          "rmse": 1.2028279557989239,
+          "mape": 2.531799163065162,
+          "dir_acc": 58.333333333333336,
+          "mean_bias": -0.010579979883398998,
+          "med_ret": -0.007100132519718085,
+          "std_ret": 0.045020828213713435,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 0,
+          "n_sell": 1,
+          "n_hold": 59,
+          "pct_buy": 0.0,
+          "pct_sell": 1.6666666666666667,
+          "pct_hold": 98.33333333333333,
+          "buy_acc": 0.0,
+          "sell_acc": 100.0,
+          "active_acc": 100.0
+        }
+      },
+      "11. Candidate 7 (Calibrated + Price Consistency Veto)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9597981526089587,
+          "rmse": 1.2028279557989239,
+          "mape": 2.531799163065162,
+          "dir_acc": 58.333333333333336,
+          "mean_bias": -0.010579979883398998,
+          "med_ret": -0.007100132519718085,
+          "std_ret": 0.045020828213713435,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 0,
+          "n_sell": 1,
+          "n_hold": 59,
+          "pct_buy": 0.0,
+          "pct_sell": 1.6666666666666667,
+          "pct_hold": 98.33333333333333,
+          "buy_acc": 0.0,
+          "sell_acc": 100.0,
+          "active_acc": 100.0
+        }
+      }
+    }
+  },
+  "window2": {
+    "calibration": {
+      "rf_raw": {
+        "brier": 0.2523496195899088,
+        "log_loss": 0.6981623253040887,
+        "ece": 0.07731905022661534,
+        "dir_acc": 53.333333333333336,
+        "mean_p": 0.493985716893282,
+        "std_p": 0.07316556565848463,
+        "pct_extreme": 0.0
+      },
+      "rf_cal": {
+        "brier": 0.250105856770827,
+        "log_loss": 0.6937118189614683,
+        "ece": 0.16476732553466128,
+        "dir_acc": 56.666666666666664,
+        "mean_p": 0.4386428004325228,
+        "std_p": 0.04946431898008138,
+        "pct_extreme": 0.0
+      },
+      "xgb_raw": {
+        "brier": 0.2653309293076421,
+        "log_loss": 0.7293374934616629,
+        "ece": 0.09754223326841993,
+        "dir_acc": 50.0,
+        "mean_p": 0.5142088999350866,
+        "std_p": 0.15617193104055388,
+        "pct_extreme": 0.0
+      },
+      "xgb_cal": {
+        "brier": 0.2510763576396521,
+        "log_loss": 0.6961241057750092,
+        "ece": 0.12538085993296233,
+        "dir_acc": 56.666666666666664,
+        "mean_p": 0.4148965922812415,
+        "std_p": 0.05136290085792637,
+        "pct_extreme": 0.0
+      }
+    },
+    "xgb_stress": {
+      "xgb_sole_divergence_count": 4,
+      "xgb_sole_divergence_pct": 6.666666666666667,
+      "xgb_flips_to_buy_count": 0,
+      "xgb_flips_to_buy_pct": 0.0,
+      "stats_raw_c1": {
+        "total": 60,
+        "n_buy": 8,
+        "n_sell": 4,
+        "n_hold": 48,
+        "pct_buy": 13.333333333333334,
+        "pct_sell": 6.666666666666667,
+        "pct_hold": 80.0,
+        "buy_acc": 62.5,
+        "sell_acc": 100.0,
+        "active_acc": 75.0
+      },
+      "stats_no_xgb": {
+        "total": 60,
+        "n_buy": 1,
+        "n_sell": 0,
+        "n_hold": 59,
+        "pct_buy": 1.6666666666666667,
+        "pct_sell": 0.0,
+        "pct_hold": 98.33333333333333,
+        "buy_acc": 0.0,
+        "sell_acc": 0.0,
+        "active_acc": 0.0
+      },
+      "stats_ts_only": {
+        "total": 60,
+        "n_buy": 0,
+        "n_sell": 0,
+        "n_hold": 60,
+        "pct_buy": 0.0,
+        "pct_sell": 0.0,
+        "pct_hold": 100.0,
+        "buy_acc": 0.0,
+        "sell_acc": 0.0,
+        "active_acc": 0.0
+      }
+    },
+    "architectures": {
+      "1. Naive Baseline": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.984135232141995,
+          "rmse": 1.2989171819651728,
+          "mape": 0.949662533008201,
+          "dir_acc": 5.0,
+          "mean_bias": 0.0,
+          "med_ret": 0.0,
+          "std_ret": 0.0,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 50.0
+        }
+      },
+      "2. ARIMA": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9905275402613415,
+          "rmse": 1.3013011586531462,
+          "mape": 24.968861476212897,
+          "dir_acc": 50.0,
+          "mean_bias": -0.0076420927374208315,
+          "med_ret": -0.0055374609590428826,
+          "std_ret": 0.0821401649832953,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 50.0
+        }
+      },
+      "3. Return-LSTM": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9858121057082556,
+          "rmse": 1.299116309678325,
+          "mape": 31.64257384478729,
+          "dir_acc": 50.0,
+          "mean_bias": -0.034777798272488517,
+          "med_ret": -0.04070214915887241,
+          "std_ret": 0.0625681117883511,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 50.0
+        }
+      },
+      "4. Current Price Ensemble (LSTM+ARIMA)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9866301581894784,
+          "rmse": 1.2993496179909607,
+          "mape": 17.70200250962699,
+          "dir_acc": 48.333333333333336,
+          "mean_bias": -0.023604272463924488,
+          "med_ret": -0.014405101347406565,
+          "std_ret": 0.05938124825436133,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 48.333333333333336
+        }
+      },
+      "5. Current DecisionEngine (Candidate 1)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9866301581894784,
+          "rmse": 1.2993496179909607,
+          "mape": 17.70200250962699,
+          "dir_acc": 48.333333333333336,
+          "mean_bias": -0.023604272463924488,
+          "med_ret": -0.014405101347406565,
+          "std_ret": 0.05938124825436133,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 8,
+          "n_sell": 4,
+          "n_hold": 48,
+          "pct_buy": 13.333333333333334,
+          "pct_sell": 6.666666666666667,
+          "pct_hold": 80.0,
+          "buy_acc": 62.5,
+          "sell_acc": 100.0,
+          "active_acc": 75.0
+        }
+      },
+      "6. Candidate 2 (Common Probability Space)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9866301581894784,
+          "rmse": 1.2993496179909607,
+          "mape": 17.70200250962699,
+          "dir_acc": 48.333333333333336,
+          "mean_bias": -0.023604272463924488,
+          "med_ret": -0.014405101347406565,
+          "std_ret": 0.05938124825436133,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 10,
+          "n_sell": 10,
+          "n_hold": 40,
+          "pct_buy": 16.666666666666664,
+          "pct_sell": 16.666666666666664,
+          "pct_hold": 66.66666666666666,
+          "buy_acc": 60.0,
+          "sell_acc": 70.0,
+          "active_acc": 65.0
+        }
+      },
+      "7. Candidate 3 (Standardized Return Space)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9866301581894784,
+          "rmse": 1.2993496179909607,
+          "mape": 17.70200250962699,
+          "dir_acc": 48.333333333333336,
+          "mean_bias": -0.023604272463924488,
+          "med_ret": -0.014405101347406565,
+          "std_ret": 0.05938124825436133,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 0,
+          "n_sell": 0,
+          "n_hold": 60,
+          "pct_buy": 0.0,
+          "pct_sell": 0.0,
+          "pct_hold": 100.0,
+          "buy_acc": 0.0,
+          "sell_acc": 0.0,
+          "active_acc": 0.0
+        }
+      },
+      "8. Candidate 4 (Base-Weight-Only Aggregation)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9866301581894784,
+          "rmse": 1.2993496179909607,
+          "mape": 17.70200250962699,
+          "dir_acc": 48.333333333333336,
+          "mean_bias": -0.023604272463924488,
+          "med_ret": -0.014405101347406565,
+          "std_ret": 0.05938124825436133,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 8,
+          "n_sell": 4,
+          "n_hold": 48,
+          "pct_buy": 13.333333333333334,
+          "pct_sell": 6.666666666666667,
+          "pct_hold": 80.0,
+          "buy_acc": 62.5,
+          "sell_acc": 100.0,
+          "active_acc": 75.0
+        }
+      },
+      "9. Candidate 5 (Calibrated Probability Space)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9866301581894784,
+          "rmse": 1.2993496179909607,
+          "mape": 17.70200250962699,
+          "dir_acc": 48.333333333333336,
+          "mean_bias": -0.023604272463924488,
+          "med_ret": -0.014405101347406565,
+          "std_ret": 0.05938124825436133,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 0,
+          "n_sell": 9,
+          "n_hold": 51,
+          "pct_buy": 0.0,
+          "pct_sell": 15.0,
+          "pct_hold": 85.0,
+          "buy_acc": 0.0,
+          "sell_acc": 33.33333333333333,
+          "active_acc": 33.33333333333333
+        }
+      },
+      "10. Candidate 6 (Calibrated + Conf Gating >= 50%)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9866301581894784,
+          "rmse": 1.2993496179909607,
+          "mape": 17.70200250962699,
+          "dir_acc": 48.333333333333336,
+          "mean_bias": -0.023604272463924488,
+          "med_ret": -0.014405101347406565,
+          "std_ret": 0.05938124825436133,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 0,
+          "n_sell": 7,
+          "n_hold": 53,
+          "pct_buy": 0.0,
+          "pct_sell": 11.666666666666666,
+          "pct_hold": 88.33333333333333,
+          "buy_acc": 0.0,
+          "sell_acc": 28.57142857142857,
+          "active_acc": 28.57142857142857
+        }
+      },
+      "11. Candidate 7 (Calibrated + Price Consistency Veto)": {
+        "metrics": {
+          "n": 60,
+          "mae": 0.9866301581894784,
+          "rmse": 1.2993496179909607,
+          "mape": 17.70200250962699,
+          "dir_acc": 48.333333333333336,
+          "mean_bias": -0.023604272463924488,
+          "med_ret": -0.014405101347406565,
+          "std_ret": 0.05938124825436133,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 0,
+          "n_sell": 8,
+          "n_hold": 52,
+          "pct_buy": 0.0,
+          "pct_sell": 13.333333333333334,
+          "pct_hold": 86.66666666666667,
+          "buy_acc": 0.0,
+          "sell_acc": 37.5,
+          "active_acc": 37.5
+        }
+      }
+    }
+  },
+  "window3": {
+    "calibration": {
+      "rf_raw": {
+        "brier": 0.2694790569861544,
+        "log_loss": 0.7334955546718291,
+        "ece": 0.10180119101480087,
+        "dir_acc": 46.666666666666664,
+        "mean_p": 0.5609470020832571,
+        "std_p": 0.0724841374251201,
+        "pct_extreme": 0.0
+      },
+      "rf_cal": {
+        "brier": 0.25609158720909997,
+        "log_loss": 0.7053641031882962,
+        "ece": 0.010129301227108978,
+        "dir_acc": 41.66666666666667,
+        "mean_p": 0.47679596789377565,
+        "std_p": 0.018475064989857525,
+        "pct_extreme": 0.0
+      },
+      "xgb_raw": {
+        "brier": 0.296631857794314,
+        "log_loss": 0.8011722064216903,
+        "ece": 0.18697404960791275,
+        "dir_acc": 50.0,
+        "mean_p": 0.6166522393623988,
+        "std_p": 0.1454457757647251,
+        "pct_extreme": 0.0
+      },
+      "xgb_cal": {
+        "brier": 0.25883126443293336,
+        "log_loss": 0.7108829364140654,
+        "ece": 0.016028748242068236,
+        "dir_acc": 43.333333333333336,
+        "mean_p": 0.4826954149087349,
+        "std_p": 0.03478942384249034,
+        "pct_extreme": 0.0
+      }
+    },
+    "xgb_stress": {
+      "xgb_sole_divergence_count": 0,
+      "xgb_sole_divergence_pct": 0.0,
+      "xgb_flips_to_buy_count": 0,
+      "xgb_flips_to_buy_pct": 0.0,
+      "stats_raw_c1": {
+        "total": 60,
+        "n_buy": 26,
+        "n_sell": 1,
+        "n_hold": 33,
+        "pct_buy": 43.333333333333336,
+        "pct_sell": 1.6666666666666667,
+        "pct_hold": 55.00000000000001,
+        "buy_acc": 30.76923076923077,
+        "sell_acc": 0.0,
+        "active_acc": 29.629629629629626
+      },
+      "stats_no_xgb": {
+        "total": 60,
+        "n_buy": 0,
+        "n_sell": 0,
+        "n_hold": 60,
+        "pct_buy": 0.0,
+        "pct_sell": 0.0,
+        "pct_hold": 100.0,
+        "buy_acc": 0.0,
+        "sell_acc": 0.0,
+        "active_acc": 0.0
+      },
+      "stats_ts_only": {
+        "total": 60,
+        "n_buy": 0,
+        "n_sell": 0,
+        "n_hold": 60,
+        "pct_buy": 0.0,
+        "pct_sell": 0.0,
+        "pct_hold": 100.0,
+        "buy_acc": 0.0,
+        "sell_acc": 0.0,
+        "active_acc": 0.0
+      }
+    },
+    "architectures": {
+      "1. Naive Baseline": {
+        "metrics": {
+          "n": 60,
+          "mae": 1.2160866727120634,
+          "rmse": 1.5870227461014383,
+          "mape": 0.982883996481804,
+          "dir_acc": 1.6666666666666667,
+          "mean_bias": 0.0,
+          "med_ret": 0.0,
+          "std_ret": 0.0,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 50.0
+        }
+      },
+      "2. ARIMA": {
+        "metrics": {
+          "n": 60,
+          "mae": 1.244568447327159,
+          "rmse": 1.6187512156086286,
+          "mape": 20.377644903856545,
+          "dir_acc": 35.0,
+          "mean_bias": -0.008690638836184667,
+          "med_ret": -0.006855057884385545,
+          "std_ret": 0.11818953444585534,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 35.0
+        }
+      },
+      "3. Return-LSTM": {
+        "metrics": {
+          "n": 60,
+          "mae": 1.2224085039090424,
+          "rmse": 1.6027511961976406,
+          "mape": 3.1990405984150594,
+          "dir_acc": 50.0,
+          "mean_bias": 0.060856485422411226,
+          "med_ret": 0.057312437615948175,
+          "std_ret": 0.04588454300107385,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 50.0
+        }
+      },
+      "4. Current Price Ensemble (LSTM+ARIMA)": {
+        "metrics": {
+          "n": 60,
+          "mae": 1.2288721743432605,
+          "rmse": 1.6080225025030943,
+          "mape": 10.23487069006075,
+          "dir_acc": 46.666666666666664,
+          "mean_bias": 0.032219434257112815,
+          "med_ret": 0.0337513612304396,
+          "std_ret": 0.06215130062364499,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "dir_acc": 46.666666666666664
+        }
+      },
+      "5. Current DecisionEngine (Candidate 1)": {
+        "metrics": {
+          "n": 60,
+          "mae": 1.2288721743432605,
+          "rmse": 1.6080225025030943,
+          "mape": 10.23487069006075,
+          "dir_acc": 46.666666666666664,
+          "mean_bias": 0.032219434257112815,
+          "med_ret": 0.0337513612304396,
+          "std_ret": 0.06215130062364499,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 26,
+          "n_sell": 1,
+          "n_hold": 33,
+          "pct_buy": 43.333333333333336,
+          "pct_sell": 1.6666666666666667,
+          "pct_hold": 55.00000000000001,
+          "buy_acc": 30.76923076923077,
+          "sell_acc": 0.0,
+          "active_acc": 29.629629629629626
+        }
+      },
+      "6. Candidate 2 (Common Probability Space)": {
+        "metrics": {
+          "n": 60,
+          "mae": 1.2288721743432605,
+          "rmse": 1.6080225025030943,
+          "mape": 10.23487069006075,
+          "dir_acc": 46.666666666666664,
+          "mean_bias": 0.032219434257112815,
+          "med_ret": 0.0337513612304396,
+          "std_ret": 0.06215130062364499,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 27,
+          "n_sell": 2,
+          "n_hold": 31,
+          "pct_buy": 45.0,
+          "pct_sell": 3.3333333333333335,
+          "pct_hold": 51.66666666666667,
+          "buy_acc": 33.33333333333333,
+          "sell_acc": 50.0,
+          "active_acc": 34.48275862068966
+        }
+      },
+      "7. Candidate 3 (Standardized Return Space)": {
+        "metrics": {
+          "n": 60,
+          "mae": 1.2288721743432605,
+          "rmse": 1.6080225025030943,
+          "mape": 10.23487069006075,
+          "dir_acc": 46.666666666666664,
+          "mean_bias": 0.032219434257112815,
+          "med_ret": 0.0337513612304396,
+          "std_ret": 0.06215130062364499,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 1,
+          "n_sell": 0,
+          "n_hold": 59,
+          "pct_buy": 1.6666666666666667,
+          "pct_sell": 0.0,
+          "pct_hold": 98.33333333333333,
+          "buy_acc": 0.0,
+          "sell_acc": 0.0,
+          "active_acc": 0.0
+        }
+      },
+      "8. Candidate 4 (Base-Weight-Only Aggregation)": {
+        "metrics": {
+          "n": 60,
+          "mae": 1.2288721743432605,
+          "rmse": 1.6080225025030943,
+          "mape": 10.23487069006075,
+          "dir_acc": 46.666666666666664,
+          "mean_bias": 0.032219434257112815,
+          "med_ret": 0.0337513612304396,
+          "std_ret": 0.06215130062364499,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 26,
+          "n_sell": 1,
+          "n_hold": 33,
+          "pct_buy": 43.333333333333336,
+          "pct_sell": 1.6666666666666667,
+          "pct_hold": 55.00000000000001,
+          "buy_acc": 30.76923076923077,
+          "sell_acc": 0.0,
+          "active_acc": 29.629629629629626
+        }
+      },
+      "9. Candidate 5 (Calibrated Probability Space)": {
+        "metrics": {
+          "n": 60,
+          "mae": 1.2288721743432605,
+          "rmse": 1.6080225025030943,
+          "mape": 10.23487069006075,
+          "dir_acc": 46.666666666666664,
+          "mean_bias": 0.032219434257112815,
+          "med_ret": 0.0337513612304396,
+          "std_ret": 0.06215130062364499,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 0,
+          "n_sell": 0,
+          "n_hold": 60,
+          "pct_buy": 0.0,
+          "pct_sell": 0.0,
+          "pct_hold": 100.0,
+          "buy_acc": 0.0,
+          "sell_acc": 0.0,
+          "active_acc": 0.0
+        }
+      },
+      "10. Candidate 6 (Calibrated + Conf Gating >= 50%)": {
+        "metrics": {
+          "n": 60,
+          "mae": 1.2288721743432605,
+          "rmse": 1.6080225025030943,
+          "mape": 10.23487069006075,
+          "dir_acc": 46.666666666666664,
+          "mean_bias": 0.032219434257112815,
+          "med_ret": 0.0337513612304396,
+          "std_ret": 0.06215130062364499,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 0,
+          "n_sell": 0,
+          "n_hold": 60,
+          "pct_buy": 0.0,
+          "pct_sell": 0.0,
+          "pct_hold": 100.0,
+          "buy_acc": 0.0,
+          "sell_acc": 0.0,
+          "active_acc": 0.0
+        }
+      },
+      "11. Candidate 7 (Calibrated + Price Consistency Veto)": {
+        "metrics": {
+          "n": 60,
+          "mae": 1.2288721743432605,
+          "rmse": 1.6080225025030943,
+          "mape": 10.23487069006075,
+          "dir_acc": 46.666666666666664,
+          "mean_bias": 0.032219434257112815,
+          "med_ret": 0.0337513612304396,
+          "std_ret": 0.06215130062364499,
+          "extreme_pct": 0.0
+        },
+        "decisions": {
+          "total": 60,
+          "n_buy": 0,
+          "n_sell": 0,
+          "n_hold": 60,
+          "pct_buy": 0.0,
+          "pct_sell": 0.0,
+          "pct_hold": 100.0,
+          "buy_acc": 0.0,
+          "sell_acc": 0.0,
+          "active_acc": 0.0
+        }
+      }
+    }
+  }
+}

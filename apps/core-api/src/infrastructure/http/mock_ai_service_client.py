@@ -193,3 +193,16 @@ class MockAiServiceClient:
                 "best_case_value": starting_value,
             },
         )
+
+    async def get_model_monitoring(self, symbol: str) -> AiServiceResponse:
+        return AiServiceResponse(
+            status_code=200,
+            body={
+                "symbol": symbol.upper(),
+                "overall_health": "NORMAL",
+                "calibration": [],
+                "distribution_drift": [],
+                "alerts": [],
+            },
+        )
+
