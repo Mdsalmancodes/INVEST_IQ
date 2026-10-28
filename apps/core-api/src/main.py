@@ -76,6 +76,7 @@ from src.presentation.routers.auth_router import router as auth_router
 from src.presentation.routers.health_router import router as health_router
 from src.presentation.routers.market_data_router import router as market_data_router
 from src.presentation.routers.notification_router import router as notification_router
+from src.presentation.routers.news_router import router as news_router
 from src.presentation.routers.portfolio_router import router as portfolio_router
 from src.presentation.routers.realtime_router import router as realtime_router
 from src.presentation.routers.watchlist_router import router as watchlist_router
@@ -263,22 +264,15 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    app.add_middleware(SecurityHeadersMiddleware)
+    app.add_middleware(RateLimitMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_allowed_origins,
         allow_credentials=True,
-        # Phase 8 tightening: an explicit method/header allowlist rather
-        # than "*" — the API only ever needs these methods, and only ever
-        # reads Content-Type/Authorization from a cross-origin request
-        # (Authorization carries the bearer token; Content-Type is
-        # required for any JSON request body). allow_credentials=True
-        # requires an explicit (non-"*") origin list to be meaningful
-        # anyway per the CORS spec, which cors_allowed_origins already is.
-        allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "Authorization"],
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
-    app.add_middleware(SecurityHeadersMiddleware)
-    app.add_middleware(RateLimitMiddleware)
 
     app.include_router(health_router)
     app.include_router(auth_router)
@@ -287,6 +281,7 @@ def create_app() -> FastAPI:
     app.include_router(watchlist_router)
     app.include_router(alert_router)
     app.include_router(notification_router)
+    app.include_router(news_router)
     app.include_router(ai_proxy_router)
     app.include_router(realtime_router)
     from src.presentation.routers.predict_router import router as predict_router

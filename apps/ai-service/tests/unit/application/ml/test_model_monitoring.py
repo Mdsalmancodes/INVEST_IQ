@@ -356,7 +356,7 @@ class TestModelMonitoringService:
             monitoring_repository=repo,
             model_registry_repository=registry,
             prediction_run_repository=FakePredictionRunRepo(),
-            settings=Settings(monitoring_storage_path=str(tmp_path)),
+            settings=Settings(monitoring_storage_path=str(tmp_path), ml_max_model_staleness_days=7),
         )
 
         report = await service.evaluate_symbol("TEST.NS")

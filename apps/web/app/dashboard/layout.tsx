@@ -16,9 +16,11 @@ import { NotificationBell } from "../../features/notifications/components/Notifi
  * sleek dark-glass terminal navigation.
  */
 const NAV_ITEMS = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/markets", label: "Markets" },
+  { href: "/dashboard/ai", label: "AI Insights" },
   { href: "/dashboard/portfolios", label: "Portfolios" },
   { href: "/dashboard/watchlists", label: "Watchlists" },
-  { href: "/dashboard/ai", label: "AI Insights" },
   { href: "/dashboard/alerts", label: "Alerts" },
   { href: "/dashboard/notifications", label: "Notifications" },
 ] as const;

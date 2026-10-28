@@ -94,10 +94,10 @@ async def realtime_websocket(
     user_id = str(claims.user_id)
 
     subscriptions = await connection_manager.connect(user_id, websocket)
-    await websocket.send_json({"type": "connected", "userId": user_id})
-
-    heartbeat_task = asyncio.create_task(_send_heartbeats(websocket))
+    heartbeat_task: asyncio.Task[None] | None = None
     try:
+        await websocket.send_json({"type": "connected", "userId": user_id})
+        heartbeat_task = asyncio.create_task(_send_heartbeats(websocket))
         while True:
             message = await websocket.receive_json()
             await _handle_client_message(websocket, message, subscriptions)
@@ -108,7 +108,8 @@ async def realtime_websocket(
         # never take down the whole realtime router for other clients.
         logger.warning("realtime.connection_error", user_id=user_id, error=str(exc))
     finally:
-        heartbeat_task.cancel()
+        if heartbeat_task is not None:
+            heartbeat_task.cancel()
         await connection_manager.disconnect(user_id, websocket)
 
 

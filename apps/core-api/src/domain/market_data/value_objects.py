@@ -52,8 +52,23 @@ class Interval(str, Enum):
 
     @classmethod
     def from_string(cls, raw: str) -> Interval:
+        normalized = raw.strip().lower()
+        alias_map = {
+            "1m": "1min",
+            "1min": "1min",
+            "5m": "5min",
+            "5min": "5min",
+            "15m": "15min",
+            "15min": "15min",
+            "1h": "1h",
+            "60m": "1h",
+            "1d": "1d",
+            "1w": "1w",
+            "1wk": "1w",
+        }
+        target = alias_map.get(normalized, raw)
         try:
-            return cls(raw)
+            return cls(target)
         except ValueError as exc:
             raise InvalidIntervalError(f"Unknown interval: {raw!r}") from exc
 
@@ -97,6 +112,28 @@ class Price:
 
     def __le__(self, other: Price) -> bool:
         return self.amount <= other.amount
+
+
+@dataclass(frozen=True, slots=True)
+class PriceDelta:
+    """Represents a signed price movement or change (can be positive, zero, or negative)."""
+
+    amount: Decimal
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.amount, Decimal):
+            raise InvalidPriceError(
+                f"PriceDelta must be constructed from a Decimal, got {type(self.amount).__name__}"
+            )
+        quantized = self.amount.quantize(_QUANTIZE_UNIT, rounding=ROUND_HALF_UP)
+        object.__setattr__(self, "amount", quantized)
+
+    @property
+    def value(self) -> Decimal:
+        return self.amount
+
+    def __str__(self) -> str:
+        return str(self.amount)
 
     def __gt__(self, other: Price) -> bool:
         return self.amount > other.amount

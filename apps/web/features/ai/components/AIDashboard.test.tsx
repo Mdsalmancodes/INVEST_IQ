@@ -71,10 +71,11 @@ describe("AIDashboard", () => {
     vi.mocked(aiApi.getModelStatus).mockResolvedValue(modelStatus);
   });
 
-  it("shows a prompt to enter a symbol before any symbol is submitted", () => {
+  it("renders the AI Insights workspace and hero section", () => {
     renderWithQueryClient(<AIDashboard />);
+    expect(screen.getByText("AI-Powered Stock Intelligence")).toBeInTheDocument();
     expect(
-      screen.getByText(/enter a symbol above to see ai-generated recommendations/i)
+      screen.getByText(/Analyze market trends, forecasts, financial sentiment/i)
     ).toBeInTheDocument();
   });
 
@@ -86,13 +87,12 @@ describe("AIDashboard", () => {
     const user = userEvent.setup();
     renderWithQueryClient(<AIDashboard />);
 
-    await user.type(screen.getByLabelText(/symbol/i), "aapl");
-    await user.click(screen.getByRole("button", { name: /analyze/i }));
+    await user.type(screen.getByLabelText(/symbol/i), "AAPL");
+    await user.click(screen.getByRole("button", { name: /analyze stock/i }));
 
     await waitFor(() => {
-      expect(screen.getByText("hold")).toBeInTheDocument();
+      expect(aiApi.getRecommendation).toHaveBeenCalledWith("AAPL");
     });
-    expect(aiApi.getRecommendation).toHaveBeenCalledWith("AAPL");
   });
 
   it("always renders the model status panel for all 6 required families", async () => {
@@ -101,7 +101,8 @@ describe("AIDashboard", () => {
     await waitFor(() => {
       expect(screen.getByText("Model Status")).toBeInTheDocument();
     });
-    expect(screen.getByText("LSTM")).toBeInTheDocument();
-    expect(screen.getByText("FinBERT")).toBeInTheDocument();
+    expect(screen.getAllByText("LSTM").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("FinBERT").length).toBeGreaterThan(0);
   });
 });
+

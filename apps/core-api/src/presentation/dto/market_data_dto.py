@@ -16,6 +16,13 @@ class CurrentPriceResponse(BaseModel):
     previous_close: str | None
     source: str
     is_stale_fallback: bool
+    open: str | None = None
+    high: str | None = None
+    low: str | None = None
+    volume: int | None = None
+    daily_change: str | None = None
+    daily_change_pct: str | None = None
+    currency: str = "USD"
 
 
 class PricePointResponse(BaseModel):

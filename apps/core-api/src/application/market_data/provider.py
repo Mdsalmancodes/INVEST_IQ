@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Protocol
 
 from src.domain.market_data.value_objects import Interval, Price
@@ -41,6 +42,13 @@ class QuoteResult:
     previous_close: Price | None
     as_of: datetime
     source: str
+    open_price: Price | None = None
+    high_price: Price | None = None
+    low_price: Price | None = None
+    volume: int | None = None
+    daily_change: Price | None = None
+    daily_change_pct: Decimal | None = None
+    currency: str = "USD"
 
 
 @dataclass(frozen=True, slots=True)

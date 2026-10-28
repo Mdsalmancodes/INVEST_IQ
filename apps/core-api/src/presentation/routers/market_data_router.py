@@ -117,6 +117,13 @@ async def get_current_price(
         previous_close=str(result.previous_close.amount) if result.previous_close else None,
         source=result.source,
         is_stale_fallback=result.is_stale_fallback,
+        open=str(result.open_price.amount) if result.open_price else None,
+        high=str(result.high_price.amount) if result.high_price else None,
+        low=str(result.low_price.amount) if result.low_price else None,
+        volume=result.volume,
+        daily_change=str(result.daily_change.amount) if result.daily_change else None,
+        daily_change_pct=str(result.daily_change_pct) if result.daily_change_pct is not None else None,
+        currency=result.currency,
     )
 
 

@@ -17,7 +17,7 @@ import { NextResponse } from "next/server";
  * stays in-memory-only).
  */
 
-const CORE_API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8001";
+const CORE_API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 const REFRESH_TOKEN_COOKIE_NAME = "investiq_refresh_token";
 // Matches core-api's own jwt_refresh_token_ttl_days=30 default (src/config.py)
 // — the cookie's own expiry should not outlive the token it carries.

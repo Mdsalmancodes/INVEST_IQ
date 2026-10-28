@@ -7,20 +7,7 @@ export interface HoldingsTableProps {
   currency: string;
 }
 
-function formatMoney(value: string | null, currency: string): string {
-  if (value === null) return "—";
-
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-  }).format(Number.parseFloat(value));
-}
-
-function formatPercent(value: string | null): string {
-  if (value === null) return "—";
-
-  return `${Number.parseFloat(value).toFixed(2)}%`;
-}
+import { formatCurrency, formatPercentChange } from "../../../lib/currency";
 
 function gainColorClass(value: string | null): string {
   if (value === null) return "text-text-secondary";
@@ -136,15 +123,15 @@ export function HoldingsTable({
               </td>
 
               <td className="px-4 py-3 text-text-secondary">
-                {formatMoney(holding.average_buy_price, currency)}
+                {formatCurrency(holding.average_buy_price, currency)}
               </td>
 
               <td className="px-4 py-3 text-white font-bold">
-                {formatMoney(holding.current_price, currency)}
+                {formatCurrency(holding.current_price, currency)}
               </td>
 
               <td className="px-4 py-3 text-cyan-300 font-bold">
-                {formatMoney(holding.market_value, currency)}
+                {formatCurrency(holding.market_value, currency)}
               </td>
 
               <td
@@ -152,11 +139,11 @@ export function HoldingsTable({
                   holding.unrealized_gain
                 )}`}
               >
-                {formatMoney(holding.unrealized_gain, currency)}
+                {formatCurrency(holding.unrealized_gain, currency)}
               </td>
 
               <td className="px-4 py-3 text-text-primary">
-                {formatPercent(holding.allocation_pct)}
+                {formatPercentChange(holding.allocation_pct)}
               </td>
 
               <td
@@ -164,7 +151,7 @@ export function HoldingsTable({
                   holding.daily_gain
                 )}`}
               >
-                {formatMoney(holding.daily_gain, currency)}
+                {formatCurrency(holding.daily_gain, currency)}
               </td>
             </tr>
           ))}

@@ -1,29 +1,57 @@
 "use client";
 
 import { Card } from "@investiq/ui";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Loader2, Search, Sparkles, TrendingUp } from "lucide-react";
 
 import { useInstrumentSearch } from "../hooks/useMarketData";
-
 
 export interface StockSearchProps {
   onSelect: (symbolOrInstrument: string | { symbol?: string; [key: string]: unknown }) => void;
 }
 
+const POPULAR_SUGGESTIONS = [
+  { symbol: "AAPL", name: "Apple Inc.", exchange: "NASDAQ", isAiReady: true },
+  { symbol: "MSFT", name: "Microsoft Corporation", exchange: "NASDAQ", isAiReady: false },
+  { symbol: "NVDA", name: "NVIDIA Corporation", exchange: "NASDAQ", isAiReady: false },
+  { symbol: "AMZN", name: "Amazon.com Inc.", exchange: "NASDAQ", isAiReady: false },
+  { symbol: "GOOGL", name: "Alphabet Inc.", exchange: "NASDAQ", isAiReady: false },
+  { symbol: "TSLA", name: "Tesla Inc.", exchange: "NASDAQ", isAiReady: false },
+  { symbol: "JPM", name: "JPMorgan Chase & Co.", exchange: "NYSE", isAiReady: false },
+  { symbol: "RELIANCE.NS", name: "Reliance Industries", exchange: "NSE", isAiReady: true },
+  { symbol: "TCS.NS", name: "Tata Consultancy Services", exchange: "NSE", isAiReady: true },
+  { symbol: "INFY.NS", name: "Infosys Limited", exchange: "NSE", isAiReady: true },
+  { symbol: "HDFCBANK.NS", name: "HDFC Bank", exchange: "NSE", isAiReady: true },
+  { symbol: "ICICIBANK.NS", name: "ICICI Bank", exchange: "NSE", isAiReady: true },
+  { symbol: "SBIN.NS", name: "State Bank of India", exchange: "NSE", isAiReady: false },
+];
+
 /**
- * StockSearch — debounced instrument search backed by GET
- * /api/v1/instruments/search (per Document 4's frozen catalog entry;
- * added to the backend in this session since a search box has no
- * function without a search endpoint to call).
+ * StockSearch — debounced scalable stock search supporting US & Indian markets,
+ * provider-backed symbol discovery, popular picks, and AI capability tagging.
  */
 export function StockSearch({ onSelect }: StockSearchProps) {
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [isFocused, setIsFocused] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(inputValue), 300);
     return () => clearTimeout(timer);
   }, [inputValue]);
+
+  // Global Ctrl+K / Cmd+K listener
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const { data, isLoading, isError } = useInstrumentSearch(debouncedQuery);
 
@@ -32,56 +60,151 @@ export function StockSearch({ onSelect }: StockSearchProps) {
       ? (Array.isArray(data) ? data : data?.items ?? [])
       : [];
 
+  const showDropdown = debouncedQuery.length > 0 || (isFocused && inputValue.length === 0);
+
   return (
     <div className="relative w-full max-w-md">
       <label htmlFor="stock-search" className="sr-only">
         Search for a stock
       </label>
-      <input
-        id="stock-search"
-        aria-label="Search for a stock"
-        type="text"
-        placeholder="Search by symbol or name (e.g. AAPL)"
-        value={inputValue}
-        onChange={(e) => setInputValue(e.target.value)}
-        className="h-11 w-full rounded-md border border-primary-100 bg-surface px-3 text-text-primary"
-      />
-
-      {debouncedQuery.length > 0 && (
-        <Card className="absolute z-10 mt-1 w-full p-0">
-          {isLoading && (
-            <p className="p-3 text-sm text-text-secondary">Searching…</p>
+      <div className="relative flex items-center">
+        <input
+          ref={inputRef}
+          id="stock-search"
+          aria-label="Search for a stock"
+          type="text"
+          placeholder="Search by symbol or name (e.g. AAPL, NVDA, RELIANCE.NS)"
+          value={inputValue}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+          onChange={(e) => setInputValue(e.target.value)}
+          className="h-11 w-full rounded-lg border border-cyan-500/30 bg-[#061521] px-4 pr-16 text-sm text-text-primary placeholder:text-text-secondary/60 focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all shadow-[0_0_15px_rgba(0,240,255,0.06)]"
+        />
+        <div className="absolute right-3 flex items-center gap-1.5 pointer-events-none text-text-secondary/50">
+          {isLoading ? (
+            <Loader2 className="h-4 w-4 animate-spin text-cyan-400" />
+          ) : (
+            <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-cyan-500/20 bg-cyan-950/40 px-1.5 py-0.5 text-[10px] font-mono text-cyan-300">
+              Ctrl+K
+            </kbd>
           )}
+        </div>
+      </div>
 
-          {isError && (
-            <p className="p-3 text-sm text-danger">Search failed.</p>
-          )}
+      {showDropdown && (
+        <Card className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl border border-cyan-500/30 bg-[#04101A]/95 p-0 backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.8)]">
+          {debouncedQuery.length > 0 ? (
+            <>
+              {isLoading && (
+                <div className="flex items-center gap-2 p-3.5 text-xs text-text-secondary">
+                  <Loader2 className="h-4 w-4 animate-spin text-cyan-400" />
+                  <span>Searching global markets…</span>
+                </div>
+              )}
 
-          {!isLoading && instrumentsToShow.length === 0 && (
-            <p className="p-3 text-sm text-text-secondary">
-              No matching instruments found.
-            </p>
-          )}
+              {isError && (
+                <p className="p-3.5 text-xs text-red-400">Search failed. Check network connection.</p>
+              )}
 
-          {instrumentsToShow.length > 0 && (
-            <ul className="max-h-64 overflow-y-auto">
-              {instrumentsToShow.map((instrument) => (
-                <li key={instrument.symbol}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelect(instrument.symbol);
-                      setInputValue("");
-                      setDebouncedQuery("");
-                    }}
-                    className="flex w-full items-center justify-between px-3 py-2 hover:bg-primary-50"
-                  >
-                    <span className="font-semibold text-cyan-400">{instrument.symbol}</span>
-                    <span className="text-text-secondary text-xs">{instrument.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+              {!isLoading && instrumentsToShow.length === 0 && (
+                <div className="p-4 text-center">
+                  <p className="text-xs text-text-secondary">No matching instruments found.</p>
+                  <p className="mt-1 text-[11px] text-text-secondary/60">
+                    Try entering symbols like MSFT, NVDA, TSLA or RELIANCE.NS
+                  </p>
+                </div>
+              )}
+
+              {instrumentsToShow.length > 0 && (
+                <div>
+                  <div className="border-b border-cyan-500/10 px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-text-secondary/70">
+                    Search Results ({instrumentsToShow.length})
+                  </div>
+                  <ul className="max-h-64 overflow-y-auto divide-y divide-cyan-500/10">
+                    {instrumentsToShow.map((instrument) => (
+                      <li key={instrument.symbol}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelect(instrument.symbol);
+                            setInputValue("");
+                            setDebouncedQuery("");
+                            setIsFocused(false);
+                          }}
+                          className="flex w-full items-center justify-between px-3.5 py-2.5 hover:bg-cyan-500/10 transition-colors text-left group"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <TrendingUp className="h-4 w-4 text-cyan-400/70 group-hover:text-cyan-300 flex-shrink-0" />
+                            <div className="truncate">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-semibold text-cyan-300 group-hover:text-cyan-200">
+                                  {instrument.symbol}
+                                </span>
+                                <span className="rounded bg-cyan-950/60 px-1.5 py-0.2 text-[9px] font-mono text-cyan-400 border border-cyan-500/20">
+                                  {instrument.exchange}
+                                </span>
+                              </div>
+                              <span className="text-[11px] text-text-secondary truncate block">
+                                {instrument.name}
+                              </span>
+                            </div>
+                          </div>
+                          <span className="text-[10px] font-mono text-text-secondary/60 flex-shrink-0 ml-2">
+                            {instrument.currency || "USD"}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          ) : (
+            <div>
+              <div className="flex items-center justify-between border-b border-cyan-500/10 px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-text-secondary/70">
+                <span className="flex items-center gap-1">
+                  <Sparkles className="h-3 w-3 text-cyan-400" /> Popular Stocks
+                </span>
+                <span>US & Indian Markets</span>
+              </div>
+              <ul className="max-h-64 overflow-y-auto divide-y divide-cyan-500/10">
+                {POPULAR_SUGGESTIONS.map((stock) => (
+                  <li key={stock.symbol}>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        // onMouseDown fires before onBlur
+                        e.preventDefault();
+                        onSelect(stock.symbol);
+                        setInputValue("");
+                        setDebouncedQuery("");
+                        setIsFocused(false);
+                      }}
+                      className="flex w-full items-center justify-between px-3.5 py-2 hover:bg-cyan-500/10 transition-colors text-left group"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-xs text-cyan-300 group-hover:text-cyan-200">
+                          {stock.symbol}
+                        </span>
+                        <span className="text-[10px] text-text-secondary truncate max-w-[150px]">
+                          {stock.name}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {stock.isAiReady && (
+                          <span className="rounded bg-emerald-950/60 px-1 py-0.2 text-[8px] font-mono text-emerald-400 border border-emerald-500/30">
+                            AI READY
+                          </span>
+                        )}
+                        <span className="rounded bg-cyan-950/60 px-1.5 py-0.2 text-[9px] font-mono text-cyan-400 border border-cyan-500/20">
+                          {stock.exchange}
+                        </span>
+                      </div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </Card>
       )}

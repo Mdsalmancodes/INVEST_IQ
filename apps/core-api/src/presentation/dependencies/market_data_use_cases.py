@@ -4,7 +4,7 @@ src.presentation.dependencies.portfolio_use_cases's pattern.
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,17 +36,20 @@ from src.infrastructure.persistence.postgres.session import get_db_session
 from src.infrastructure.persistence.redis.clients import RedisClients, get_redis_clients
 
 
+from src.config import get_settings
+from src.infrastructure.market_data.providers.finnhub_provider import FinnhubProvider
+
+
 def get_provider_router() -> ProviderRouter:
-    # Per Document 5 §11.1: yfinance is dev-only, "never used in
-    # production." A production deployment would configure this with a
-    # paid provider (Polygon/Alpha Vantage with a real key) first,
-    # yfinance last or excluded entirely — this phase's DI wiring uses
-    # yfinance as the sole provider since no paid credentials exist in
-    # this environment (disclosed limitation, consistent with the
-    # AlphaVantageProvider/Celery task's own disclosed scope).
+    settings = get_settings()
     yfinance_provider = YFinanceProvider()
+    quote_providers: list[Any] = []
+    if settings.finnhub_api_key:
+        quote_providers.append(FinnhubProvider(settings.finnhub_api_key))
+    quote_providers.append(yfinance_provider)
+
     return ProviderRouter(
-        quote_providers=(yfinance_provider,),
+        quote_providers=tuple(quote_providers),
         historical_providers=(yfinance_provider,),
     )
 
@@ -109,3 +112,9 @@ def get_search_instruments_use_case(
     session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> SearchInstrumentsUseCase:
     return SearchInstrumentsUseCase(SqlAlchemyInstrumentRepository(session))
+
+
+def get_instrument_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> SqlAlchemyInstrumentRepository:
+    return SqlAlchemyInstrumentRepository(session)

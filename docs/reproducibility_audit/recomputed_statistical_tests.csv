@@ -1,0 +1,6 @@
+Asset,OOS Test Bars (N),Mean Daily Excess Return (Delta r %),Paired Student t-stat,Paired t-test p-value,Newey-West HAC t-stat (5 lags),Newey-West HAC p-value,Wilcoxon Signed-Rank p-value,Diebold-Mariano Forecast Loss Stat (Brier),Diebold-Mariano Forecast Loss p-value,Model Brier Score,Naive Base-Rate Brier Score,Statistically Significant Excess Return (alpha=0.05),Econometric Conclusion
+RELIANCE.NS,300,-0.0337,-0.475,0.6351,-0.4516,0.6519,0.9756,-0.5709,0.5685,0.2509,0.2495,NO,Statistically indistinguishable from B&H
+TCS.NS,300,0.1185,1.1765,0.2403,1.0293,0.3042,0.0916,-0.8894,0.3745,0.2479,0.2456,NO,Statistically indistinguishable from B&H (p=0.304); capital preservation not rejected
+INFY.NS,300,0.0194,0.219,0.8268,0.2358,0.8137,0.7455,-1.597,0.1113,0.2538,0.2446,NO,Statistically indistinguishable from B&H
+HDFCBANK.NS,300,-0.1162,-1.9304,0.0545,-2.0246,0.0438,0.0898,-1.5375,0.1252,0.2537,0.2441,YES (Underperformed),Statistically significant underperformance vs B&H (p=0.044)
+ICICIBANK.NS,300,-0.0066,-0.1081,0.914,-0.1204,0.9042,0.8392,-1.8793,0.0612,0.2591,0.2475,NO,Statistically indistinguishable from B&H

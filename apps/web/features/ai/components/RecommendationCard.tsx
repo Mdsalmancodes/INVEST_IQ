@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { aiKeys, useRecommendation } from "../hooks/useAi";
 import { ConfidenceIndicator } from "./ConfidenceIndicator";
 import { ShapExplanationPanel } from "./ShapExplanationPanel";
+import { formatCurrency, resolveCurrency } from "../../../lib/currency";
 import { useRealtimeConnection } from "../../realtime/hooks/useRealtimeConnection";
 
 export interface RecommendationCardProps {
@@ -18,10 +19,6 @@ const VERDICT_STYLES: Record<string, string> = {
   sell: "bg-danger/10 text-danger border-danger/40",
   hold: "bg-warning/10 text-warning border-warning/40",
 };
-
-function formatMoney(value: number): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
-}
 
 const DATA_QUALITY_LABELS: Record<string, string> = {
   full: "Full ensemble",
@@ -103,7 +100,7 @@ export function RecommendationCard({ symbol }: RecommendationCardProps) {
           <div className="text-right">
             <p className="text-sm text-text-secondary">Price forecast (next day)</p>
             <p className="text-2xl font-semibold text-text-primary">
-              {formatMoney(data.price_forecast)}
+              {formatCurrency(data.price_forecast, resolveCurrency(data.symbol))}
             </p>
           </div>
         </div>
@@ -113,12 +110,14 @@ export function RecommendationCard({ symbol }: RecommendationCardProps) {
         <div className="grid grid-cols-3 gap-4 text-sm">
           <div>
             <p className="text-text-secondary">7-Day Forecast</p>
-            <p className="font-medium text-text-primary">{formatMoney(data.price_forecast_7d)}</p>
+            <p className="font-medium text-text-primary">
+              {formatCurrency(data.price_forecast_7d, resolveCurrency(data.symbol))}
+            </p>
           </div>
           <div>
             <p className="text-text-secondary">30-Day Forecast</p>
             <p className="font-medium text-text-primary">
-              {formatMoney(data.price_forecast_30d)}
+              {formatCurrency(data.price_forecast_30d, resolveCurrency(data.symbol))}
             </p>
           </div>
           <div>

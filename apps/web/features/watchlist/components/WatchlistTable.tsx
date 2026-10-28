@@ -14,17 +14,12 @@ export interface WatchlistTableProps {
   watchlistId: string;
 }
 
-function formatMoney(value: string | null): string {
-  if (value === null) return "—";
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
-    Number.parseFloat(value)
-  );
-}
-
-function formatPercent(value: string | null): string {
-  if (value === null) return "—";
-  return `${Number.parseFloat(value).toFixed(2)}%`;
-}
+import {
+  formatCurrency,
+  formatPercentChange,
+  formatPriceChange,
+  resolveCurrency,
+} from "../../../lib/currency";
 
 function gainColorClass(value: string | null): string {
   if (value === null) return "text-text-secondary";
@@ -150,31 +145,37 @@ export function WatchlistTable({ watchlistId }: WatchlistTableProps) {
         <tbody>
           {sortedItems.map((item) => {
             const quote = item.quote;
+            const displaySymbol = item.symbol || null;
+            const itemCurrency = resolveCurrency(displaySymbol);
+
             return (
-              <tr key={item.id} className="border-b border-primary-50 last:border-0">
+              <tr key={item.id} className="border-b border-primary-50 last:border-0 hover:bg-surface-elevated/40 transition-colors">
                 <td className="px-4 py-3 font-medium text-text-primary">
-                  {item.symbol ? (
-                    <Link href={`/markets/${item.symbol}`} className="hover:underline">
-                      {item.symbol}
+                  {displaySymbol ? (
+                    <Link href={`/markets/${displaySymbol}`} className="hover:underline inline-flex items-center gap-1.5">
+                      <span className="font-semibold">{displaySymbol}</span>
+                      <span className="text-[10px] font-sans px-1.5 py-0.5 rounded bg-primary-50 text-text-secondary border border-primary-100/50">
+                        {itemCurrency}
+                      </span>
                     </Link>
                   ) : (
-                    item.instrument_id
+                    <span className="text-text-tertiary text-xs">Tracking item…</span>
                   )}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-3 font-medium">
                   {quote?.error ? (
-                    <span role="alert" className="text-danger">
+                    <span role="alert" className="text-danger text-xs">
                       {quote.error}
                     </span>
                   ) : (
-                    formatMoney(quote?.price ?? null)
+                    formatCurrency(quote?.price ?? null, itemCurrency)
                   )}
                 </td>
-                <td className={`px-4 py-3 ${gainColorClass(quote?.daily_change ?? null)}`}>
-                  {formatMoney(quote?.daily_change ?? null)}
+                <td className={`px-4 py-3 font-medium ${gainColorClass(quote?.daily_change ?? null)}`}>
+                  {formatPriceChange(quote?.daily_change ?? null, itemCurrency)}
                 </td>
-                <td className={`px-4 py-3 ${gainColorClass(quote?.daily_change_pct ?? null)}`}>
-                  {formatPercent(quote?.daily_change_pct ?? null)}
+                <td className={`px-4 py-3 font-medium ${gainColorClass(quote?.daily_change_pct ?? null)}`}>
+                  {formatPercentChange(quote?.daily_change_pct ?? null)}
                 </td>
                 <td className="px-4 py-3 text-text-secondary">
                   {quote?.is_delayed ? "Delayed" : "Live"}

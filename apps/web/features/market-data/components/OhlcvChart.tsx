@@ -26,13 +26,30 @@ export interface OhlcvChartProps {
 }
 
 function toChartData(bars: OhlcvBarPoint[]): CandlestickData<Time>[] {
-  return bars.map((bar) => ({
-    time: (new Date(bar.bar_time).getTime() / 1000) as UTCTimestamp,
+  const points = bars.map((bar) => ({
+    time: Math.floor(new Date(bar.bar_time).getTime() / 1000) as UTCTimestamp,
     open: Number.parseFloat(bar.open),
     high: Number.parseFloat(bar.high),
     low: Number.parseFloat(bar.low),
     close: Number.parseFloat(bar.close),
   }));
+
+  // lightweight-charts requires strictly ascending order with no duplicate timestamps
+  points.sort((a, b) => (a.time as number) - (b.time as number));
+  const deduplicated: CandlestickData<Time>[] = [];
+  for (const pt of points) {
+    const last = deduplicated[deduplicated.length - 1];
+    if (
+      !Number.isNaN(pt.open) &&
+      !Number.isNaN(pt.high) &&
+      !Number.isNaN(pt.low) &&
+      !Number.isNaN(pt.close) &&
+      (!last || last.time !== pt.time)
+    ) {
+      deduplicated.push(pt);
+    }
+  }
+  return deduplicated;
 }
 
 /**

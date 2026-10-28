@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from decimal import Decimal
+
 from src.application.market_data.instrument_resolution import get_instrument_by_symbol_or_raise
 from src.application.market_data.provider_router import ProviderRouter
 from src.domain.market_data.exceptions import NoQuoteAvailableError
@@ -25,6 +27,13 @@ class CurrentPriceResult:
     previous_close: Price | None
     source: str
     is_stale_fallback: bool  # True if served from the last closed bar, not a live quote
+    open_price: Price | None = None
+    high_price: Price | None = None
+    low_price: Price | None = None
+    volume: int | None = None
+    daily_change: Price | None = None
+    daily_change_pct: Decimal | None = None
+    currency: str = "USD"
 
 
 class GetCurrentPriceUseCase:
@@ -51,6 +60,13 @@ class GetCurrentPriceUseCase:
                 previous_close=cached.previous_close,
                 source=cached.source,
                 is_stale_fallback=False,
+                open_price=cached.open_price,
+                high_price=cached.high_price,
+                low_price=cached.low_price,
+                volume=cached.volume,
+                daily_change=cached.daily_change,
+                daily_change_pct=cached.daily_change_pct,
+                currency=cached.currency,
             )
 
         try:
@@ -62,6 +78,13 @@ class GetCurrentPriceUseCase:
                 previous_close=quote.previous_close,
                 source=quote.source,
                 is_stale_fallback=False,
+                open_price=quote.open_price,
+                high_price=quote.high_price,
+                low_price=quote.low_price,
+                volume=quote.volume,
+                daily_change=quote.daily_change,
+                daily_change_pct=quote.daily_change_pct,
+                currency=quote.currency,
             )
         except Exception:  # noqa: BLE001 - deliberately broad: any provider
             # failure (including AllProvidersFailedError) falls back to the

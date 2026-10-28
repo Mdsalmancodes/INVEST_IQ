@@ -1,8 +1,6 @@
 /**
- * Typed API client for market_data endpoints — follows lib/portfolio-api.ts's
- * pattern, but UNAUTHENTICATED (no bearer token) since these endpoints are
- * public reference data per the backend's disclosed design decision
- * (src/presentation/routers/market_data_router.py's module docstring).
+ * Typed API client for market_data and news endpoints.
+ * Public reference data endpoints that require no user token.
  */
 
 import { buildQueryString, publicRequest } from "./api-client-helpers";
@@ -13,6 +11,13 @@ export interface CurrentPriceResponse {
   previous_close: string | null;
   source: string;
   is_stale_fallback: boolean;
+  open?: string | null;
+  high?: string | null;
+  low?: string | null;
+  volume?: number | null;
+  daily_change?: string | null;
+  daily_change_pct?: string | null;
+  currency?: string;
 }
 
 export interface PricePointResponse {
@@ -79,6 +84,43 @@ export interface InstrumentSearchResponse {
   items: InstrumentSearchResult[];
 }
 
+export interface NewsArticleItem {
+  id: string;
+  headline: string;
+  summary: string;
+  source: string;
+  url: string;
+  published_at: string;
+  category: string;
+  image_url: string | null;
+  symbols: string[];
+}
+
+export interface NewsListResponse {
+  items: NewsArticleItem[];
+  symbol: string | null;
+  total: number;
+}
+
+export interface ArticleSentimentItem {
+  headline: string;
+  sentiment: string;
+  confidence: number;
+  source: string;
+  published_at: string;
+}
+
+export interface NewsSentimentResponse {
+  symbol: string;
+  sentiment_score: number;
+  verdict: string;
+  confidence: number;
+  articles_analyzed_count: number;
+  time_period: string;
+  articles: ArticleSentimentItem[];
+  sentiment_scale: string;
+}
+
 export const marketDataApi = {
   getCurrentPrice: (symbol: string) =>
     publicRequest<CurrentPriceResponse>(`/api/v1/instruments/${symbol}/quote`),
@@ -91,7 +133,10 @@ export const marketDataApi = {
       `/api/v1/instruments/${symbol}/prices${buildQueryString(params)}`
     ),
 
-  getOhlcvBars: (symbol: string, params: { interval?: string; start?: string; end?: string } = {}) =>
+  getOhlcvBars: (
+    symbol: string,
+    params: { interval?: string; start?: string; end?: string } = {}
+  ) =>
     publicRequest<OhlcvBarsResponse>(
       `/api/v1/instruments/${symbol}/bars${buildQueryString(params)}`
     ),
@@ -107,4 +152,15 @@ export const marketDataApi = {
     publicRequest<InstrumentSearchResponse>(
       `/api/v1/instruments/search${buildQueryString({ q: query, limit: String(limit) })}`
     ),
+
+  getGeneralNews: (limit = 15) =>
+    publicRequest<NewsListResponse>(`/api/v1/news${buildQueryString({ limit: String(limit) })}`),
+
+  getCompanyNews: (symbol: string, limit = 15) =>
+    publicRequest<NewsListResponse>(
+      `/api/v1/news/${symbol}${buildQueryString({ limit: String(limit) })}`
+    ),
+
+  getNewsSentiment: (symbol: string) =>
+    publicRequest<NewsSentimentResponse>(`/api/v1/news/${symbol}/sentiment`),
 };

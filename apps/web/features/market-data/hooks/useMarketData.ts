@@ -75,3 +75,31 @@ export function useInstrumentSearch(query: string) {
     enabled: query.trim().length > 0,
   });
 }
+
+export function useGeneralNews(limit = 15) {
+  return useQuery({
+    queryKey: ["news", "general", limit],
+    queryFn: () => marketDataApi.getGeneralNews(limit),
+    staleTime: 60_000,
+    refetchInterval: 120_000,
+  });
+}
+
+export function useCompanyNews(symbol: string | undefined, limit = 15) {
+  return useQuery({
+    queryKey: ["news", "company", symbol, limit],
+    queryFn: () => marketDataApi.getCompanyNews(symbol as string, limit),
+    enabled: Boolean(symbol && symbol.length > 0),
+    staleTime: 60_000,
+    refetchInterval: 120_000,
+  });
+}
+
+export function useNewsSentiment(symbol: string | undefined) {
+  return useQuery({
+    queryKey: ["news", "sentiment", symbol],
+    queryFn: () => marketDataApi.getNewsSentiment(symbol as string),
+    enabled: Boolean(symbol && symbol.length > 0),
+    staleTime: 120_000,
+  });
+}

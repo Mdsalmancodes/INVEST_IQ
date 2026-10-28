@@ -15,7 +15,7 @@ import { NextResponse } from "next/server";
  * token is returned in the JSON body.
  */
 
-const CORE_API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8001";
+const CORE_API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 const REFRESH_TOKEN_COOKIE_NAME = "investiq_refresh_token";
 const REFRESH_TOKEN_COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 

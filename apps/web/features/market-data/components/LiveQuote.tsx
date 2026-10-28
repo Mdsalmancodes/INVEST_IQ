@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Card } from "@investiq/ui";
 import { quoteTickSchema } from "@investiq/validation";
 import { useEffect } from "react";
+import { TrendingDown, TrendingUp } from "lucide-react";
 
 import { marketDataKeys } from "../hooks/useMarketData";
 import { useCurrentPrice } from "../hooks/useMarketData";
@@ -15,40 +16,19 @@ export interface LiveQuoteProps {
   symbol: string;
 }
 
-function formatMoney(value: string): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
-    Number.parseFloat(value)
-  );
-}
+import { formatCurrency, resolveCurrency } from "../../../lib/currency";
 
 function gainColorClass(price: string, previousClose: string | null): string {
   if (previousClose === null) return "text-text-primary";
   const delta = Number.parseFloat(price) - Number.parseFloat(previousClose);
-  if (delta > 0) return "text-success";
-  if (delta < 0) return "text-danger";
+  if (delta > 0) return "text-emerald-400";
+  if (delta < 0) return "text-red-400";
   return "text-text-primary";
 }
 
 /**
- * LiveQuote — the current-price ticker. Initial load + fallback polling
- * via useCurrentPrice's existing 30s refetchInterval (Phase 4/5,
- * UNMODIFIED — this component works identically with the WebSocket
- * entirely offline, just without the added instant updates below).
- *
- * Phase 9 ADDITIVE ENHANCEMENT: subscribes to `quote:{symbol}` over the
- * shared WebSocket connection (useRealtimeConnection, Task 11) and
- * patches the SAME TanStack Query cache entry useCurrentPrice reads from
- * (marketDataKeys.quote(symbol)) whenever a fresh tick arrives —
- * MarketDataStreamingService's own quote_channel payload shape
- * (apps/core-api/src/infrastructure/realtime/market_data_streaming_service.py's
- * _tick_to_payload) is deliberately a superset of CurrentPriceResponse's
- * fields, so this is a compatible in-place cache patch, not a shape
- * mismatch. This keeps TanStack Query the single source of truth other
- * consumers of this same query key also read from, rather than
- * introducing a second, parallel piece of local state.
- *
- * The price display uses AnimatedNumber (Task 12's animation primitive)
- * so a live tick transitions smoothly rather than snapping instantly.
+ * LiveQuote — real-time quote ticker with animated number updates, WebSocket subscription,
+ * daily price changes, opening, high/low range, and currency-aware formatting.
  */
 export function LiveQuote({ symbol }: LiveQuoteProps) {
   const { data, isLoading, isError, error } = useCurrentPrice(symbol);
@@ -67,6 +47,13 @@ export function LiveQuote({ symbol }: LiveQuoteProps) {
         previous_close: tick.previous_close,
         source: previous?.source ?? "realtime",
         is_stale_fallback: tick.is_stale_fallback,
+        open: previous?.open,
+        high: previous?.high,
+        low: previous?.low,
+        volume: previous?.volume,
+        daily_change: previous?.daily_change,
+        daily_change_pct: previous?.daily_change_pct,
+        currency: previous?.currency,
       }));
     });
   }, [symbol, subscribe, queryClient]);
@@ -76,7 +63,7 @@ export function LiveQuote({ symbol }: LiveQuoteProps) {
       <Card
         role="status"
         aria-live="polite"
-        className="flex h-20 items-center justify-center animate-pulse bg-primary-50"
+        className="flex h-24 items-center justify-center animate-pulse bg-primary-50 border-cyan-500/10"
       >
         <span className="sr-only">Loading quote…</span>
       </Card>
@@ -93,26 +80,63 @@ export function LiveQuote({ symbol }: LiveQuoteProps) {
 
   if (!data) return null;
 
+  const currency = data.currency || (symbol.endsWith(".NS") || symbol.endsWith(".BO") ? "INR" : "USD");
   const priceValue = Number.parseFloat(data.price);
+  const delta = data.previous_close
+    ? priceValue - Number.parseFloat(data.previous_close)
+    : null;
+  const deltaPct = data.previous_close && Number.parseFloat(data.previous_close) > 0
+    ? (delta! / Number.parseFloat(data.previous_close)) * 100
+    : null;
 
   return (
-    <Card className="flex items-center justify-between">
-      <div>
-        <p className="text-sm font-medium text-text-secondary">{data.symbol}</p>
-        <AnimatedNumber
-          value={priceValue}
-          format={(n) => formatMoney(n.toString())}
-          className={`text-2xl font-semibold ${gainColorClass(data.price, data.previous_close)}`}
-        />
-      </div>
-      <div className="text-right text-sm text-text-secondary">
-        {data.previous_close && (
-          <p>Prev. close: {formatMoney(data.previous_close)}</p>
-        )}
-        <p>
-          Source: {data.source}
-          {data.is_stale_fallback && " (delayed)"}
-        </p>
+    <Card className="rounded-2xl border border-cyan-500/25 bg-[#030C16]/90 p-5 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <p className="text-base font-bold text-text-primary tracking-wide">{data.symbol}</p>
+            <span className="rounded bg-cyan-950/80 px-2 py-0.5 text-[10px] font-mono text-cyan-300 border border-cyan-500/30">
+              {currency}
+            </span>
+          </div>
+
+          <div className="flex items-baseline gap-3">
+            <AnimatedNumber
+              value={priceValue}
+              format={(n) => formatCurrency(n, currency)}
+              className={`text-3xl font-black font-mono tracking-tight ${gainColorClass(data.price, data.previous_close)}`}
+            />
+
+            {delta !== null && (
+              <div
+                className={`flex items-center gap-1 text-xs font-mono font-bold px-2 py-0.5 rounded ${
+                  delta >= 0 ? "text-emerald-400 bg-emerald-950/40" : "text-red-400 bg-red-950/40"
+                }`}
+              >
+                {delta >= 0 ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
+                <span>
+                  {delta >= 0 ? "+" : ""}
+                  {delta.toFixed(2)} ({deltaPct !== null ? `${deltaPct >= 0 ? "+" : ""}${deltaPct.toFixed(2)}%` : ""})
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="text-right text-xs text-text-secondary space-y-1">
+          {data.previous_close && (
+            <p className="font-mono">Prev. close: {formatCurrency(data.previous_close, currency)}</p>
+          )}
+          <div className="flex items-center justify-end gap-3 text-[11px] font-mono text-text-secondary/70">
+            {data.open && <span>Open: {formatCurrency(data.open, currency)}</span>}
+            {data.high && <span>H: {formatCurrency(data.high, currency)}</span>}
+            {data.low && <span>L: {formatCurrency(data.low, currency)}</span>}
+          </div>
+          <p className="text-[10px] font-mono text-text-secondary/60">
+            Source: {data.source}
+            {data.is_stale_fallback && " (delayed)"}
+          </p>
+        </div>
       </div>
     </Card>
   );

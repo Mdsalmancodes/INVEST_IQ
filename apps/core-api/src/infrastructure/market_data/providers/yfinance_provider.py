@@ -23,7 +23,7 @@ import yfinance as yf
 
 from src.application.market_data.provider import BarResult, QuoteResult
 from src.domain.market_data.exceptions import NoQuoteAvailableError
-from src.domain.market_data.value_objects import Interval, Price
+from src.domain.market_data.value_objects import Interval, Price, PriceDelta
 
 
 # ========================================================================
@@ -103,15 +103,33 @@ class YFinanceProvider:
 
         ticker = yf.Ticker(symbol)
 
-        fast_info = ticker.fast_info
-
-        last_price = fast_info.get("lastPrice")
-        previous_close = fast_info.get("previousClose")
+        try:
+            fast_info = ticker.fast_info
+            last_price = fast_info.get("lastPrice")
+            previous_close = fast_info.get("previousClose")
+        except Exception as exc:
+            raise NoQuoteAvailableError(
+                f"yfinance returned no valid quote data for symbol {symbol!r}: {exc}"
+            ) from exc
 
         if last_price is None:
             raise NoQuoteAvailableError(
                 f"yfinance returned no lastPrice for symbol {symbol!r}"
             )
+
+        open_price = fast_info.get("open")
+        day_high = fast_info.get("dayHigh")
+        day_low = fast_info.get("dayLow")
+        last_volume = fast_info.get("lastVolume")
+        currency = fast_info.get("currency") or ("INR" if symbol.endswith(".NS") or symbol.endswith(".BO") else "USD")
+
+        daily_change_price = None
+        daily_change_pct = None
+        if previous_close is not None and float(previous_close) > 0:
+            change_val = float(last_price) - float(previous_close)
+            daily_change_price = PriceDelta(Decimal(str(change_val)))
+            pct_val = (change_val / float(previous_close)) * 100.0
+            daily_change_pct = Decimal(str(round(pct_val, 4)))
 
         return QuoteResult(
             symbol=symbol,
@@ -123,6 +141,13 @@ class YFinanceProvider:
             ),
             as_of=datetime.now(UTC),
             source=self.name,
+            open_price=_float_to_price(float(open_price)) if open_price is not None else None,
+            high_price=_float_to_price(float(day_high)) if day_high is not None else None,
+            low_price=_float_to_price(float(day_low)) if day_low is not None else None,
+            volume=int(last_volume) if last_volume is not None else None,
+            daily_change=daily_change_price,
+            daily_change_pct=daily_change_pct,
+            currency=currency,
         )
 
     # ====================================================================

@@ -95,7 +95,10 @@ def get_update_watchlist_item_use_case(
 def get_ensure_default_watchlist_use_case(
     session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> EnsureDefaultWatchlistUseCase:
-    return EnsureDefaultWatchlistUseCase(SqlAlchemyWatchlistRepository(session))
+    return EnsureDefaultWatchlistUseCase(
+        SqlAlchemyWatchlistRepository(session),
+        SqlAlchemyInstrumentRepository(session),
+    )
 
 
 def get_watchlist_enrichment_service(

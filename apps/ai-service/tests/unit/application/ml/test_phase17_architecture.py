@@ -97,9 +97,18 @@ def test_two_layer_decision_filter():
     assert sell_vetoed is False
 
 
+def _get_repo_root() -> Path:
+    candidates = [Path.cwd(), *Path.cwd().parents, *Path(__file__).resolve().parents]
+    for p in candidates:
+        if (p / "data" / "research").exists():
+            return p
+    return Path(".")
+
+
 def test_phase17_research_artifacts_exist():
     """Verify Phase 17 research artifacts exist and are strictly isolated in data/research/phase17/."""
-    out_dir = Path("data/research/phase17")
+    repo_root = _get_repo_root()
+    out_dir = repo_root / "data" / "research" / "phase17"
     json_path = out_dir / "investigation_results.json"
     csv_path = out_dir / "final_comparison_table.csv"
     md_path = out_dir / "summary_tables.md"
@@ -121,15 +130,15 @@ def test_phase17_research_artifacts_exist():
 
 def test_production_safety_immutability():
     """Verify that production calibrators, model registry, and DecisionEngine remain unmodified."""
-    # Confirm Phase 14 summary is intact
-    p14_path = Path("data/phase14_remediation_summary.json")
+    repo_root = _get_repo_root()
+    p14_path = repo_root / "data" / "phase14_remediation_summary.json"
     assert p14_path.exists()
     with open(p14_path, encoding="utf-8") as f:
         p14 = json.load(f)
     assert len(p14) == 5
 
     for sym, entry in p14.items():
-        assert Path(entry["artifact_paths"]["rf"]).exists()
-        assert Path(entry["artifact_paths"]["xgb"]).exists()
-        assert Path(entry["artifact_paths"]["lstm"]).exists()
-        assert Path(entry["artifact_paths"]["arima"]).exists()
+        assert (repo_root / entry["artifact_paths"]["rf"]).exists()
+        assert (repo_root / entry["artifact_paths"]["xgb"]).exists()
+        assert (repo_root / entry["artifact_paths"]["lstm"]).exists()
+        assert (repo_root / entry["artifact_paths"]["arima"]).exists()

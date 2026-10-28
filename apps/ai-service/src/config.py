@@ -173,7 +173,7 @@ class Settings(BaseSettings):
             -> ModelVersion JSON metadata
     """
 
-    ml_max_model_staleness_days: int = 7
+    ml_max_model_staleness_days: int = 90
 
     """Maximum allowable staleness in calendar days between a model's
     training_data_range_end and the latest available market data bar.

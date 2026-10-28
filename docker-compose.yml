@@ -11,16 +11,19 @@ services:
     env_file:
       - ./apps/core-api/.env
     depends_on:
-      - redis
-      - postgres
-      - ai-service
+      redis:
+        condition: service_started
+      postgres:
+        condition: service_started
+      ai-service:
+        condition: service_healthy
     volumes:
       - ./apps/core-api/src:/app/src
       - ./data:/app/data
     command: >
       bash -c "
       python -m alembic upgrade head &&
-      python -m uvicorn src.main:app --host 0.0.0.0 --port 8000
+      python -m uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
       "
 
   ai-service:
@@ -32,11 +35,19 @@ services:
       - "8001:8001"
     env_file:
       - ./apps/ai-service/.env
+    environment:
+      - ML_MAX_MODEL_STALENESS_DAYS=90
     volumes:
       - ./apps/ai-service/src:/app/src
       - ./apps/ai-service/tests:/app/tests
       - ./data:/app/data   # ✅ CRITICAL (persistent storage)
-    command: python -m uvicorn src.main:app --host 0.0.0.0 --port 8001
+    command: python -m uvicorn src.main:app --host 0.0.0.0 --port 8001 --reload
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8001/health')\" || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
 
   redis:
     image: redis:7

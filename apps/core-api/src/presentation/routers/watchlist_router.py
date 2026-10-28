@@ -52,6 +52,8 @@ from src.domain.watchlist.exceptions import WatchlistDomainError
 from src.domain.watchlist.repositories import SortDirection, WatchlistSortField
 from src.domain.watchlist.value_objects import WatchlistId, WatchlistItemId
 from src.presentation.dependencies.auth import CurrentUser, get_current_user
+from src.domain.market_data.repositories import InstrumentRepository
+from src.presentation.dependencies.market_data_use_cases import get_instrument_repository
 from src.presentation.dependencies.watchlist_use_cases import (
     get_add_watchlist_item_use_case,
     get_create_watchlist_use_case,
@@ -294,6 +296,7 @@ async def update_watchlist_item(
     body: UpdateWatchlistItemRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     use_case: Annotated[UpdateWatchlistItemUseCase, Depends(get_update_watchlist_item_use_case)],
+    instrument_repo: Annotated[InstrumentRepository, Depends(get_instrument_repository)],
 ) -> WatchlistItemResponse:
     try:
         item = await use_case.execute(
@@ -308,10 +311,14 @@ async def update_watchlist_item(
     except WatchlistDomainError as exc:
         _raise_domain_exception_as_http(exc)
         raise
+
+    instrument = await instrument_repo.get_by_id(item.instrument_id)
+    symbol = instrument.symbol if instrument is not None else None
+
     return WatchlistItemResponse(
         id=str(item.id),
         instrument_id=str(item.instrument_id),
-        symbol=None,
+        symbol=symbol,
         position=item.position,
         is_pinned=item.is_pinned,
         added_at=item.added_at.isoformat(),

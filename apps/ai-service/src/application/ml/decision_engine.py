@@ -1362,6 +1362,9 @@ class DecisionEngine:
             overall_confidence = 0.0
             verdict = "hold"
             weighted_signal = 0.0
+            advisory_warnings.append(
+                "No active or fresh models produced signals. Defaulting to neutral HOLD."
+            )
         else:
             # Check available base weights
             total_consensus_weight = sum(

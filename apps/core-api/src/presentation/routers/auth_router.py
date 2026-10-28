@@ -89,6 +89,10 @@ def _client_ip(request: Request) -> str | None:
     return request.client.host if request.client is not None else None
 
 
+from src.application.watchlist.ensure_default_watchlist_use_case import EnsureDefaultWatchlistUseCase
+from src.presentation.dependencies.watchlist_use_cases import get_ensure_default_watchlist_use_case
+
+
 @router.post("/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED)
 async def register(
     body: RegisterRequest,
@@ -99,6 +103,10 @@ async def register(
     verification_use_case: Annotated[
         RequestEmailVerificationUseCaseType,
         Depends(get_request_email_verification_use_case),
+    ],
+    ensure_watchlist_use_case: Annotated[
+        EnsureDefaultWatchlistUseCase,
+        Depends(get_ensure_default_watchlist_use_case),
     ],
 ) -> RegisterResponse:
     try:
@@ -114,6 +122,12 @@ async def register(
         await verification_use_case.execute(
             RequestEmailVerificationCommand(body.email)
         )
+
+        # Initialize default watchlist with default stock (RELIANCE.NS)
+        try:
+            await ensure_watchlist_use_case.execute(str(result.user_id), default_symbol="RELIANCE.NS")
+        except Exception:
+            pass
 
     except AuthDomainError as exc:
         raise_as_http(exc)

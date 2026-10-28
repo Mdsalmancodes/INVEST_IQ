@@ -185,6 +185,9 @@ class Settings(BaseSettings):
     smtp_from_email: str | None = None
     smtp_from_name: str | None = None
 
+    # Finnhub API Key for real market quotes, news, and symbol discovery
+    finnhub_api_key: str = ""
+
 @lru_cache
 def get_settings() -> Settings:
     """Cached settings instance, resolved once per process.

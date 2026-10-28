@@ -110,9 +110,18 @@ def test_bootstrap_ci():
     assert ci_res["directional_accuracy_95ci"][0] <= ci_res["directional_accuracy_95ci"][1]
 
 
+def _get_repo_root() -> Path:
+    candidates = [Path.cwd(), *Path.cwd().parents, *Path(__file__).resolve().parents]
+    for p in candidates:
+        if (p / "data" / "research").exists():
+            return p
+    return Path(".")
+
+
 def test_phase18_data_and_shadow_artifacts_exist():
     """Verify all Phase 18 expanded datasets, shadow logs, and comparison tables exist."""
-    base_dir = Path("data/research/phase18")
+    repo_root = _get_repo_root()
+    base_dir = repo_root / "data" / "research" / "phase18"
     assert (base_dir / "data_quality_audit.json").exists()
     assert (base_dir / "investigation_results.json").exists()
     assert (base_dir / "final_comparison_table.csv").exists()
@@ -145,14 +154,15 @@ def test_phase18_data_and_shadow_artifacts_exist():
 
 def test_production_safety_invariants():
     """Verify that production calibrators, registry, and decision engine remain 100% untouched."""
-    p14_path = Path("data/phase14_remediation_summary.json")
+    repo_root = _get_repo_root()
+    p14_path = repo_root / "data" / "phase14_remediation_summary.json"
     assert p14_path.exists()
     with open(p14_path, encoding="utf-8") as f:
         p14 = json.load(f)
     assert len(p14) == 5
 
     for sym, entry in p14.items():
-        assert Path(entry["artifact_paths"]["rf"]).exists()
-        assert Path(entry["artifact_paths"]["xgb"]).exists()
-        assert Path(entry["artifact_paths"]["lstm"]).exists()
-        assert Path(entry["artifact_paths"]["arima"]).exists()
+        assert (repo_root / entry["artifact_paths"]["rf"]).exists()
+        assert (repo_root / entry["artifact_paths"]["xgb"]).exists()
+        assert (repo_root / entry["artifact_paths"]["lstm"]).exists()
+        assert (repo_root / entry["artifact_paths"]["arima"]).exists()
