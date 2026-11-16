@@ -406,6 +406,7 @@ async def predict(
             symbol=clean_symbol,
             news_texts=body.news_texts,
             lookback_days=body.lookback_days,
+            is_test=bool(getattr(body, "is_test", False)),
         )
 
         print(

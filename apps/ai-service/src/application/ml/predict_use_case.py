@@ -192,6 +192,7 @@ class PredictUseCase:
         symbol: str,
         news_texts: list[str] | None = None,
         lookback_days: int = 400,
+        is_test: bool = False,
     ):
         """
         Execute one complete live prediction.
@@ -822,6 +823,8 @@ class PredictUseCase:
                 explainability=(
                     recommendation.explainability
                 ),
+
+                is_test=is_test,
             )
         )
 

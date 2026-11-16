@@ -7,14 +7,9 @@ import { AIDashboard } from "../../../features/ai/components/AIDashboard";
 import { useAuthStore } from "../../../store/auth-store";
 
 /**
- * AI Insights dashboard — Phase 7 target. Client-side auth guard
- * matching app/dashboard/watchlists/page.tsx's exact pattern (redirects
- * to /login if there's no access token in memory) for consistency with
- * the rest of /dashboard/*'s navigation shell, even though the
- * underlying ai-service calls themselves are unauthenticated (disclosed
- * in docs/phase-7/known-issues.md) — this guard protects the page
- * *route* the same way every other dashboard page is protected, it does
- * not and cannot add authorization to ai-service's REST API itself.
+ * AI Insights dashboard — Full-Width Desktop Institutional Trading Terminal.
+ * Client-side auth guard protects the dashboard route while the content expands
+ * fluidly across 1366px, 1440px, 1728px, and 1920px+ ultra-wide viewports.
  */
 export default function AIInsightsPage() {
   const router = useRouter();
@@ -32,8 +27,8 @@ export default function AIInsightsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-8">
-      <div className="mx-auto max-w-5xl">
+    <main className="min-h-screen bg-[#020B12] px-4 sm:px-6 lg:px-8 py-6 w-full overflow-x-hidden">
+      <div className="mx-auto w-full max-w-[1920px]">
         <AIDashboard />
       </div>
     </main>

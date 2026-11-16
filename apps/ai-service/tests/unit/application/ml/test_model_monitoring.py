@@ -443,3 +443,90 @@ class TestModelMonitoringService:
         assert aligned[1]["c_t"] == 106.0
         assert aligned[1]["c_next"] == 108.0
         assert aligned[1]["actual_label"] == 1
+
+    def test_deduplication_prevents_inflating_sample_size(self, tmp_path: Path) -> None:
+        """
+        Verify that repeated inference calls on the same cutoff date / market bar
+        are deduplicated to exactly 1 authoritative record under the scoring policy.
+        """
+        import pandas as pd
+
+        service = ModelMonitoringService(
+            monitoring_repository=FileSystemMonitoringRepository(storage_root=tmp_path),
+            model_registry_repository=FakeRegistryRepo(),
+            prediction_run_repository=FakePredictionRunRepo(),
+        )
+
+        dates = [
+            datetime(2026, 9, 1, 10, 0, tzinfo=timezone.utc),
+            datetime(2026, 9, 2, 10, 0, tzinfo=timezone.utc),
+        ]
+        ohlcv = pd.DataFrame(
+            {
+                "bar_time": dates,
+                "open": [100.0, 105.0],
+                "high": [102.0, 107.0],
+                "low": [99.0, 104.0],
+                "close": [101.0, 106.0],
+                "volume": [1000, 1000],
+            }
+        )
+
+        # 5 repeated predictions on Day 0 with varying timestamps, test flags, and qualities
+        predictions = [
+            # Test run
+            {"timestamp": dates[0] + timedelta(minutes=1), "consensus_p": 0.40, "verdict": "SELL", "cal_probs": {}, "is_test": True, "data_quality": "full"},
+            # Degraded run
+            {"timestamp": dates[0] + timedelta(minutes=2), "consensus_p": 0.45, "verdict": "HOLD", "cal_probs": {}, "is_test": False, "data_quality": "degraded"},
+            # Partial run
+            {"timestamp": dates[0] + timedelta(minutes=5), "consensus_p": 0.52, "verdict": "HOLD", "cal_probs": {}, "is_test": False, "data_quality": "partialEnsemble"},
+            # Authoritative full operational run (latest timestamp + full quality)
+            {"timestamp": dates[0] + timedelta(minutes=10), "consensus_p": 0.70, "verdict": "BUY", "cal_probs": {}, "is_test": False, "data_quality": "full", "confidence": 0.85},
+            # Earlier full run
+            {"timestamp": dates[0] + timedelta(minutes=3), "consensus_p": 0.65, "verdict": "BUY", "cal_probs": {}, "is_test": False, "data_quality": "full", "confidence": 0.80},
+        ]
+
+        aligned = service._align_predictions_with_actuals(predictions, ohlcv)
+
+        # Exactly 1 deduplicated record must be returned for Day 0!
+        assert len(aligned) == 1
+        # Authoritative run must have been selected by scoring policy
+        assert aligned[0]["consensus_p"] == 0.70
+        assert aligned[0]["verdict"] == "BUY"
+        assert aligned[0]["data_quality"] == "full"
+
+    def test_separate_test_predictions_from_operational(self, tmp_path: Path) -> None:
+        """
+        Verify that test runs are excluded when loading operational prediction records.
+        """
+        jsonl_path = tmp_path / "TEST_STOCK.jsonl"
+        runs_dir = Path("./data/prediction_runs")
+        runs_dir.mkdir(parents=True, exist_ok=True)
+        test_file = runs_dir / "TEST_STOCK.jsonl"
+
+        try:
+            records = [
+                {"id": "op-1", "created_at": "2026-09-01T10:00:00Z", "explainability": {"reasoning": "Verdict 'BUY' P_consensus=0.65"}, "is_test": False},
+                {"id": "test-1", "created_at": "2026-09-01T10:05:00Z", "explainability": {"reasoning": "[TEST] Automated test run"}, "is_test": True},
+                {"id": "test-2", "created_at": "2026-09-01T10:10:00Z", "explainability": {"reasoning": "Verdict 'SELL' P_consensus=0.35"}, "run_type": "test"},
+                {"id": "op-2", "created_at": "2026-09-02T10:00:00Z", "explainability": {"reasoning": "Verdict 'HOLD' P_consensus=0.50"}, "is_test": False},
+            ]
+            test_file.write_text("\n".join(json.dumps(r) for r in records), encoding="utf-8")
+
+            service = ModelMonitoringService(
+                monitoring_repository=FileSystemMonitoringRepository(storage_root=tmp_path),
+                model_registry_repository=FakeRegistryRepo(),
+                prediction_run_repository=FakePredictionRunRepo(),
+            )
+
+            import asyncio
+            op_runs = asyncio.run(service._load_prediction_records("TEST_STOCK", include_tests=False))
+            all_runs = asyncio.run(service._load_prediction_records("TEST_STOCK", include_tests=True))
+
+            assert len(op_runs) == 2
+            assert op_runs[0]["id"] == "op-1"
+            assert op_runs[1]["id"] == "op-2"
+            assert len(all_runs) == 4
+        finally:
+            if test_file.exists():
+                test_file.unlink()

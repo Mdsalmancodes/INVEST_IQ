@@ -139,6 +139,7 @@ class PredictionRun:
     explainability: ExplainabilityPayload
     created_at: datetime
     actual_price: float | None = field(default=None)
+    is_test: bool = field(default=False)
 
     @classmethod
     def create(
@@ -149,6 +150,7 @@ class PredictionRun:
         ensemble_confidence: Confidence,
         data_quality: DataQuality,
         explainability: ExplainabilityPayload,
+        is_test: bool = False,
     ) -> PredictionRun:
 
         if not symbol or not symbol.strip():
@@ -170,6 +172,7 @@ class PredictionRun:
             data_quality=data_quality,
             explainability=explainability,
             created_at=datetime.now(UTC),
+            is_test=is_test,
         )
 
     def record_actual_price(

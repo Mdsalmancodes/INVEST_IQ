@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@investiq/ui"],
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+  transpilePackages: ["@investiq/ui", "motion"],
 
   ...(process.platform !== "win32" && {
     // Standalone output — minimal runtime image per Document 7 §17.3.

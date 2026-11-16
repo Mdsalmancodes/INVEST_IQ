@@ -43,11 +43,14 @@ export function NewsSentimentCard({ symbol }: NewsSentimentCardProps) {
     );
   }
 
-  const isBullish = data.verdict === "Bullish";
-  const isBearish = data.verdict === "Bearish";
+  const hasArticles = data.articles_analyzed_count > 0;
+  const isBullish = hasArticles && data.verdict === "Bullish";
+  const isBearish = hasArticles && data.verdict === "Bearish";
 
   // Calculate score bar percentage: from -1.0 (0%) to 0.0 (50%) to 1.0 (100%)
-  const percentage = Math.min(100, Math.max(0, ((data.sentiment_score + 1.0) / 2.0) * 100));
+  const percentage = hasArticles
+    ? Math.min(100, Math.max(0, ((data.sentiment_score + 1.0) / 2.0) * 100))
+    : 50;
 
   return (
     <Card className="overflow-hidden rounded-2xl border border-cyan-500/25 bg-[#030C16]/90 p-5 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.7)]">
@@ -65,14 +68,18 @@ export function NewsSentimentCard({ symbol }: NewsSentimentCardProps) {
               </span>
             </h3>
             <p className="text-[10px] font-mono text-text-secondary/70">
-              Evaluated over {data.articles_analyzed_count} recent verified articles
+              {hasArticles
+                ? `Evaluated over ${data.articles_analyzed_count} recent verified articles`
+                : "No recent articles analyzed · Insufficient news coverage"}
             </p>
           </div>
         </div>
 
         <div
           className={`flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-mono font-bold ${
-            isBullish
+            !hasArticles
+              ? "border-amber-500/40 bg-amber-950/40 text-amber-300"
+              : isBullish
               ? "border-emerald-500/40 bg-emerald-950/40 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.25)]"
               : isBearish
               ? "border-red-500/40 bg-red-950/40 text-red-300 shadow-[0_0_15px_rgba(239,68,68,0.25)]"
@@ -81,8 +88,8 @@ export function NewsSentimentCard({ symbol }: NewsSentimentCardProps) {
         >
           {isBullish && <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />}
           {isBearish && <TrendingDown className="h-3.5 w-3.5 text-red-400" />}
-          {!isBullish && !isBearish && <Sparkles className="h-3.5 w-3.5 text-cyan-400" />}
-          <span>{data.verdict.toUpperCase()}</span>
+          {(!isBullish && !isBearish) && <Sparkles className="h-3.5 w-3.5 text-cyan-400" />}
+          <span>{hasArticles ? data.verdict.toUpperCase() : "NO COVERAGE"}</span>
         </div>
       </div>
 
@@ -94,10 +101,20 @@ export function NewsSentimentCard({ symbol }: NewsSentimentCardProps) {
           </span>
           <span
             className={`text-lg font-mono font-black ${
-              isBullish ? "text-emerald-400" : isBearish ? "text-red-400" : "text-cyan-400"
+              !hasArticles
+                ? "text-amber-400"
+                : isBullish
+                ? "text-emerald-400"
+                : isBearish
+                ? "text-red-400"
+                : "text-cyan-400"
             }`}
           >
-            {data.sentiment_score > 0 ? `+${data.sentiment_score.toFixed(2)}` : data.sentiment_score.toFixed(2)}
+            {hasArticles
+              ? data.sentiment_score > 0
+                ? `+${data.sentiment_score.toFixed(2)}`
+                : data.sentiment_score.toFixed(2)
+              : "N/A"}
           </span>
         </div>
 

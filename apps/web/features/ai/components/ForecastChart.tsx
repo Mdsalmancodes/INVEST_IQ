@@ -1,6 +1,5 @@
 "use client";
 
-import { Card } from "@investiq/ui";
 import {
   ColorType,
   createChart,
@@ -12,17 +11,19 @@ import {
   type UTCTimestamp,
 } from "lightweight-charts";
 import { useEffect, useRef } from "react";
+import { TrendingUp } from "lucide-react";
 
 import type { MemberForecastResponse } from "../../../lib/ai-api";
 
 export interface ForecastChartProps {
   memberForecasts: MemberForecastResponse[];
+  excludedModels?: string[];
 }
 
 const SERIES_COLORS: Record<string, string> = {
-  lstm: "#6c3bff",
-  arima: "#10b981",
-  prophet: "#f59e0b",
+  lstm: "#00E5F0",    // Neon Cyan
+  arima: "#00DFA2",   // Emerald Bullish
+  prophet: "#FFBF47", // Amber Warning
 };
 
 function toChartData(
@@ -36,15 +37,10 @@ function toChartData(
 }
 
 /**
- * ForecastChart — compares LSTM/ARIMA/Prophet's Next-Day/7-Day/30-Day
- * price forecasts on one lightweight-charts line chart, per the
- * founder's explicit "Compare its prediction with LSTM"/"Long-term
- * Forecast" instructions and the dedicated GET /api/v1/ml/forecast/
- * {symbol} endpoint's member_forecasts array (LSTM/ARIMA/Prophet only —
- * ForecastUseCase's disclosed scope, distinct from the Random Forest/
- * XGBoost/FinBERT signals shown elsewhere).
+ * ForecastChart — Multi-horizon price projections comparing LSTM, ARIMA, and Prophet
+ * on a high-fidelity lightweight-charts line canvas with custom terminal styling.
  */
-export function ForecastChart({ memberForecasts }: ForecastChartProps) {
+export function ForecastChart({ memberForecasts, excludedModels = [] }: ForecastChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRefs = useRef<Map<string, ISeriesApi<"Line">>>(new Map());
@@ -55,14 +51,14 @@ export function ForecastChart({ memberForecasts }: ForecastChartProps) {
     const chart = createChart(containerRef.current, {
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
-        textColor: "#64748b",
+        textColor: "#91AFC0",
       },
       grid: {
-        vertLines: { color: "rgba(100, 116, 139, 0.1)" },
-        horzLines: { color: "rgba(100, 116, 139, 0.1)" },
+        vertLines: { color: "rgba(0, 229, 240, 0.08)" },
+        horzLines: { color: "rgba(0, 229, 240, 0.08)" },
       },
       width: containerRef.current.clientWidth,
-      height: 280,
+      height: 300,
     });
     chartRef.current = chart;
 
@@ -93,7 +89,7 @@ export function ForecastChart({ memberForecasts }: ForecastChartProps) {
     const baseTime = Math.floor(Date.now() / 1000);
     for (const forecast of memberForecasts) {
       const series = chart.addSeries(LineSeries, {
-        color: SERIES_COLORS[forecast.model_family] ?? "#64748b",
+        color: SERIES_COLORS[forecast.model_family] ?? "#00E5F0",
         lineWidth: 2,
         title: forecast.model_family.toUpperCase(),
       });
@@ -105,26 +101,70 @@ export function ForecastChart({ memberForecasts }: ForecastChartProps) {
 
   if (memberForecasts.length === 0) {
     return (
-      <Card className="flex h-72 items-center justify-center text-sm text-text-secondary">
+      <div className="flex h-72 items-center justify-center rounded-2xl border border-cyan-500/20 bg-[#071824]/90 p-5 text-sm font-mono text-[#91AFC0]">
         No forecasting models were available for this symbol.
-      </Card>
+      </div>
     );
   }
 
   return (
-    <Card className="flex flex-col gap-2 p-2">
-      <div ref={containerRef} className="w-full" />
-      <div className="flex gap-4 px-4 pb-2 text-xs text-text-secondary">
-        {memberForecasts.map((forecast) => (
-          <span key={forecast.model_family} className="flex items-center gap-1">
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: SERIES_COLORS[forecast.model_family] ?? "#64748b" }}
-            />
-            {forecast.model_family.toUpperCase()} ({Math.round(forecast.confidence * 100)}%)
+    <div className="rounded-2xl border border-cyan-500/20 bg-[#071824]/90 p-5 sm:p-6 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.7)] flex flex-col justify-between">
+      <div>
+        <div className="flex items-center justify-between border-b border-cyan-500/15 pb-4 mb-4">
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-950/60 border border-cyan-500/30 text-cyan-400">
+              <TrendingUp className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#F3F8FC]">
+                Multi-Horizon Price Projections
+              </h3>
+              <p className="text-[11px] font-mono text-[#91AFC0]">
+                Time-Series Trajectories (1-Day, 7-Day, 30-Day Horizons)
+              </p>
+            </div>
+          </div>
+
+          <span className="rounded-full bg-cyan-950/80 px-3 py-1 text-xs font-mono text-cyan-300 border border-cyan-500/30">
+            TIME-SERIES
           </span>
-        ))}
+        </div>
+
+        {/* Lightweight Charts Canvas */}
+        <div ref={containerRef} className="w-full min-h-[300px]" />
       </div>
-    </Card>
+
+      {/* Model Legend with Confidence & Horizons */}
+      <div className="mt-4 border-t border-cyan-500/15 pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+          <div className="flex flex-wrap items-center gap-4">
+            {memberForecasts.map((forecast) => (
+              <span key={forecast.model_family} className="flex items-center gap-1.5 text-[#F3F8FC]">
+                <span
+                  className="h-2.5 w-2.5 rounded-full shadow-[0_0_6px_currentColor]"
+                  style={{
+                    backgroundColor: SERIES_COLORS[forecast.model_family] ?? "#00E5F0",
+                    color: SERIES_COLORS[forecast.model_family] ?? "#00E5F0",
+                  }}
+                />
+                <span>
+                  {forecast.model_family.toUpperCase()} ({Math.round(forecast.confidence * 100)}%)
+                </span>
+              </span>
+            ))}
+          </div>
+
+          <span className="text-[11px] text-[#91AFC0]">
+            Horizons: 1D (Next-Day) · 7D · 30D
+          </span>
+        </div>
+
+        {excludedModels.length > 0 && (
+          <p className="mt-2 text-[10px] font-mono text-amber-400">
+            Excluded models: {excludedModels.join(", ")}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }

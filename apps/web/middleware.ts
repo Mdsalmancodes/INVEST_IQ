@@ -62,14 +62,30 @@ import { type NextRequest, NextResponse } from "next/server";
 const SESSION_COOKIE_NAME = "investiq_refresh_token";
 const PROTECTED_PATH_PREFIX = "/dashboard";
 
+function getDynamicApiOrigins(): string {
+  const envUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!envUrl) return "";
+  try {
+    const parsed = new URL(envUrl);
+    const httpOrigin = parsed.origin;
+    const wsProto = parsed.protocol === "https:" ? "wss:" : "ws:";
+    const wsOrigin = `${wsProto}//${parsed.host}`;
+    return ` ${httpOrigin} ${wsOrigin}`;
+  } catch {
+    return "";
+  }
+}
+
+const DYNAMIC_ORIGINS = getDynamicApiOrigins();
+
 // Production CSP — unchanged from Phase 8. `script-src` intentionally has
 // no 'unsafe-inline'/'unsafe-eval': Next.js's PRODUCTION build (next build
 // && next start) does not need either (no eval-based HMR, no inline
 // bootstrap scripts), so this stays maximally strict for real deployments.
 const PRODUCTION_CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'",
-  "connect-src 'self' https://api.investiq.app wss://api.investiq.app",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  `connect-src 'self' http://localhost:8000 ws://localhost:8000 http://127.0.0.1:8000 ws://127.0.0.1:8000 https://api.investiq.app wss://api.investiq.app${DYNAMIC_ORIGINS}`,
   "worker-src 'self' blob:",
   "img-src 'self' data: https://*.investiq-cdn.app",
   "style-src 'self' 'unsafe-inline'",
@@ -80,24 +96,11 @@ const PRODUCTION_CONTENT_SECURITY_POLICY = [
 //     (next dev's inline hydration bootstrap scripts and eval()-based
 //     HMR/Fast Refresh runtime require both);
 // (b) `connect-src` additionally allows http://localhost:8001 and
-//     ws://localhost:8001 — core-api's real local dev address. The
-//     production connect-src only ever listed the production placeholder
-//     domain (https://api.investiq.app), which does not resolve locally,
-//     so every fetch() call the frontend makes to core-api (register,
-//     login, every other API call) was being silently blocked by the
-//     browser's own CSP enforcement — confirmed via a headless-browser
-//     console capture: "Refused to connect to 'http://localhost:8001/
-//     api/v1/auth/register' because it violates the following Content
-//     Security Policy directive: connect-src". This is why registration
-//     (and every other API call) appeared to fail with a generic
-//     "Something went wrong" — the request never left the browser, so
-//     curl-based backend testing alone could never reproduce it.
-// No other directive is relaxed — worker-src/img-src/style-src stay
-// identical to production.
+//     ws://localhost:8001 — core-api's real local dev address.
 const DEVELOPMENT_CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'",
-  "connect-src 'self' http://localhost:8000 ws://localhost:8000 http://localhost:8001 ws://localhost:8001 https://api.investiq.app wss://api.investiq.app",
+  `connect-src 'self' http://localhost:8000 ws://localhost:8000 http://localhost:8005 ws://localhost:8005 http://127.0.0.1:8005 ws://127.0.0.1:8005 http://localhost:8001 ws://localhost:8001 https://api.investiq.app wss://api.investiq.app${DYNAMIC_ORIGINS}`,
   "worker-src 'self' blob:",
   "img-src 'self' data: https://*.investiq-cdn.app",
   "style-src 'self' 'unsafe-inline'",

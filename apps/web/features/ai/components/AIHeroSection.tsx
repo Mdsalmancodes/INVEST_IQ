@@ -1,9 +1,7 @@
 "use client";
 
-import { Card } from "@investiq/ui";
-import { Search, Sparkles, Building2, TrendingUp } from "lucide-react";
+import { Search, Sparkles, Building2 } from "lucide-react";
 import { useState } from "react";
-import { MagneticButton } from "../../dashboard-shell/components/MagneticButton";
 
 export const SUPPORTED_INDIAN_STOCKS = [
   { symbol: "RELIANCE.NS", name: "Reliance Industries Limited", exchange: "NSE", currency: "INR" },
@@ -43,101 +41,112 @@ export function AIHeroSection({ activeSymbol, onSelectSymbol }: AIHeroSectionPro
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Hero Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-primary-100/60 bg-gradient-to-br from-surface via-primary-50/30 to-purple-50/20 p-6 sm:p-8 shadow-sm">
-        <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary-200/50 bg-primary-50/80 px-3 py-1 text-xs font-medium text-primary mb-3">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Hybrid Machine Learning & Financial Sentiment Decision Support</span>
-          </div>
+    <div className="relative overflow-hidden rounded-3xl border border-cyan-500/25 bg-gradient-to-br from-[#020B12] via-[#071824] to-[#0B2230] p-6 sm:p-8 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.8)]">
+      {/* Subtle atmospheric cyan and emerald glow background */}
+      <div className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-cyan-500/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl" />
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-text-primary">
-            AI-Powered Stock Intelligence
-          </h1>
+      <div className="relative z-10 max-w-4xl">
+        {/* Top Badge */}
+        <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-950/50 px-3.5 py-1 text-xs font-mono font-bold text-[#00E5F0] mb-3 shadow-[0_0_12px_rgba(0,229,240,0.25)]">
+          <Sparkles className="h-3.5 w-3.5 text-[#00E5F0]" />
+          <span>AI-POWERED FINANCIAL INTELLIGENCE</span>
+        </div>
 
-          <p className="mt-2 text-sm sm:text-base text-text-secondary leading-relaxed">
-            Analyze market trends, forecasts, financial sentiment, and risk indicators in one place.
-          </p>
+        {/* Main Heading */}
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#F3F8FC] drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+          AI-Powered Stock Intelligence
+        </h1>
 
-          {/* Search Box */}
-          <div className="relative mt-6 max-w-xl">
-            <form onSubmit={handleSearchSubmit} className="flex gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-tertiary" />
-                <input
-                  type="text"
-                  aria-label="Stock symbol"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setShowDropdown(true);
-                  }}
-                  onFocus={() => setShowDropdown(true)}
-                  placeholder="Search supported stock (e.g. RELIANCE, TCS, INFY, AAPL)..."
-                  className="w-full rounded-xl border border-primary-200 bg-surface pl-10 pr-4 py-2.5 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-                />
-              </div>
+        {/* Subtitle */}
+        <p className="mt-2.5 text-sm sm:text-base text-[#91AFC0] leading-relaxed max-w-3xl">
+          Analyze market trends, forecasts, financial sentiment, and risk indicators in one place — explore machine learning forecasts, understand financial sentiment, and evaluate risk through one intelligent research platform.
+        </p>
 
-              <MagneticButton type="submit">
-                <span>Analyze Stock</span>
-              </MagneticButton>
-            </form>
+        {/* Stock Search Box */}
+        <div className="relative mt-6 max-w-2xl">
+          <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2.5">
+            <div className="relative flex-1">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-cyan-400" />
+              <input
+                type="text"
+                aria-label="Stock symbol"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setShowDropdown(true);
+                }}
+                onFocus={() => setShowDropdown(true)}
+                placeholder="Search stocks — RELIANCE, TCS, INFY, HDFCBANK..."
+                className="w-full rounded-xl border border-cyan-500/30 bg-[#020B12]/90 pl-10 pr-4 py-3 text-sm font-mono text-[#F3F8FC] placeholder:text-[#91AFC0]/60 focus:border-[#00E5F0] focus:outline-none focus:ring-2 focus:ring-[#00E5F0]/25 transition-all shadow-inner"
+              />
+            </div>
 
-            {/* Autocomplete Dropdown */}
-            {showDropdown && filtered.length > 0 && (
-              <div className="absolute z-20 mt-1.5 w-full rounded-xl border border-primary-100 bg-surface p-1 shadow-lg max-h-60 overflow-y-auto">
-                {filtered.map((stock) => (
-                  <button
-                    key={stock.symbol}
-                    type="button"
-                    onClick={() => {
-                      onSelectSymbol(stock.symbol);
-                      setQuery("");
-                      setShowDropdown(false);
-                    }}
-                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-primary-50 transition-colors"
-                  >
-                    <div>
-                      <span className="font-bold text-text-primary">{stock.symbol}</span>
-                      <span className="ml-2 text-xs text-text-secondary">{stock.name}</span>
-                    </div>
-                    <span className="text-[10px] font-mono rounded bg-primary-100/50 px-2 py-0.5 text-text-secondary">
-                      {stock.exchange} · {stock.currency}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+            <button
+              type="submit"
+              className="rounded-xl bg-[#00E5F0] px-6 py-3 text-sm font-mono font-bold text-black hover:bg-[#00DFA2] focus:outline-none focus:ring-2 focus:ring-[#00E5F0]/50 shadow-[0_0_20px_rgba(0,229,240,0.4)] transition-all flex items-center justify-center gap-1.5 shrink-0"
+            >
+              <span>Analyze Stock</span>
+            </button>
+          </form>
 
-          {/* Quick Select Buttons */}
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-text-secondary flex items-center gap-1">
-              <Building2 className="h-3.5 w-3.5" />
-              Indian Equities:
-            </span>
-            {SUPPORTED_INDIAN_STOCKS.slice(0, 5).map((stock) => {
-              const isSelected = activeSymbol === stock.symbol;
-              return (
+          {/* Autocomplete Dropdown */}
+          {showDropdown && filtered.length > 0 && (
+            <div className="absolute z-30 mt-2 w-full rounded-xl border border-cyan-500/30 bg-[#071824] p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.9)] max-h-64 overflow-y-auto">
+              {filtered.map((stock) => (
                 <button
                   key={stock.symbol}
                   type="button"
-                  onClick={() => onSelectSymbol(stock.symbol)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-mono font-medium transition-all ${
-                    isSelected
-                      ? "bg-primary text-surface font-semibold shadow-sm"
-                      : "bg-surface border border-primary-100 text-text-secondary hover:text-text-primary hover:border-primary-300"
-                  }`}
+                  onClick={() => {
+                    onSelectSymbol(stock.symbol);
+                    setQuery("");
+                    setShowDropdown(false);
+                  }}
+                  className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm hover:bg-cyan-950/60 transition-colors"
                 >
-                  <span>{stock.symbol.split(".")[0]}</span>
-                  <span className={`text-[10px] ${isSelected ? "text-primary-100" : "text-text-tertiary"}`}>
-                    NSE
+                  <div>
+                    <span className="font-mono font-bold text-cyan-300">{stock.symbol}</span>
+                    <span className="ml-2.5 text-xs text-[#91AFC0]">{stock.name}</span>
+                  </div>
+                  <span className="text-[10px] font-mono rounded bg-[#020B12] px-2 py-0.5 text-cyan-400 border border-cyan-500/20">
+                    {stock.exchange} · {stock.currency}
                   </span>
                 </button>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Attractive Supported Stock Selector Chips */}
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-mono font-semibold text-[#91AFC0] flex items-center gap-1.5 mr-1">
+            <Building2 className="h-3.5 w-3.5 text-cyan-400" />
+            Supported Equities:
+          </span>
+          {SUPPORTED_INDIAN_STOCKS.map((stock) => {
+            const isSelected = activeSymbol === stock.symbol;
+            return (
+              <button
+                key={stock.symbol}
+                type="button"
+                onClick={() => onSelectSymbol(stock.symbol)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-mono font-medium transition-all ${
+                  isSelected
+                    ? "bg-cyan-500/20 text-[#00E5F0] font-bold border border-cyan-500/50 shadow-[0_0_12px_rgba(0,229,240,0.3)]"
+                    : "bg-[#071824]/80 border border-cyan-500/20 text-[#91AFC0] hover:text-[#F3F8FC] hover:border-cyan-500/40 hover:bg-cyan-950/30"
+                }`}
+              >
+                <span>{stock.symbol.split(".")[0]}</span>
+                <span
+                  className={`text-[10px] ${
+                    isSelected ? "text-cyan-300" : "text-[#91AFC0]/60"
+                  }`}
+                >
+                  {stock.exchange}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

@@ -58,6 +58,7 @@ class PredictRequest(BaseModel):
     # inside DecisionEngine.decide().
     news_texts: list[str] | None = Field(default=None, max_length=100)
     lookback_days: int = Field(default=400, ge=30, le=2000)
+    is_test: bool = Field(default=False)
 
 
 class RecommendationResponse(BaseModel):

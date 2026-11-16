@@ -1,6 +1,7 @@
 "use client";
 
 import { usePortfolioAnalytics, usePortfolioRecommendations } from "../hooks/useTransactions";
+import { usePortfolioRisk } from "../hooks/usePortfolios";
 
 interface PortfolioAnalyticsViewProps {
   portfolioId: string;
@@ -14,6 +15,7 @@ function formatMetric(val: number | null | undefined, suffix: string = "", preci
 export function PortfolioAnalyticsView({ portfolioId }: PortfolioAnalyticsViewProps) {
   const { data: analytics, isLoading: isAnalyticsLoading } = usePortfolioAnalytics(portfolioId);
   const { data: recommendations, isLoading: isRecsLoading } = usePortfolioRecommendations(portfolioId);
+  const { data: riskResult } = usePortfolioRisk(portfolioId);
 
   const isLoading = isAnalyticsLoading || isRecsLoading;
 
@@ -134,20 +136,60 @@ export function PortfolioAnalyticsView({ portfolioId }: PortfolioAnalyticsViewPr
 
             <div className="rounded-xl border border-cyan-500/15 bg-[#030e18]/60 p-3.5">
               <span className="text-[10px] font-mono uppercase tracking-wider text-text-secondary">
-                VaR (95%)
+                Historical VaR (95%)
               </span>
               <p className="mt-1 font-mono text-lg font-bold text-orange-400">
                 {formatMetric(riskMetrics?.var_95_pct, "%")}
               </p>
+              {riskMetrics?.var_95_monetary !== null && riskMetrics?.var_95_monetary !== undefined && (
+                <p className="text-[10px] font-mono text-orange-400/80 mt-0.5">
+                  ₹{Number(riskMetrics.var_95_monetary).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+              )}
             </div>
 
             <div className="rounded-xl border border-cyan-500/15 bg-[#030e18]/60 p-3.5">
               <span className="text-[10px] font-mono uppercase tracking-wider text-text-secondary">
-                CVaR (95%)
+                Parametric VaR (95%)
+              </span>
+              <p className="mt-1 font-mono text-lg font-bold text-amber-400">
+                {formatMetric(riskMetrics?.parametric_var_95_pct, "%")}
+              </p>
+              {riskMetrics?.parametric_var_95_monetary !== null && riskMetrics?.parametric_var_95_monetary !== undefined && (
+                <p className="text-[10px] font-mono text-amber-400/80 mt-0.5">
+                  ₹{Number(riskMetrics.parametric_var_95_monetary).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-cyan-500/15 bg-[#030e18]/60 p-3.5">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-text-secondary">
+                Historical CVaR (95%)
               </span>
               <p className="mt-1 font-mono text-lg font-bold text-rose-400">
                 {formatMetric(riskMetrics?.cvar_95_pct, "%")}
               </p>
+              {riskMetrics?.cvar_95_monetary !== null && riskMetrics?.cvar_95_monetary !== undefined && (
+                <p className="text-[10px] font-mono text-rose-400/80 mt-0.5">
+                  ₹{Number(riskMetrics.cvar_95_monetary).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-cyan-500/15 bg-[#030e18]/60 p-3.5">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-text-secondary">
+                HHI Concentration
+              </span>
+              <p className="mt-1 font-mono text-lg font-bold text-teal-400">
+                {riskResult?.hhi_index !== null && riskResult?.hhi_index !== undefined
+                  ? riskResult.hhi_index.toFixed(0)
+                  : "N/A"}
+              </p>
+              {riskResult?.hhi_status && (
+                <p className="text-[10px] font-mono text-teal-400/80 mt-0.5 capitalize">
+                  {riskResult.hhi_status.replace("_", " ")}
+                </p>
+              )}
             </div>
           </div>
         )}

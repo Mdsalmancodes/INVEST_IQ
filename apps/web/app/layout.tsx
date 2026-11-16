@@ -4,10 +4,6 @@ import "../styles/globals.css";
 
 import { Providers } from "./providers";
 
-// Placeholder production URL — this is a dev-stage project with no real
-// deployed domain yet. Update once a real production URL exists; every
-// openGraph/twitter absolute-URL field below derives from this one
-// constant so there's a single place to change it later.
 const SITE_URL = "https://investiq.app";
 
 export const metadata: Metadata = {
@@ -33,13 +29,40 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/**
+ * Immediate anti-flash inline script executed before DOM rendering.
+ * Reads user's stored theme preference from localStorage (defaults to dark mode
+ * per INVEST IQ's signature financial terminal aesthetic).
+ */
+const themeScript = `
+(function() {
+  try {
+    var stored = localStorage.getItem('investiq-theme');
+    var isDark = stored ? stored === 'dark' : true;
+    var root = document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+      root.classList.remove('light');
+      root.style.colorScheme = 'dark';
+    } else {
+      root.classList.remove('dark');
+      root.classList.add('light');
+      root.style.colorScheme = 'light';
+    }
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="bg-background text-text-primary antialiased selection:bg-primary/30 selection:text-primary">
         <Providers>{children}</Providers>
       </body>

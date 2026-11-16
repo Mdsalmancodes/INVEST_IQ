@@ -3,40 +3,42 @@
 @tailwind utilities;
 
 /*
- * Semantic theme CSS variables — Document 2 §6.3a. Tailwind's `dark:`
- * strategy + these variable overrides are what make theme switching a
- * variable swap, not a component rewrite. Values mirror
- * packages/ui/src/tokens/colors.ts's semanticTokens — kept in sync
- * manually for now (Phase 1); a build-time codegen step from the token
- * file is a reasonable Phase 5 polish item, not required now.
+ * Semantic theme CSS variables — Document 2 §6.3a.
+ * Supports seamless variable-swapped Light Mode and Dark Mode.
  *
- * The `.dark` variable overrides below are defined but currently
- * unreachable — no theme-toggle mechanism (next-themes or otherwise) is
- * wired up yet to ever add a `dark` class to <html>. Kept as forward-
- * looking/inert scaffolding rather than removed, since deleting them
- * would just have to be redone identically whenever a real dark-mode
- * toggle is built; audited and confirmed not itself a bug.
+ * Light Mode: Soft white palette (#F8FAFC), pure white cards (#FFFFFF),
+ * deep navy text (#0F172A), slate grey secondary text (#64748B),
+ * cool grey borders (#E2E8F0), rich teal/cyan accent (#0891B2),
+ * emerald positive (#059669), crimson negative (#DC2626), amber warning (#D97706).
+ *
+ * Dark Mode: Unchanged, authentic cybernetic obsidian/cyan financial terminal.
  */
 :root {
-  --color-background: #02070D;
-  --color-surface: rgba(6, 21, 33, 0.75);
-  --color-text-primary: #F1F9FD;
-  --color-text-secondary: #7EA2B6;
-  --color-primary: #00F0FF;
-  --color-success: #00FFC2;
-  --color-danger: #FF3366;
+  color-scheme: light;
 
-  /* Glassmorphism tokens — cybernetic obsidian/cyan theme */
-  --glass-bg: rgba(6, 21, 33, 0.65);
-  --glass-bg-strong: rgba(9, 28, 44, 0.85);
-  --glass-border: rgba(0, 240, 255, 0.18);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 240, 255, 0.08);
-  --gradient-wash: radial-gradient(circle at 15% 0%, rgba(0, 240, 255, 0.12), transparent 45%),
-    radial-gradient(circle at 85% 20%, rgba(0, 255, 194, 0.08), transparent 40%),
-    radial-gradient(circle at 50% 100%, rgba(0, 168, 181, 0.06), transparent 50%);
+  --color-background: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #64748B;
+  --color-primary: #0891B2;
+  --color-success: #059669;
+  --color-danger: #DC2626;
+  --color-warning: #D97706;
+  --color-border: #E2E8F0;
+
+  /* Glassmorphism tokens — Light Financial Intelligence */
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-bg-strong: rgba(255, 255, 255, 0.98);
+  --glass-border: rgba(226, 232, 240, 0.85);
+  --glass-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --gradient-wash: radial-gradient(circle at 15% 0%, rgba(8, 145, 178, 0.06), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(5, 150, 105, 0.05), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(8, 145, 178, 0.03), transparent 50%);
 }
 
 .dark {
+  color-scheme: dark;
+
   --color-background: #02070D;
   --color-surface: rgba(6, 21, 33, 0.75);
   --color-text-primary: #F1F9FD;
@@ -44,7 +46,10 @@
   --color-primary: #00F0FF;
   --color-success: #00FFC2;
   --color-danger: #FF3366;
+  --color-warning: #F59E0B;
+  --color-border: rgba(0, 240, 255, 0.18);
 
+  /* Glassmorphism tokens — Cybernetic Obsidian / Cyan Terminal */
   --glass-bg: rgba(6, 21, 33, 0.65);
   --glass-bg-strong: rgba(9, 28, 44, 0.85);
   --glass-border: rgba(0, 240, 255, 0.22);
@@ -59,11 +64,11 @@ body {
   background-image: var(--gradient-wash);
   background-attachment: fixed;
   color: var(--color-text-primary);
-  color-scheme: dark;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /*
- * Glassmorphism utilities — translucent cyber surfaces + backdrop blur + cyan-tinted glow
+ * Glassmorphism utilities — translucent surfaces + backdrop blur
  */
 .glass {
   background-color: var(--glass-bg);
@@ -83,27 +88,45 @@ body {
 
 /* Cybernetic Neon Utilities */
 .glow-cyan {
+  box-shadow: 0 0 15px rgba(8, 145, 178, 0.2);
+}
+
+.dark .glow-cyan {
   box-shadow: 0 0 20px rgba(0, 240, 255, 0.35), 0 0 40px rgba(0, 240, 255, 0.15);
 }
 
 .glow-text-cyan {
+  text-shadow: 0 0 8px rgba(8, 145, 178, 0.25);
+}
+
+.dark .glow-text-cyan {
   text-shadow: 0 0 12px rgba(0, 240, 255, 0.6), 0 0 24px rgba(0, 240, 255, 0.3);
 }
 
 .glow-teal {
+  box-shadow: 0 0 15px rgba(5, 150, 105, 0.2);
+}
+
+.dark .glow-teal {
   box-shadow: 0 0 20px rgba(0, 255, 194, 0.35), 0 0 40px rgba(0, 255, 194, 0.15);
 }
 
 .glow-text-teal {
+  text-shadow: 0 0 8px rgba(5, 150, 105, 0.25);
+}
+
+.dark .glow-text-teal {
   text-shadow: 0 0 12px rgba(0, 255, 194, 0.6), 0 0 24px rgba(0, 255, 194, 0.3);
 }
 
 .cyber-panel {
-  background: linear-gradient(135deg, rgba(6, 21, 33, 0.85) 0%, rgba(3, 13, 20, 0.92) 100%);
-  border: 1px solid rgba(0, 240, 255, 0.2);
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
   backdrop-filter: blur(20px);
   position: relative;
   overflow: hidden;
+  transition: all 0.25s ease;
 }
 
 .cyber-panel::before {
@@ -112,11 +135,29 @@ body {
   top: 0;
   left: 0;
   right: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(8, 145, 178, 0.6), rgba(5, 150, 105, 0.6), transparent);
+}
+
+.dark .cyber-panel {
+  background: linear-gradient(135deg, rgba(6, 21, 33, 0.85) 0%, rgba(3, 13, 20, 0.92) 100%);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  box-shadow: none;
+}
+
+.dark .cyber-panel::before {
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.8), rgba(0, 255, 194, 0.8), transparent);
 }
 
 .cyber-grid {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(8, 145, 178, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(8, 145, 178, 0.035) 1px, transparent 1px);
+}
+
+.dark .cyber-grid {
   background-size: 40px 40px;
   background-image: 
     linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
@@ -166,16 +207,28 @@ body {
 }
 
 .neon-card {
-  background: linear-gradient(145deg, rgba(6, 21, 33, 0.72) 0%, rgba(2, 10, 18, 0.85) 100%);
-  border: 1px solid rgba(0, 240, 255, 0.24);
-  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.7), 0 0 20px -3px rgba(0, 240, 255, 0.12);
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 15px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .neon-card:hover {
+  border-color: rgba(8, 145, 178, 0.4);
+  box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.1), 0 0 15px 0px rgba(8, 145, 178, 0.1);
+  transform: translateY(-2px);
+}
+
+.dark .neon-card {
+  background: linear-gradient(145deg, rgba(6, 21, 33, 0.72) 0%, rgba(2, 10, 18, 0.85) 100%);
+  border: 1px solid rgba(0, 240, 255, 0.24);
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.7), 0 0 20px -3px rgba(0, 240, 255, 0.12);
+}
+
+.dark .neon-card:hover {
   border-color: rgba(0, 240, 255, 0.65);
   box-shadow: 0 16px 40px -5px rgba(0, 0, 0, 0.8), 0 0 32px 0px rgba(0, 240, 255, 0.28);
   transform: translateY(-4px);
-}
+}

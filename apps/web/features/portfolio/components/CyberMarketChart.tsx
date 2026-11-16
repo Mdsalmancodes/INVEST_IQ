@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTheme } from "../../theme";
 
 interface CandleData {
   time: string;
@@ -41,6 +42,15 @@ function generateMockCandles(count: number, basePrice: number, volatility: numbe
   return candles;
 }
 
+export const REAL_STOCKS_PRESET = [
+  { symbol: "RELIANCE", name: "Reliance Industries Ltd", basePrice: 1158.0, currency: "INR" },
+  { symbol: "TCS", name: "Tata Consultancy Services Ltd", basePrice: 2460.0, currency: "INR" },
+  { symbol: "HDFCBANK", name: "HDFC Bank Ltd", basePrice: 685.3, currency: "INR" },
+  { symbol: "HINDUNILVR", name: "Hindustan Unilever Ltd", basePrice: 1815.8, currency: "INR" },
+  { symbol: "INFY", name: "Infosys Ltd", basePrice: 1123.15, currency: "INR" },
+  { symbol: "IIQ-AI", name: "INVEST IQ Neural Market Index", basePrice: 3686.49, currency: "USD" },
+] as const;
+
 export function CyberMarketChart({
   title = "INVEST IQ Neural Market Index",
   symbol = "IIQ-AI",
@@ -52,8 +62,21 @@ export function CyberMarketChart({
   currency?: string;
   basePrice?: number;
 }) {
+  const { isDark } = useTheme();
+  const [selectedStock, setSelectedStock] = useState<string>(symbol);
   const [timeframe, setTimeframe] = useState<Timeframe>("1M");
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+
+  const activePreset = useMemo(() => {
+    const found = REAL_STOCKS_PRESET.find((p) => p.symbol === selectedStock);
+    if (found) return found;
+    return {
+      symbol,
+      name: title,
+      basePrice,
+      currency,
+    };
+  }, [selectedStock, symbol, title, basePrice, currency]);
 
   const candleCount = useMemo(() => {
     switch (timeframe) {
@@ -71,8 +94,8 @@ export function CyberMarketChart({
   }, [timeframe]);
 
   const candles = useMemo(() => {
-    return generateMockCandles(candleCount, basePrice, basePrice * 0.035);
-  }, [candleCount, basePrice]);
+    return generateMockCandles(candleCount, activePreset.basePrice, activePreset.basePrice * 0.025);
+  }, [candleCount, activePreset.basePrice]);
 
   const { minPrice, maxPrice, maxVolume } = useMemo(() => {
     let min = Infinity;
@@ -142,28 +165,34 @@ export function CyberMarketChart({
     return `${splinePath} L ${lastX} ${chartBottom} L ${firstX} ${chartBottom} Z`;
   }, [splinePath, candles.length]);
 
+  const bullColor = isDark ? "#00FFC2" : "#059669";
+  const bearColor = isDark ? "#FF3366" : "#DC2626";
+  const splineStroke = isDark ? "#00F0FF" : "#0891B2";
+  const gridStroke = isDark ? "rgba(0, 240, 255, 0.07)" : "rgba(226, 232, 240, 0.9)";
+  const gridTextFill = isDark ? "rgba(126, 162, 182, 0.5)" : "#64748B";
+
   return (
     <div className="cyber-panel rounded-2xl p-5 sm:p-7 shadow-2xl relative overflow-hidden">
       {/* Background ambient glow matching the image */}
-      <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
+      <div className={`pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full blur-3xl ${isDark ? "bg-cyan-500/10" : "bg-cyan-500/05"}`} />
+      <div className={`pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full blur-3xl ${isDark ? "bg-emerald-500/10" : "bg-emerald-500/05"}`} />
 
       {/* Header telemetry and price HUD */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-cyan-500/15 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-cyan-500/15 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-cyan-400">
-              {symbol}
+            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
+              {activePreset.symbol}
             </span>
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
-            <h3 className="text-lg font-bold text-text-primary tracking-tight">
-              {title}
+            <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 dark:bg-cyan-400" />
+            <h3 className="text-lg font-bold text-slate-900 dark:text-text-primary tracking-tight">
+              {activePreset.name}
             </h3>
           </div>
 
           <div className="mt-1 flex items-baseline gap-3">
-            <span className="text-3xl font-black font-mono tracking-tight text-white drop-shadow-[0_0_12px_rgba(0,240,255,0.4)]">
-              {currency === "INR" ? "₹" : "$"}
+            <span className="text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-white dark:drop-shadow-[0_0_12px_rgba(0,240,255,0.4)]">
+              {activePreset.currency === "INR" ? "₹" : "$"}
               {lastPrice.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
@@ -171,7 +200,9 @@ export function CyberMarketChart({
             </span>
             <span
               className={`flex items-center gap-1 text-sm font-semibold font-mono ${
-                isPositive ? "text-[#00FFC2] glow-text-teal" : "text-[#FF3366]"
+                isPositive
+                  ? isDark ? "text-[#00FFC2] glow-text-teal" : "text-emerald-600"
+                  : isDark ? "text-[#FF3366]" : "text-rose-600"
               }`}
             >
               {isPositive ? "▲ +" : "▼ "}
@@ -180,58 +211,77 @@ export function CyberMarketChart({
           </div>
         </div>
 
-        {/* Timeframe switchers */}
-        <div className="flex items-center gap-1 rounded-xl border border-cyan-500/25 bg-[#030e18]/80 p-1">
-          {TIMEFRAMES.map((tf) => (
-            <button
-              key={tf}
-              type="button"
-              onClick={() => setTimeframe(tf)}
-              className={`rounded-lg px-3 py-1 text-xs font-mono font-medium transition-all ${
-                timeframe === tf
-                  ? "bg-cyan-500 text-black font-bold shadow-[0_0_12px_rgba(0,240,255,0.6)]"
-                  : "text-text-secondary hover:text-cyan-300 hover:bg-cyan-500/10"
-              }`}
-            >
-              {tf}
-            </button>
-          ))}
+        {/* Real Stock selector + Timeframe switchers */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 dark:border-cyan-500/20 bg-slate-100 dark:bg-[#030e18]/80 p-1">
+            {REAL_STOCKS_PRESET.map((p) => (
+              <button
+                key={p.symbol}
+                type="button"
+                onClick={() => setSelectedStock(p.symbol)}
+                className={`rounded-lg px-2.5 py-1 text-xs font-mono font-bold transition-all ${
+                  activePreset.symbol === p.symbol
+                    ? "bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.6)]"
+                    : "text-slate-600 dark:text-text-secondary hover:text-cyan-700 dark:hover:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-500/10"
+                }`}
+              >
+                {p.symbol}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1 rounded-xl border border-slate-200 dark:border-cyan-500/25 bg-slate-100 dark:bg-[#030e18]/80 p-1">
+            {TIMEFRAMES.map((tf) => (
+              <button
+                key={tf}
+                type="button"
+                onClick={() => setTimeframe(tf)}
+                className={`rounded-lg px-3 py-1 text-xs font-mono font-medium transition-all ${
+                  timeframe === tf
+                    ? "bg-cyan-500 text-black font-bold shadow-[0_0_12px_rgba(0,240,255,0.6)]"
+                    : "text-slate-600 dark:text-text-secondary hover:text-cyan-700 dark:hover:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-500/10"
+                }`}
+              >
+                {tf}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* OHLC readout bar */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-xs text-text-secondary">
+      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-xs text-slate-500 dark:text-text-secondary">
         <span>
           O:{" "}
-          <strong className="text-text-primary">
+          <strong className="text-slate-900 dark:text-text-primary">
             {activeCandle?.open.toFixed(2)}
           </strong>
         </span>
         <span>
           H:{" "}
-          <strong className="text-[#00FFC2]">
+          <strong className={isDark ? "text-[#00FFC2]" : "text-emerald-600"}>
             {activeCandle?.high.toFixed(2)}
           </strong>
         </span>
         <span>
           L:{" "}
-          <strong className="text-[#FF3366]">
+          <strong className={isDark ? "text-[#FF3366]" : "text-rose-600"}>
             {activeCandle?.low.toFixed(2)}
           </strong>
         </span>
         <span>
           C:{" "}
-          <strong className="text-text-primary">
+          <strong className="text-slate-900 dark:text-text-primary">
             {activeCandle?.close.toFixed(2)}
           </strong>
         </span>
         <span>
           Vol:{" "}
-          <strong className="text-cyan-400">
+          <strong className="text-cyan-600 dark:text-cyan-400">
             {activeCandle?.volume.toLocaleString()}
           </strong>
         </span>
-        <span className="text-text-secondary/60">
+        <span className="text-slate-400 dark:text-text-secondary/60">
           {activeCandle?.time}
         </span>
       </div>
@@ -245,9 +295,9 @@ export function CyberMarketChart({
         >
           <defs>
             <linearGradient id="cyberAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#00F0FF" stopOpacity="0.28" />
-              <stop offset="60%" stopColor="#00FFC2" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="#00F0FF" stopOpacity="0" />
+              <stop offset="0%" stopColor={isDark ? "#00F0FF" : "#0891B2"} stopOpacity={isDark ? "0.28" : "0.14"} />
+              <stop offset="60%" stopColor={isDark ? "#00FFC2" : "#059669"} stopOpacity={isDark ? "0.08" : "0.04"} />
+              <stop offset="100%" stopColor={isDark ? "#00F0FF" : "#0891B2"} stopOpacity="0" />
             </linearGradient>
 
             <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
@@ -267,13 +317,13 @@ export function CyberMarketChart({
                   y1={y}
                   x2={svgWidth - 30}
                   y2={y}
-                  stroke="rgba(0, 240, 255, 0.07)"
+                  stroke={gridStroke}
                   strokeDasharray="4 4"
                 />
                 <text
                   x={svgWidth - 25}
                   y={y + 3}
-                  fill="rgba(126, 162, 182, 0.5)"
+                  fill={gridTextFill}
                   fontSize="10"
                   fontFamily="monospace"
                 >
@@ -290,9 +340,9 @@ export function CyberMarketChart({
           <path
             d={splinePath}
             fill="none"
-            stroke="#00F0FF"
-            strokeWidth="2.5"
-            filter="url(#neonGlow)"
+            stroke={splineStroke}
+            strokeWidth={isDark ? "2.5" : "2"}
+            filter={isDark ? "url(#neonGlow)" : undefined}
           />
 
           {/* Candlestick bars matching the image's background candles */}
@@ -303,6 +353,7 @@ export function CyberMarketChart({
             const yHigh = getY(candle.high);
             const yLow = getY(candle.low);
             const isBull = candle.close >= candle.open;
+            const color = isBull ? bullColor : bearColor;
 
             const top = Math.min(yOpen, yClose);
             const height = Math.max(Math.abs(yClose - yOpen), 2);
@@ -326,8 +377,8 @@ export function CyberMarketChart({
                   y={volY}
                   width={candleWidth}
                   height={volHeight}
-                  fill={isBull ? "#00FFC2" : "#FF3366"}
-                  opacity={hoverIndex === idx ? 0.65 : 0.25}
+                  fill={color}
+                  opacity={hoverIndex === idx ? (isDark ? 0.65 : 0.75) : (isDark ? 0.25 : 0.3)}
                   rx="1"
                 />
 
@@ -337,7 +388,7 @@ export function CyberMarketChart({
                   y1={yHigh}
                   x2={x}
                   y2={yLow}
-                  stroke={isBull ? "#00FFC2" : "#FF3366"}
+                  stroke={color}
                   strokeWidth="1.2"
                   opacity={0.8}
                 />
@@ -348,10 +399,10 @@ export function CyberMarketChart({
                   y={top}
                   width={candleWidth}
                   height={height}
-                  fill={isBull ? "#00FFC2" : "#FF3366"}
+                  fill={color}
                   rx="1.5"
                   opacity={hoverIndex === idx ? 1 : 0.85}
-                  filter={isBull ? "url(#neonGlow)" : undefined}
+                  filter={isDark && isBull ? "url(#neonGlow)" : undefined}
                 />
               </g>
             );
@@ -366,10 +417,10 @@ export function CyberMarketChart({
                 y1={10}
                 x2={getX(hoverIndex)}
                 y2={svgHeight}
-                stroke="#00F0FF"
+                stroke={splineStroke}
                 strokeWidth="1"
                 strokeDasharray="3 3"
-                opacity="0.8"
+                opacity={isDark ? "0.85" : "0.6"}
               />
               {/* Horizontal crosshair line */}
               <line
@@ -377,20 +428,19 @@ export function CyberMarketChart({
                 y1={getY(candles[hoverIndex].close)}
                 x2={svgWidth - 30}
                 y2={getY(candles[hoverIndex].close)}
-                stroke="#00F0FF"
+                stroke={splineStroke}
                 strokeWidth="1"
                 strokeDasharray="3 3"
-                opacity="0.8"
+                opacity={isDark ? "0.85" : "0.6"}
               />
-              {/* Glowing point on curve */}
               <circle
                 cx={getX(hoverIndex)}
                 cy={getY(candles[hoverIndex].close)}
                 r="5"
-                fill="#00F0FF"
+                fill={splineStroke}
                 stroke="#ffffff"
                 strokeWidth="2"
-                filter="url(#neonGlow)"
+                filter={isDark ? "url(#neonGlow)" : undefined}
               />
             </g>
           )}
@@ -398,22 +448,31 @@ export function CyberMarketChart({
       </div>
 
       {/* Footer indicators */}
-      <div className="mt-3 flex items-center justify-between border-t border-cyan-500/15 pt-3 font-mono text-xs text-text-secondary">
+      <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-cyan-500/15 pt-3 font-mono text-xs text-slate-500 dark:text-text-secondary">
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-sm bg-[#00FFC2]" />
+            <span
+              className="h-2 w-2 rounded-sm"
+              style={{ backgroundColor: bullColor }}
+            />
             Bullish Candlestick
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-sm bg-[#FF3366]" />
+            <span
+              className="h-2 w-2 rounded-sm"
+              style={{ backgroundColor: bearColor }}
+            />
             Bearish Candlestick
           </span>
           <span className="hidden sm:flex items-center gap-1.5">
-            <span className="h-0.5 w-3 bg-[#00F0FF]" />
+            <span
+              className="h-0.5 w-3"
+              style={{ backgroundColor: splineStroke }}
+            />
             Neural Trend Line
           </span>
         </div>
-        <div className="text-cyan-400 font-semibold">
+        <div className={`font-semibold ${isDark ? "text-cyan-400" : "text-cyan-700"}`}>
           AI LATENCY: 14ms
         </div>
       </div>

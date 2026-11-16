@@ -103,7 +103,7 @@ export function StockSearch({ onSelect }: StockSearchProps) {
               )}
 
               {isError && (
-                <p className="p-3.5 text-xs text-red-400">Search failed. Check network connection.</p>
+                <p role="alert" className="p-3.5 text-xs text-red-400">Search failed. Check network connection.</p>
               )}
 
               {!isLoading && instrumentsToShow.length === 0 && (

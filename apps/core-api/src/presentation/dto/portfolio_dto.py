@@ -184,6 +184,10 @@ class RiskMetricsSummaryResponse(BaseModel):
     max_drawdown_pct: float | None = None
     var_95_pct: float | None = None
     cvar_95_pct: float | None = None
+    parametric_var_95_pct: float | None = None
+    var_95_monetary: float | None = None
+    cvar_95_monetary: float | None = None
+    parametric_var_95_monetary: float | None = None
 
 
 class PortfolioAnalyticsResponse(BaseModel):
@@ -221,4 +225,35 @@ class PortfolioRecommendationResponse(BaseModel):
     recommendations: list[RecommendationItemResponse] = []
     suggested_rebalancing: list[RebalancingTargetResponse] = []
     message: str | None = None
+
+
+class AssetRiskContributionResponse(BaseModel):
+    symbol: str
+    weight_pct: float
+    market_value: str
+    quantity: str
+
+
+class PortfolioRiskResponse(BaseModel):
+    portfolio_id: str
+    status: str  # "ready" | "insufficient_data" | "empty"
+    confidence_level: float = 0.95
+    historical_var_95_pct: float | None = None
+    parametric_var_95_pct: float | None = None
+    historical_cvar_95_pct: float | None = None
+    daily_volatility_pct: float | None = None
+    portfolio_volatility_pct: float | None = None  # Annualized volatility
+    annualized_volatility_pct: float | None = None
+    historical_var_95_monetary: str | None = None
+    parametric_var_95_monetary: str | None = None
+    historical_cvar_95_monetary: str | None = None
+    hhi_index: float | None = None
+    hhi_status: str | None = None  # "diversified" | "moderately_concentrated" | "highly_concentrated"
+    max_drawdown_pct: float | None = None
+    correlation_matrix: dict[str, dict[str, float]] | None = None
+    total_portfolio_value: str = "0.00"
+    base_currency: str = "INR"
+    assets: list[AssetRiskContributionResponse] = []
+    message: str | None = None
+
 

@@ -65,3 +65,11 @@ export function useDeletePortfolio() {
     },
   });
 }
+
+export function usePortfolioRisk(portfolioId: string | undefined) {
+  return useQuery({
+    queryKey: ["portfolios", "risk", portfolioId] as const,
+    queryFn: () => portfolioApi.getRisk(portfolioId as string),
+    enabled: portfolioId !== undefined && portfolioId.length > 0,
+  });
+}

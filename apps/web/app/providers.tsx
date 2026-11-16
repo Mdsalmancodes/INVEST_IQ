@@ -7,6 +7,7 @@ import { useSessionManager } from "../features/auth/hooks/useSessionManager";
 import { useSilentSessionBootstrap } from "../features/auth/hooks/useSilentSessionBootstrap";
 import { ConnectionStatusBadge } from "../features/realtime/components/ConnectionStatusBadge";
 import { ToastContainer } from "../features/realtime/components/Toast";
+import { ThemeProvider } from "../features/theme";
 import { createQueryClient } from "../lib/query-client";
 
 /**
@@ -19,27 +20,25 @@ import { createQueryClient } from "../lib/query-client";
  * Post-launch addition: useSilentSessionBootstrap runs BEFORE
  * useSessionManager's own effects can matter — it's what actually
  * populates useAuthStore from the httpOnly refresh-token cookie on a
- * fresh page load/reload, closing the gap where the access token being
- * in-memory-only meant every reload of a /dashboard/* page looked
- * logged-out to the client even though middleware.ts's server-side
- * cookie check would have let the request through.
+ * fresh page load/reload.
  *
  * Phase 9 addition: ConnectionStatusBadge and ToastContainer are mounted
- * here for the same reason — every authenticated page gets the
- * connection/reconnecting indicator and toast notifications for free,
- * without each page needing to remember to include them. Both are
- * no-ops (render nothing) while logged out, matching useSessionManager's
- * own pattern.
+ * here for the same reason.
+ *
+ * Theme addition: ThemeProvider wraps all components with instant
+ * variable-swapped Light/Dark mode state and persistence.
  */
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(createQueryClient);
   useSilentSessionBootstrap();
   useSessionManager();
   return (
-    <QueryClientProvider client={queryClient}>
-      <ConnectionStatusBadge />
-      <ToastContainer />
-      {children}
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <ConnectionStatusBadge />
+        <ToastContainer />
+        {children}
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

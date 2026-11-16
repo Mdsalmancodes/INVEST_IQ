@@ -135,3 +135,16 @@ def get_get_portfolio_summary_use_case(
 ) -> GetPortfolioSummaryUseCase:
     return GetPortfolioSummaryUseCase(SqlAlchemyPortfolioRepository(session), calculation_service)
 
+
+from src.application.portfolio.risk_calculation_service import PortfolioRiskCalculationService
+
+
+def get_risk_calculation_service(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> PortfolioRiskCalculationService:
+    return PortfolioRiskCalculationService(
+        SqlAlchemyOhlcvBarRepository(session),
+        instrument_repository=SqlAlchemyInstrumentRepository(session),
+    )
+
+

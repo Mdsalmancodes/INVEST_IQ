@@ -280,7 +280,7 @@ async def list_login_history(
     return LoginHistoryListResponse(
         entries=[
             LoginHistoryEntryResponse(
-                ip_address=entry.ip_address,
+                ip_address=str(entry.ip_address) if entry.ip_address is not None else None,
                 user_agent=entry.user_agent,
                 device_label=entry.device_label,
                 success=entry.success,

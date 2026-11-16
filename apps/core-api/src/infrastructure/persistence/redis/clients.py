@@ -12,8 +12,9 @@ SETNX-based stampede lock in a later phase), never for basic connectivity.
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
-from functools import lru_cache
+from typing import Any
 
 from redis.asyncio import Redis
 
@@ -27,9 +28,33 @@ class RedisClients:
     session: Redis
 
 
-@lru_cache
+_clients_by_loop: dict[asyncio.AbstractEventLoop, RedisClients] = {}
+
+
 def get_redis_clients() -> RedisClients:
     settings = get_settings()
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+
+    if loop is not None:
+        # Prune any closed loops to release stale connection pools
+        dead_loops = [l for l in _clients_by_loop if l.is_closed()]
+        for dl in dead_loops:
+            _clients_by_loop.pop(dl, None)
+
+        if loop in _clients_by_loop:
+            return _clients_by_loop[loop]
+
+        clients = RedisClients(
+            cache=Redis.from_url(str(settings.redis_cache_url), decode_responses=True),
+            broker=Redis.from_url(str(settings.redis_broker_url), decode_responses=True),
+            session=Redis.from_url(str(settings.redis_session_url), decode_responses=True),
+        )
+        _clients_by_loop[loop] = clients
+        return clients
+
     return RedisClients(
         cache=Redis.from_url(str(settings.redis_cache_url), decode_responses=True),
         broker=Redis.from_url(str(settings.redis_broker_url), decode_responses=True),

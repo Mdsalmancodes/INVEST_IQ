@@ -1,7 +1,6 @@
 "use client";
 
-import { Card } from "@investiq/ui";
-import { AlertTriangle, ShieldCheck, TrendingDown, Activity, Gauge } from "lucide-react";
+import { AlertTriangle, ShieldCheck, TrendingDown, Activity, Gauge, Shield } from "lucide-react";
 
 export interface RiskAnalysisCardProps {
   symbol: string;
@@ -32,25 +31,25 @@ export function RiskAnalysisCard({
   const isSafe = riskGatingStatus === "passed";
 
   return (
-    <Card className="rounded-2xl border border-primary-100/60 bg-surface p-5 shadow-sm">
-      <div className="flex items-center justify-between border-b border-primary-100/60 pb-3 mb-4">
+    <div className="rounded-2xl border border-cyan-500/20 bg-[#071824]/90 p-5 sm:p-6 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.7)] flex flex-col justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-cyan-500/15 pb-4 mb-4 gap-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-50 text-primary">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-950/60 border border-cyan-500/30 text-cyan-400">
             <Activity className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-text-primary">Quantitative Risk Analysis</h3>
-            <p className="text-xs text-text-secondary">
-              Risk boundaries and exposure metrics for {symbol}
+            <h3 className="text-base font-bold text-[#F3F8FC]">Quantitative Risk Analysis</h3>
+            <p className="text-[11px] font-mono text-[#91AFC0]">
+              Statistical Risk Bounds & Operational Gating for {symbol}
             </p>
           </div>
         </div>
 
         <div
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold border ${
             isSafe
-              ? "bg-success/10 text-success border-success/30"
-              : "bg-warning/10 text-warning border-warning/30"
+              ? "bg-emerald-950/40 text-[#00DFA2] border-emerald-500/40 shadow-[0_0_12px_rgba(0,223,162,0.2)]"
+              : "bg-amber-950/40 text-[#FFBF47] border-amber-500/40 shadow-[0_0_12px_rgba(255,191,71,0.2)]"
           }`}
         >
           {isSafe ? <ShieldCheck className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
@@ -58,54 +57,56 @@ export function RiskAnalysisCard({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {/* Annualized Volatility */}
-        <div className="rounded-xl border border-primary-100/50 bg-surface-elevated/40 p-3.5">
-          <div className="flex items-center gap-1.5 text-xs text-text-secondary mb-1">
-            <Activity className="h-3.5 w-3.5 text-primary" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Metric 1: Annualized Volatility */}
+        <div className="rounded-xl border border-cyan-500/15 bg-[#020B12]/60 p-4">
+          <div className="flex items-center gap-1.5 text-xs font-mono text-[#91AFC0] mb-1">
+            <Activity className="h-3.5 w-3.5 text-cyan-400" />
             <span>Annualized Volatility</span>
           </div>
-          <p className="text-xl font-bold font-mono text-text-primary">{volatilityPct.toFixed(1)}%</p>
-          <p className="text-[11px] text-text-tertiary mt-0.5">252-day annualized $\sigma$</p>
+          <p className="text-2xl font-black font-mono text-[#F3F8FC]">{volatilityPct.toFixed(1)}%</p>
+          <p className="text-[10px] font-mono text-[#91AFC0] mt-1">252-day annualized $\sigma$</p>
         </div>
 
-        {/* Max Historical Drawdown */}
-        <div className="rounded-xl border border-primary-100/50 bg-surface-elevated/40 p-3.5">
-          <div className="flex items-center gap-1.5 text-xs text-text-secondary mb-1">
-            <TrendingDown className="h-3.5 w-3.5 text-danger" />
+        {/* Metric 2: Max Historical Drawdown */}
+        <div className="rounded-xl border border-cyan-500/15 bg-[#020B12]/60 p-4">
+          <div className="flex items-center gap-1.5 text-xs font-mono text-[#91AFC0] mb-1">
+            <TrendingDown className="h-3.5 w-3.5 text-[#FF4867]" />
             <span>Max Drawdown</span>
           </div>
-          <p className="text-xl font-bold font-mono text-danger">{maxDrawdownPct.toFixed(1)}%</p>
-          <p className="text-[11px] text-text-tertiary mt-0.5">Peak-to-trough decline</p>
+          <p className="text-2xl font-black font-mono text-[#FF4867]">{maxDrawdownPct.toFixed(1)}%</p>
+          <p className="text-[10px] font-mono text-[#91AFC0] mt-1">Peak-to-trough historical decline</p>
         </div>
 
-        {/* 1-Day Value at Risk (95%) */}
-        <div className="rounded-xl border border-primary-100/50 bg-surface-elevated/40 p-3.5">
-          <div className="flex items-center gap-1.5 text-xs text-text-secondary mb-1">
-            <Gauge className="h-3.5 w-3.5 text-warning" />
+        {/* Metric 3: Value at Risk (95%) */}
+        <div className="rounded-xl border border-cyan-500/15 bg-[#020B12]/60 p-4">
+          <div className="flex items-center gap-1.5 text-xs font-mono text-[#91AFC0] mb-1">
+            <Gauge className="h-3.5 w-3.5 text-amber-400" />
             <span>Value at Risk (95%)</span>
           </div>
-          <p className="text-xl font-bold font-mono text-text-primary">{var95Pct.toFixed(2)}%</p>
-          <p className="text-[11px] text-text-tertiary mt-0.5">1-day horizon, 95% conf.</p>
+          <p className="text-2xl font-black font-mono text-[#F3F8FC]">{var95Pct.toFixed(2)}%</p>
+          <p className="text-[10px] font-mono text-[#91AFC0] mt-1">1-day horizon, 95% parametric</p>
         </div>
 
-        {/* Model Disagreement / Entropy */}
-        <div className="rounded-xl border border-primary-100/50 bg-surface-elevated/40 p-3.5">
-          <div className="flex items-center gap-1.5 text-xs text-text-secondary mb-1">
-            <ShieldCheck className="h-3.5 w-3.5 text-success" />
+        {/* Metric 4: Model Disagreement / Entropy */}
+        <div className="rounded-xl border border-cyan-500/15 bg-[#020B12]/60 p-4">
+          <div className="flex items-center gap-1.5 text-xs font-mono text-[#91AFC0] mb-1">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#00DFA2]" />
             <span>Model Disagreement</span>
           </div>
-          <p className="text-xl font-bold font-mono text-text-primary">{modelDisagreement.toFixed(2)}</p>
-          <p className="text-[11px] text-text-tertiary mt-0.5">Variance of member votes</p>
+          <p className="text-2xl font-black font-mono text-[#00DFA2]">{modelDisagreement.toFixed(2)}</p>
+          <p className="text-[10px] font-mono text-[#91AFC0] mt-1">Variance of member votes</p>
         </div>
       </div>
 
-      <div className="mt-4 rounded-lg bg-surface-elevated/60 px-3.5 py-2.5 text-xs text-text-secondary border border-primary-100/40 flex items-start gap-2">
-        <span className="font-semibold text-text-primary whitespace-nowrap">Governance Note:</span>
-        <span>
-          Risk measures are historical statistical calculations intended for investment decision support. They do not constitute guaranteed safety boundaries or an offer of brokerage services.
-        </span>
+      <div className="mt-4 rounded-xl bg-[#020B12]/80 px-4 py-3 text-xs text-[#91AFC0] border border-cyan-500/15 flex items-start gap-2.5">
+        <Shield className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
+        <p className="leading-relaxed">
+          <strong className="text-[#F3F8FC]">Governance Disclaimer:</strong> Risk metrics are computed
+          from trailing historical volatility and member model entropy. They support investment decision
+          analysis but do not constitute guaranteed safety parameters or an offer of financial advisory.
+        </p>
       </div>
-    </Card>
+    </div>
   );
 }

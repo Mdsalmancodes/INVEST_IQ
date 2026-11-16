@@ -12,7 +12,9 @@ so a single vendor glitch can never silently corrupt stored data.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from typing import Literal
 
 from src.application.market_data.provider import BarResult, QuoteResult
 
@@ -34,6 +36,14 @@ _VOLUME_ANOMALY_MULTIPLIER = Decimal("50")
 class ValidationResult:
     is_valid: bool
     rejection_reason: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class FreshnessReport:
+    status: Literal["live", "recent", "delayed", "stale"]
+    age_hours: float
+    is_stale: bool
+    latest_bar_time: datetime
 
 
 class MarketDataValidationService:
@@ -95,3 +105,80 @@ class MarketDataValidationService:
             key = (bar.symbol, bar.bar_time, bar.source)
             seen[key] = bar
         return tuple(seen.values())
+
+    def validate_sequence(
+        self,
+        bars: tuple[BarResult, ...],
+        reference_time: datetime | None = None,
+        max_future_skew_seconds: int = 300,
+    ) -> ValidationResult:
+        """Validates chronological order, non-empty sequence, and ensures
+        no bars carry impossible future timestamps."""
+        if not bars:
+            return ValidationResult(is_valid=False, rejection_reason="Empty bar sequence")
+
+        now = reference_time or datetime.now(UTC)
+        max_allowed_time = now + timedelta(seconds=max_future_skew_seconds)
+
+        for i, bar in enumerate(bars):
+            # Check individual bar validity
+            bar_val = self.validate_bar(bar)
+            if not bar_val.is_valid:
+                return ValidationResult(
+                    is_valid=False,
+                    rejection_reason=f"Bar at index {i} invalid: {bar_val.rejection_reason}",
+                )
+
+            # Check future timestamp
+            bar_dt = bar.bar_time if bar.bar_time.tzinfo else bar.bar_time.replace(tzinfo=UTC)
+            if bar_dt > max_allowed_time:
+                return ValidationResult(
+                    is_valid=False,
+                    rejection_reason=f"Impossible future timestamp at index {i}: {bar.bar_time} > {max_allowed_time}",
+                )
+
+            # Check chronological monotonicity
+            if i > 0:
+                prev_dt = bars[i - 1].bar_time
+                prev_dt = prev_dt if prev_dt.tzinfo else prev_dt.replace(tzinfo=UTC)
+                if bar_dt <= prev_dt:
+                    return ValidationResult(
+                        is_valid=False,
+                        rejection_reason=f"Non-chronological bar at index {i}: {bar_dt} <= previous {prev_dt}",
+                    )
+
+        return ValidationResult(is_valid=True)
+
+    def check_freshness(
+        self,
+        latest_bar_time: datetime,
+        current_time: datetime | None = None,
+        stale_threshold_hours: float = 72.0,
+    ) -> FreshnessReport:
+        """Evaluates timestamp freshness of market data observations.
+        Distinguishes genuinely live (< 20m), recent (< 24h), delayed (< 72h),
+        and stale (> 72h, typically spanning weekend/holiday or upstream pipeline failure)."""
+        now = current_time or datetime.now(UTC)
+        bar_dt = (
+            latest_bar_time
+            if latest_bar_time.tzinfo
+            else latest_bar_time.replace(tzinfo=UTC)
+        )
+        age_seconds = max((now - bar_dt).total_seconds(), 0.0)
+        age_hours = age_seconds / 3600.0
+
+        if age_hours <= 0.35:  # ~21 minutes
+            status: Literal["live", "recent", "delayed", "stale"] = "live"
+        elif age_hours <= 24.0:
+            status = "recent"
+        elif age_hours <= stale_threshold_hours:
+            status = "delayed"
+        else:
+            status = "stale"
+
+        return FreshnessReport(
+            status=status,
+            age_hours=round(age_hours, 2),
+            is_stale=age_hours > stale_threshold_hours,
+            latest_bar_time=bar_dt,
+        )

@@ -65,6 +65,7 @@ from src.infrastructure.persistence.postgres.repositories.user_repository import
 from src.infrastructure.persistence.postgres.session import get_db_session
 from src.presentation.dependencies.ai_proxy_use_cases import get_ai_service_client
 from src.presentation.dependencies.auth import CurrentUser, get_current_user
+from src.application.portfolio.risk_calculation_service import PortfolioRiskCalculationService
 from src.presentation.dependencies.portfolio_use_cases import (
     get_add_transaction_use_case,
     get_create_portfolio_use_case,
@@ -74,10 +75,12 @@ from src.presentation.dependencies.portfolio_use_cases import (
     get_get_portfolio_use_case,
     get_list_portfolios_use_case,
     get_list_transactions_use_case,
+    get_risk_calculation_service,
     get_update_portfolio_use_case,
 )
 from src.presentation.dto.portfolio_dto import (
     AddTransactionRequest,
+    AssetRiskContributionResponse,
     CreatePortfolioRequest,
     HoldingAllocationItemResponse,
     HoldingListResponse,
@@ -90,6 +93,7 @@ from src.presentation.dto.portfolio_dto import (
     PortfolioPerformanceResponse,
     PortfolioRecommendationResponse,
     PortfolioResponse,
+    PortfolioRiskResponse,
     PortfolioSummaryResponse,
     RebalancingTargetResponse,
     RecommendationItemResponse,
@@ -689,6 +693,15 @@ async def get_portfolio_analytics(
         if isinstance(data, dict):
             analytics = data.get("analytics") or {}
             risk_metrics = data.get("risk_metrics") or {}
+            var_pct = risk_metrics.get("var_95_pct") or risk_metrics.get("value_at_risk_95_pct")
+            cvar_pct = risk_metrics.get("cvar_95_pct") or risk_metrics.get("conditional_value_at_risk_95_pct")
+            param_var_pct = risk_metrics.get("parametric_var_95_pct")
+            tot_val_float = float(summary.total_portfolio_value.amount)
+
+            var_monetary = round((tot_val_float * float(var_pct) / 100.0), 2) if var_pct is not None else None
+            cvar_monetary = round((tot_val_float * float(cvar_pct) / 100.0), 2) if cvar_pct is not None else None
+            param_var_monetary = round((tot_val_float * float(param_var_pct) / 100.0), 2) if param_var_pct is not None else None
+
             return PortfolioAnalyticsResponse(
                 portfolio_id=summary.portfolio_id,
                 status="ready",
@@ -703,8 +716,12 @@ async def get_portfolio_analytics(
                     treynor_ratio=risk_metrics.get("treynor_ratio"),
                     volatility_pct=risk_metrics.get("volatility_pct") or risk_metrics.get("standard_deviation_pct"),
                     max_drawdown_pct=risk_metrics.get("max_drawdown_pct"),
-                    var_95_pct=risk_metrics.get("var_95_pct") or risk_metrics.get("value_at_risk_95_pct"),
-                    cvar_95_pct=risk_metrics.get("cvar_95_pct") or risk_metrics.get("conditional_value_at_risk_95_pct"),
+                    var_95_pct=var_pct,
+                    cvar_95_pct=cvar_pct,
+                    parametric_var_95_pct=param_var_pct,
+                    var_95_monetary=var_monetary,
+                    cvar_95_monetary=cvar_monetary,
+                    parametric_var_95_monetary=param_var_monetary,
                 ),
             )
     except Exception as exc:
@@ -826,4 +843,67 @@ async def get_portfolio_recommendations(
         user_risk_profile=risk_profile,
         message="AI recommendations could not be computed.",
     )
+
+
+@router.get("/{portfolio_id}/risk", response_model=PortfolioRiskResponse)
+async def get_portfolio_risk(
+    portfolio_id: str,
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    portfolio_use_case: Annotated[GetPortfolioUseCaseType, Depends(get_get_portfolio_use_case)],
+    summary_use_case: Annotated[
+        GetPortfolioSummaryUseCaseType, Depends(get_get_portfolio_summary_use_case)
+    ],
+    risk_service: Annotated[
+        PortfolioRiskCalculationService, Depends(get_risk_calculation_service)
+    ],
+) -> PortfolioRiskResponse:
+    try:
+        portfolio = await portfolio_use_case.execute(
+            PortfolioId.from_string(portfolio_id), str(current_user.user_id)
+        )
+        summary = await summary_use_case.execute(
+            PortfolioId.from_string(portfolio_id), str(current_user.user_id)
+        )
+        risk_result = await risk_service.compute_risk(portfolio, summary)
+    except PortfolioDomainError as exc:
+        raise_portfolio_exception_as_http(exc)
+        raise
+
+    return PortfolioRiskResponse(
+        portfolio_id=risk_result.portfolio_id,
+        status=risk_result.status,
+        confidence_level=risk_result.confidence_level,
+        historical_var_95_pct=risk_result.historical_var_95_pct,
+        parametric_var_95_pct=risk_result.parametric_var_95_pct,
+        historical_cvar_95_pct=risk_result.historical_cvar_95_pct,
+        daily_volatility_pct=risk_result.daily_volatility_pct,
+        portfolio_volatility_pct=risk_result.portfolio_volatility_pct,
+        annualized_volatility_pct=risk_result.annualized_volatility_pct,
+        historical_var_95_monetary=str(risk_result.historical_var_95_monetary)
+        if risk_result.historical_var_95_monetary is not None
+        else None,
+        parametric_var_95_monetary=str(risk_result.parametric_var_95_monetary)
+        if risk_result.parametric_var_95_monetary is not None
+        else None,
+        historical_cvar_95_monetary=str(risk_result.historical_cvar_95_monetary)
+        if risk_result.historical_cvar_95_monetary is not None
+        else None,
+        hhi_index=risk_result.hhi_index,
+        hhi_status=risk_result.hhi_status,
+        max_drawdown_pct=risk_result.max_drawdown_pct,
+        correlation_matrix=risk_result.correlation_matrix,
+        total_portfolio_value=str(risk_result.total_portfolio_value),
+        base_currency=risk_result.base_currency,
+        assets=[
+            AssetRiskContributionResponse(
+                symbol=a.symbol,
+                weight_pct=a.weight_pct,
+                market_value=str(a.market_value),
+                quantity=str(a.quantity),
+            )
+            for a in risk_result.assets
+        ],
+        message=risk_result.message,
+    )
+
 

@@ -9,7 +9,8 @@ import { expect, test } from "@playwright/test";
  */
 test("home page renders and is interactive", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "INVEST IQ" })).toBeVisible();
-  const button = page.getByRole("button", { name: "Get Started" });
-  await expect(button).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1 })
+  ).toContainText(/invest smarter with ai-driven insight/i);
+  await expect(page.getByRole("link", { name: "Get Started" }).first()).toBeVisible();
 });

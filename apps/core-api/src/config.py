@@ -98,6 +98,7 @@ class Settings(BaseSettings):
     # when available, else client IP. A stricter override applies
     # specifically to the AI proxy's expensive model train/retrain
     # endpoints (real model fitting, not a cheap DB read).
+    rate_limit_enabled: bool = True
     rate_limit_requests_per_window: int = 100
     rate_limit_window_seconds: int = 60
     rate_limit_ai_training_requests_per_window: int = 5

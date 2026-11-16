@@ -88,6 +88,7 @@ class RiskMetricsResponse(BaseModel):
     value_at_risk_95_pct: float | None
     conditional_value_at_risk_95_pct: float | None
     expected_shortfall_95_pct: float | None
+    parametric_var_95_pct: float | None = None
 
 
 # --- AI Portfolio Engine predictions ---

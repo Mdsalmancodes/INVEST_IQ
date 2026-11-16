@@ -40,6 +40,9 @@ from src.presentation.routers.monitoring_router import (
 from src.presentation.routers.portfolio_intelligence_router import (
     router as portfolio_intelligence_router,
 )
+from src.presentation.routers.backtest_router import (
+    router as backtest_router,
+)
 
 
 logger = get_logger(__name__)
@@ -132,6 +135,10 @@ def create_app() -> FastAPI:
 
     app.include_router(
         monitoring_router
+    )
+
+    app.include_router(
+        backtest_router
     )
 
     return app

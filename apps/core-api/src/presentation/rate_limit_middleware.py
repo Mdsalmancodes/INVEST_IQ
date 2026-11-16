@@ -86,7 +86,17 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if request.url.path in _EXEMPT_PATHS:
             return await call_next(request)
 
-        settings = get_settings()
+        # Support dependency overrides for testing via FastAPI app overrides
+        settings_getter = (
+            request.app.dependency_overrides.get(get_settings, get_settings)
+            if hasattr(request, "app") and hasattr(request.app, "dependency_overrides")
+            else get_settings
+        )
+        settings: Settings = settings_getter()
+
+        if not settings.rate_limit_enabled:
+            return await call_next(request)
+
         redis: Redis = get_redis_clients().session
 
         path = request.url.path
@@ -109,16 +119,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             count = await redis.incr(key)
             if count == 1:
                 await redis.expire(key, window_seconds)
-        except RedisError:
-            # Fail OPEN, not closed: a rate limiter is a defense-in-depth
-            # measure, not a correctness-critical dependency — if Redis
-            # itself is unreachable (an outage, a network blip, or this
-            # environment simply not running Redis in this dev/test
-            # session), the API must keep serving requests rather than
-            # becoming entirely unavailable because a secondary control
-            # went down. This mirrors LoginRateLimiter's own established
-            # posture (a login-rate-limit outage should not itself
-            # constitute a denial-of-service against every login attempt).
+        except (RedisError, OSError):
+            # Fail OPEN on genuine infrastructure/network failures only (e.g. connection refused,
+            # broken pipe, redis timeout). Do NOT suppress general Python/application exceptions.
             return await call_next(request)
 
         if count > limit:

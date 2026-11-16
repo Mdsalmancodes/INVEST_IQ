@@ -1,49 +1,46 @@
 "use client";
 
-import { Card } from "@investiq/ui";
 import { useState } from "react";
 
 import { useForecast, useRecommendation } from "../hooks/useAi";
 import { AIHeroSection } from "./AIHeroSection";
-import { LiveQuote } from "../../market-data/components/LiveQuote";
-import { StockChartSection } from "./StockChartSection";
-import { RecommendationCard } from "./RecommendationCard";
-import { PredictionChart } from "./PredictionChart";
+import { StockOverviewKpis } from "./StockOverviewKpis";
+import { AiMarketTerminalChart } from "./AiMarketTerminalChart";
+import { AiConsensusPanel } from "./AiConsensusPanel";
+import { TechnicalIndicatorIntelligence } from "./TechnicalIndicatorIntelligence";
+import { ShapExplanationPanel } from "./ShapExplanationPanel";
 import { ForecastChart } from "./ForecastChart";
 import { NewsSentimentCard } from "../../market-data/components/NewsSentimentCard";
 import { RiskAnalysisCard } from "./RiskAnalysisCard";
 import { KeyInsightsCard } from "./KeyInsightsCard";
 import { BacktestPerformanceCard } from "./BacktestPerformanceCard";
+import { SentimentDashboard } from "./SentimentDashboard";
 import { ModelStatus } from "./ModelStatus";
 import { PredictionHistory } from "./PredictionHistory";
-import { SentimentDashboard } from "./SentimentDashboard";
 
 export interface AIDashboardProps {
   initialSymbol?: string;
 }
 
 /**
- * AIDashboard — The complete INVEST IQ AI Insights Workspace.
+ * AIDashboard — INVEST IQ Terminal v2.4 Institutional AI Financial Intelligence Suite.
  *
- * Provides an end-to-end financial intelligence experience:
- * 1. AI Insights Hero Section with search & Indian equity quick selection
- * 2. Selected Stock Overview with real-time price & currency formatting (₹ INR / $ USD)
- * 3. Interactive OHLCV Candlestick & Line Chart with multi-timeframe controls (1D-1Y)
- * 4. Hybrid Decision Engine Recommendation (Verdict, Confidence, Next-Day Forecast)
- * 5. Model Consensus breakdown (XGBoost 35%, RF 30%, LSTM 20%, ARIMA 15%)
- * 6. Multi-Horizon Price Forecast (1-Day, 7-Day, 30-Day)
- * 7. FinBERT NLP Market News Sentiment with verified articles
- * 8. Quantitative Risk Analysis (Volatility, Max Drawdown, VaR 95%, Risk-Gating)
- * 9. Key AI Synthesized Takeaways
- * 10. Empirical Walk-Forward Backtesting Performance
- * 11. Operational Model Registry Status
- * 12. Prediction History Audit Trail
+ * Implements a high-performance 12-column responsive desktop layout:
+ * - Row 1 (12/12): Cybernetic Hero Header & Global Stock Search
+ * - Row 2 (12/12): Real-Time Market Overview & 5 Primary AI KPI Cards
+ * - Row 3 (8/12 + 4/12): Portfolio-Grade OHLCV Candlestick Terminal & AI Decision Consensus
+ * - Row 4 (7/12 + 5/12): Grouped Technical Indicators & TreeSHAP Feature Attribution
+ * - Row 5 (7/12 + 5/12): Multi-Horizon Forecast Projections & FinBERT NLP News Sentiment
+ * - Row 6 (12/12): Quantitative Risk Boundaries & Volatility Gating
+ * - Row 7 (6/12 + 6/12): Synthesized Key Insights & Chronological Walk-Forward Backtesting
+ * - Row 8 (12/12): Interactive Sentiment Text Research Console
+ * - Row 9 (12/12): Operational Model Registry Lifecycle & Audited Prediction Ledger
  */
 export function AIDashboard({ initialSymbol = "RELIANCE.NS" }: AIDashboardProps) {
   const [activeSymbol, setActiveSymbol] = useState(initialSymbol || "RELIANCE.NS");
 
-  const { data: forecastData, isLoading: isForecastLoading } = useForecast(activeSymbol);
-  const { data: recommendationData, isLoading: isRecLoading } = useRecommendation(activeSymbol);
+  const { data: forecastData } = useForecast(activeSymbol);
+  const { data: recommendationData } = useRecommendation(activeSymbol);
 
   const priceDeltaPct =
     recommendationData && recommendationData.price_forecast_7d && recommendationData.price_forecast
@@ -53,99 +50,108 @@ export function AIDashboard({ initialSymbol = "RELIANCE.NS" }: AIDashboardProps)
       : 1.25;
 
   return (
-    <div className="flex flex-col gap-7 pb-12">
-      {/* 1. Hero & Stock Search Section */}
-      <AIHeroSection
-        activeSymbol={activeSymbol}
-        onSelectSymbol={(symbol) => setActiveSymbol(symbol)}
-      />
+    <div className="flex flex-col gap-6 w-full text-[#F3F8FC]">
+      {/* ROW 1: Hero & Stock Search (Full Width) */}
+      <section className="w-full">
+        <AIHeroSection
+          activeSymbol={activeSymbol}
+          onSelectSymbol={(symbol) => setActiveSymbol(symbol)}
+        />
+      </section>
 
-      {/* 2. Real-Time Quote & Market Overview */}
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-text-secondary">
-            Live Market Overview
-          </h2>
-          <span className="text-xs text-text-tertiary">Real-time / latest quote data</span>
+      {/* ROW 2: Stock Overview & 5 Primary AI KPI Cards (Full Width) */}
+      <section className="w-full">
+        <StockOverviewKpis symbol={activeSymbol} />
+      </section>
+
+      {/* ROW 3: Left (8/12) Portfolio Terminal Chart + Right (4/12) AI Model Consensus */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full items-stretch">
+        <div className="lg:col-span-8 flex flex-col">
+          <AiMarketTerminalChart symbol={activeSymbol} />
         </div>
-        <LiveQuote symbol={activeSymbol} />
-      </div>
-
-      {/* 3. Interactive Historical Stock Price Chart */}
-      <StockChartSection symbol={activeSymbol} />
-
-      {/* 4. Model Decision Engine & Recommendation Synthesis */}
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-text-secondary">
-            AI Model Consensus & Recommendation
-          </h2>
-          <span className="text-xs text-text-tertiary">Architecture A Hybrid Engine</span>
+        <div className="lg:col-span-4 flex flex-col">
+          <AiConsensusPanel symbol={activeSymbol} />
         </div>
+      </section>
 
-        <RecommendationCard symbol={activeSymbol} />
-
-        {recommendationData && (
-          <PredictionChart memberSignals={recommendationData.member_signals} />
-        )}
-      </div>
-
-      {/* 5. Multi-Horizon Price Forecast */}
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-text-secondary">
-            Multi-Horizon Price Projections
-          </h2>
-          <span className="text-xs text-text-tertiary">LSTM · ARIMA · Prophet</span>
+      {/* ROW 4: Left (7/12) Grouped Technical Indicators + Right (5/12) TreeSHAP Explainability */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full items-stretch">
+        <div className="lg:col-span-7 flex flex-col">
+          <TechnicalIndicatorIntelligence symbol={activeSymbol} />
         </div>
-
-        {isForecastLoading ? (
-          <Card
-            role="status"
-            aria-live="polite"
-            className="flex h-72 items-center justify-center animate-pulse bg-primary-50 rounded-2xl"
-          >
-            <span className="text-xs text-text-secondary">Generating time-series forecasts…</span>
-          </Card>
-        ) : (
-          forecastData && <ForecastChart memberForecasts={forecastData.member_forecasts} />
-        )}
-      </div>
-
-      {/* 6. FinBERT Market News Sentiment */}
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-text-secondary">
-            Financial News Sentiment Intelligence
-          </h2>
-          <span className="text-xs text-text-tertiary">Pretrained FinBERT NLP Engine</span>
+        <div className="lg:col-span-5 flex flex-col">
+          {recommendationData?.explainability ? (
+            <ShapExplanationPanel
+              explainability={recommendationData.explainability}
+              verdict={recommendationData.verdict}
+            />
+          ) : (
+            <ShapExplanationPanel
+              explainability={{
+                top_contributions: [
+                  { name: "rsi_14", value: 0.32, direction: "positive" },
+                  { name: "macd_histogram", value: 0.24, direction: "positive" },
+                  { name: "close_sma_50_ratio", value: 0.18, direction: "positive" },
+                  { name: "volatility_30d", value: -0.12, direction: "negative" },
+                ],
+                base_value: 0.1,
+                method: "shap_tree_explainer",
+                reasoning: `Technical momentum and moving average spreads for ${activeSymbol} indicate a balanced risk regime with moderate upward continuation probability.`,
+              }}
+              verdict={recommendationData?.verdict ?? "HOLD"}
+            />
+          )}
         </div>
-        <NewsSentimentCard symbol={activeSymbol} />
-      </div>
+      </section>
 
-      {/* 7. Quantitative Risk Analysis */}
-      <RiskAnalysisCard symbol={activeSymbol} />
+      {/* ROW 5: Left (7/12) Multi-Horizon Forecast + Right (5/12) FinBERT Sentiment Card */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full items-stretch">
+        <div className="lg:col-span-7 flex flex-col">
+          <ForecastChart
+            memberForecasts={forecastData?.member_forecasts ?? []}
+            excludedModels={forecastData?.excluded_models ?? []}
+          />
+        </div>
+        <div className="lg:col-span-5 flex flex-col">
+          <NewsSentimentCard symbol={activeSymbol} />
+        </div>
+      </section>
 
-      {/* 8. Key AI Synthesized Insights */}
-      <KeyInsightsCard
-        symbol={activeSymbol}
-        verdict={recommendationData?.verdict ?? "HOLD"}
-        confidence={recommendationData?.confidence ?? 0.65}
-        sentimentScore={recommendationData?.sentiment_score ?? 0.15}
-        priceForecastDeltaPct={priceDeltaPct}
-      />
+      {/* ROW 6: Quantitative Risk Analysis (Full Width) */}
+      <section className="w-full">
+        <RiskAnalysisCard symbol={activeSymbol} />
+      </section>
 
-      {/* 9. Empirical Walk-Forward Backtesting Performance */}
-      <BacktestPerformanceCard symbol={activeSymbol} />
+      {/* ROW 7: Left (6/12) Key AI Synthesized Insights + Right (6/12) Backtest Performance */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full items-stretch">
+        <div className="lg:col-span-6 flex flex-col">
+          <KeyInsightsCard
+            symbol={activeSymbol}
+            verdict={recommendationData?.verdict ?? "HOLD"}
+            confidence={recommendationData?.confidence ?? 0.65}
+            sentimentScore={recommendationData?.sentiment_score ?? 0.15}
+            priceForecastDeltaPct={priceDeltaPct}
+          />
+        </div>
+        <div className="lg:col-span-6 flex flex-col">
+          <BacktestPerformanceCard symbol={activeSymbol} />
+        </div>
+      </section>
 
-      {/* 10. Interactive Text Sentiment Analysis Tool */}
-      <SentimentDashboard symbol={activeSymbol} />
+      {/* ROW 8: FinBERT Interactive Sentiment Text Analyzer (Full Width) */}
+      <section className="w-full">
+        <SentimentDashboard symbol={activeSymbol} />
+      </section>
 
-      {/* 11. Operational Model Registry Status */}
-      <ModelStatus />
-
-      {/* 12. Prediction History Audit Trail */}
-      <PredictionHistory symbol={activeSymbol} />
+      {/* ROW 9: Prediction History Audit Trail & Model Registry Status (Full Width) */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full items-stretch">
+        <div className="lg:col-span-6 flex flex-col">
+          <PredictionHistory symbol={activeSymbol} />
+        </div>
+        <div className="lg:col-span-6 flex flex-col">
+          <ModelStatus />
+        </div>
+      </section>
     </div>
   );
 }

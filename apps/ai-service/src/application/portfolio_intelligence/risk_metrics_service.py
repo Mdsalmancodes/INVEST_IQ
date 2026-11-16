@@ -68,6 +68,7 @@ class RiskMetrics:
     value_at_risk_95_pct: float | None
     conditional_value_at_risk_95_pct: float | None
     expected_shortfall_95_pct: float | None
+    parametric_var_95_pct: float | None = None
 
 
 class RiskMetricsService:
@@ -100,6 +101,7 @@ class RiskMetricsService:
             treynor_ratio = _treynor_ratio(portfolio_returns, beta, self._daily_risk_free_rate)
 
         var_95, cvar_95, es_95 = _historical_var_cvar_es(portfolio_returns, confidence=0.95)
+        param_var_95 = _parametric_var_95(portfolio_returns, confidence=0.95)
 
         return RiskMetrics(
             sharpe_ratio=sharpe_ratio,
@@ -113,6 +115,7 @@ class RiskMetricsService:
             value_at_risk_95_pct=var_95,
             conditional_value_at_risk_95_pct=cvar_95,
             expected_shortfall_95_pct=es_95,
+            parametric_var_95_pct=param_var_95,
         )
 
 
@@ -235,3 +238,20 @@ def _historical_var_cvar_es(
     cvar = float(tail_losses.mean()) if not tail_losses.empty else var_threshold
     # VaR/CVaR/ES are conventionally reported as positive loss percentages.
     return -var_threshold * 100.0, -cvar * 100.0, -cvar * 100.0
+
+
+def _parametric_var_95(returns: pd.Series, confidence: float = 0.95) -> float | None:
+    """Parametric (Gaussian) Value at Risk at the specified confidence level.
+    For standard 95% confidence on a normal distribution, Z = 1.644853.
+    VaR = (Z * std - mean) * 100% (conventionally positive loss percentage)."""
+    if returns.empty or len(returns) < 20:
+        return None
+    std = float(returns.std())
+    if std == 0.0 or np.isnan(std):
+        return None
+    mean = float(returns.mean())
+    # Z-score for 95% single-tail: approx 1.64485362695
+    z = 1.6448536269514722 if abs(confidence - 0.95) < 1e-4 else 2.32634787404
+    param_var = (z * std - mean) * 100.0
+    return max(0.0, float(param_var))
+

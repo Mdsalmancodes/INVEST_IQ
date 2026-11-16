@@ -19,6 +19,7 @@ services:
         condition: service_healthy
     volumes:
       - ./apps/core-api/src:/app/src
+      - ./apps/core-api/tests:/app/tests
       - ./data:/app/data
     command: >
       bash -c "

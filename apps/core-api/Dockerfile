@@ -16,7 +16,7 @@ COPY libs/observability /app/libs/observability
 
 # Install dependencies
 WORKDIR /app/apps/core-api
-RUN poetry export --without-hashes --format=requirements.txt --with main --output requirements.txt \
+RUN poetry export --without-hashes --format=requirements.txt --with main,dev --output requirements.txt \
  && pip install --no-cache-dir --default-timeout=1000 --retries=10 --target=/deps -r requirements.txt
 
 # =========================
@@ -35,9 +35,11 @@ COPY --from=builder /app/libs/observability /app/libs/observability
 
 # Copy app code
 COPY apps/core-api/src/ ./src/
+COPY apps/core-api/tests/ ./tests/
 COPY apps/core-api/alembic/ ./alembic/
 COPY apps/core-api/alembic.ini ./
 COPY apps/core-api/scripts/ ./scripts/
+COPY apps/core-api/pyproject.toml ./
 
 # Switch user
 USER appuser

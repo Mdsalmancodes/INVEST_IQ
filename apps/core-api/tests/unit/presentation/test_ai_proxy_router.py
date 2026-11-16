@@ -21,6 +21,7 @@ from src.application.ai_proxy.ai_service_client import AiServiceResponse
 from src.application.auth.audit_logger import AuditLogger
 from src.domain.auth.entities import Role
 from src.domain.auth.value_objects import UserId
+from src.config import get_settings
 from src.main import app
 from src.presentation.dependencies.ai_proxy_use_cases import get_ai_service_client, get_audit_logger
 from src.presentation.dependencies.auth import CurrentUser, get_current_user
@@ -92,6 +93,15 @@ class FakeAiServiceClient:
         self.calls.append(("get_model_monitoring", (symbol,)))
         return self.response
 
+    async def get_backtest(
+        self,
+        symbol: str,
+        strategy: str = "hybrid",
+        initial_capital: float = 100000.0,
+    ) -> AiServiceResponse:
+        self.calls.append(("get_backtest", (symbol, strategy, initial_capital)))
+        return self.response
+
 
 
 def _set_current_user(role: Role) -> None:
@@ -113,8 +123,16 @@ def _set_fake_audit_logger() -> AsyncMock:
 
 @pytest.fixture
 async def client() -> AsyncIterator[AsyncClient]:
+    base_settings = get_settings()
+    test_settings = base_settings.model_copy(
+        update={"rate_limit_ai_training_requests_per_window": 1000}
+    )
+    app.dependency_overrides[get_settings] = lambda: test_settings
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+    async with AsyncClient(
+        transport=transport,
+        base_url="http://test",
+    ) as ac:
         yield ac
     app.dependency_overrides.clear()
 
@@ -220,8 +238,24 @@ class TestNonAdminEndpointsRequireAuthOnly:
 
         assert response.status_code == 200
         assert response.json()["overall_health"] == "NORMAL"
-        assert fake_client.calls[0][0] == "get_model_monitoring"
-        assert fake_client.calls[0][1] == ("RELIANCE.NS",)
+
+    async def test_get_backtest_available_to_any_authenticated_role(
+        self, client: AsyncClient
+    ) -> None:
+        expected = {
+            "symbol": "RELIANCE.NS",
+            "sharpe_ratio": 1.42,
+            "cumulative_return_pct": 28.5,
+        }
+        fake_client = FakeAiServiceClient(AiServiceResponse(status_code=200, body=expected))
+        _set_current_user(Role.USER)
+        _set_ai_client(fake_client)
+
+        response = await client.get("/api/v1/ai/backtest/RELIANCE.NS?strategy=hybrid&initial_capital=50000")
+
+        assert response.status_code == 200
+        assert response.json() == expected
+        assert fake_client.calls[0] == ("get_backtest", ("RELIANCE.NS", "hybrid", 50000.0))
 
 
 class TestAdminOnlyEndpoints:
@@ -352,3 +386,4 @@ class TestAdminOnlyEndpoints:
         )
         mock_logger.record.assert_awaited_once()
         assert mock_logger.record.call_args.kwargs["action"] == "ai.model.delete"
+

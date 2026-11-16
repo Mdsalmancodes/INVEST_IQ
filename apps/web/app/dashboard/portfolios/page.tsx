@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +13,7 @@ import {
 } from "@investiq/validation";
 
 import { CyberMarketChart } from "../../../features/portfolio/components/CyberMarketChart";
+import { StockSpotlight } from "../../../features/portfolio/components/StockSpotlight";
 import {
   useCreatePortfolio,
   usePortfolios,
@@ -21,7 +22,7 @@ import { ApiError } from "../../../lib/auth-api";
 import { useAuthStore } from "../../../store/auth-store";
 
 /**
- * Portfolio list dashboard — Cybernetic Dark Teal & Cyan edition.
+ * Portfolio list dashboard â€” Cybernetic Dark Teal & Cyan edition.
  */
 export default function PortfoliosPage() {
   const router = useRouter();
@@ -118,7 +119,7 @@ export default function PortfoliosPage() {
 
               <div className="flex items-center gap-2 font-mono text-xs text-text-secondary">
                 <span className="hidden sm:inline">DATA STREAM:</span>
-                <span className="text-emerald-400 font-bold">● 60 FPS REALTIME</span>
+                <span className="text-emerald-400 font-bold">â— 60 FPS REALTIME</span>
               </div>
             </div>
 
@@ -153,6 +154,9 @@ export default function PortfoliosPage() {
 
         {/* Live Interactive Market Candlestick & Wave Chart */}
         <CyberMarketChart />
+
+        {/* Top 5 Stocks — Real-time Data, Charts & News */}
+        <StockSpotlight />
 
         {/* Portfolios Section */}
         <div>
@@ -222,10 +226,10 @@ export default function PortfoliosPage() {
                     className="h-11 rounded-lg border border-cyan-500/20 bg-[#02070D]/90 px-3.5 font-mono text-sm text-text-primary outline-none transition focus:border-cyan-400 focus:shadow-[0_0_12px_rgba(0,240,255,0.25)]"
                     {...register("baseCurrency")}
                   >
-                    <option value="USD">USD — US Dollar</option>
-                    <option value="INR">INR — Indian Rupee</option>
-                    <option value="EUR">EUR — Euro</option>
-                    <option value="GBP">GBP — British Pound</option>
+                    <option value="USD">USD â€” US Dollar</option>
+                    <option value="INR">INR â€” Indian Rupee</option>
+                    <option value="EUR">EUR â€” Euro</option>
+                    <option value="GBP">GBP â€” British Pound</option>
                   </select>
                 </div>
               </div>
@@ -249,7 +253,7 @@ export default function PortfoliosPage() {
                   disabled={isSubmitting}
                   className="rounded-lg bg-cyan-500 px-5 py-2 text-xs font-mono font-bold text-black shadow-[0_0_15px_rgba(0,240,255,0.5)] transition hover:bg-cyan-400 disabled:opacity-50"
                 >
-                  {isSubmitting ? "Creating…" : "Initialize Portfolio"}
+                  {isSubmitting ? "Creatingâ€¦" : "Initialize Portfolio"}
                 </button>
               </div>
             </motion.form>
@@ -320,7 +324,7 @@ export default function PortfoliosPage() {
                           </span>
 
                           <span className="text-cyan-400 group-hover:translate-x-1 transition-transform">
-                            Inspect →
+                            Inspect â†’
                           </span>
                         </div>
                       </div>

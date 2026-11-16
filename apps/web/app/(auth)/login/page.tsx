@@ -48,6 +48,7 @@ function LoginPageContent() {
         Don&apos;t have an account?{" "}
         <Link
           href="/register"
+          aria-label="Sign up"
           className="font-semibold text-cyan-400 hover:text-cyan-300 transition-colors hover:underline"
         >
           Create Account

@@ -25,21 +25,32 @@ class YahooFinanceNewsRepository:
         Each item combines the article title with its summary/description.
         Empty articles are ignored.
         """
-        ticker = yf.Ticker(symbol)
-        articles: Any = ticker.news
+        try:
+            ticker = yf.Ticker(symbol)
+            articles: Any = ticker.news
+        except Exception:
+            return []
 
-        if not articles:
+        if not articles or not isinstance(articles, list):
             return []
 
         news_texts: list[str] = []
 
         for article in articles[: self._max_items]:
-            content = article.get("content", {})
+            if not isinstance(article, dict):
+                continue
+            content = (
+                article.get("content")
+                if isinstance(article.get("content"), dict)
+                else article
+            )
 
-            title = str(content.get("title") or "").strip()
+            title = str(content.get("title") or article.get("title") or "").strip()
             summary = str(
                 content.get("summary")
                 or content.get("description")
+                or article.get("summary")
+                or article.get("description")
                 or ""
             ).strip()
 

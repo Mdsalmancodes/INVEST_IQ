@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { type RegisterFormValues, registerSchema } from "@investiq/validation";
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, User } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { ApiError, authApi } from "../../../lib/auth-api";
@@ -25,6 +25,11 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [termsError, setTermsError] = useState<string | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const {
     register,
@@ -33,6 +38,12 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
   });
 
   const passwordValue = watch("password") ?? "";
@@ -67,6 +78,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
       onSubmit={handleSubmit(onSubmit)}
       className="flex w-full flex-col gap-3.5"
       noValidate
+      data-hydrated={isMounted ? "true" : undefined}
     >
       {/* Full Name */}
       <div className="flex flex-col gap-1">

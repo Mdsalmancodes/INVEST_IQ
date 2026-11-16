@@ -156,6 +156,32 @@ export interface ModelVersionResponse {
   artifact_location: string;
 }
 
+export interface BacktestPoint {
+  date: string;
+  portfolio_value: number;
+  benchmark_value: number;
+  cash: number;
+  position_units: number;
+}
+
+export interface BacktestResponse {
+  symbol: string;
+  initial_capital: number;
+  final_portfolio_value: number;
+  cumulative_return_pct: number;
+  benchmark_return_pct: number;
+  annualized_return_pct: number;
+  max_drawdown_pct: number;
+  sharpe_ratio: number;
+  sortino_ratio: number;
+  win_rate_pct: number;
+  total_trades: number;
+  winning_trades: number;
+  losing_trades: number;
+  turnover_pct: number;
+  equity_curve: BacktestPoint[];
+}
+
 export interface ModelFamilyStatusResponse {
   family: string;
   active_version: ModelVersionResponse | null;
@@ -232,4 +258,9 @@ export const aiApi = {
     authorizedRequest<undefined>(`/api/v1/ai/models/${modelVersionId}`, {
       method: "DELETE",
     }),
+
+  getBacktest: (symbol: string, strategy: string = "hybrid", initialCapital: number = 100000) =>
+    authorizedRequest<BacktestResponse>(
+      `/api/v1/ai/backtest/${symbol}${buildQueryString({ strategy, initial_capital: initialCapital })}`
+    ),
 };

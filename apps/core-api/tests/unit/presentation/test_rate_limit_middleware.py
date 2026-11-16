@@ -113,6 +113,31 @@ class TestRateLimitMiddlewareEnforcement:
         assert response.json()["error"]["code"] == "RATE_LIMIT_EXCEEDED"
         assert "Retry-After" in response.headers
 
+    async def test_client_headers_cannot_bypass_rate_limiting(
+        self, app: FastAPI, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        fake_redis = FakeCountingRedis()
+        monkeypatch.setattr(rlm, "get_redis_clients", lambda: FakeRedisClients(fake_redis))
+        monkeypatch.setattr(rlm.get_settings(), "rate_limit_requests_per_window", 1)
+
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            # First request succeeds
+            r1 = await client.get("/some-route", headers={"x-test-bypass-rate-limit": "true"})
+            assert r1.status_code == 200
+
+            # Second request with bypass header MUST be rejected with 429
+            r2 = await client.get(
+                "/some-route",
+                headers={
+                    "x-test-bypass-rate-limit": "true",
+                    "x-bypass-rate-limit": "1",
+                    "x-admin": "true",
+                },
+            )
+            assert r2.status_code == 429
+            assert r2.json()["error"]["code"] == "RATE_LIMIT_EXCEEDED"
+
 
 class TestRateLimitMiddlewareExemptPaths:
     async def test_health_path_bypasses_rate_limiting_entirely(

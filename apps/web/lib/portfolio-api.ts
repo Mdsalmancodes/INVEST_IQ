@@ -153,6 +153,40 @@ export interface RiskMetricsSummary {
   max_drawdown_pct: number | null;
   var_95_pct: number | null;
   cvar_95_pct: number | null;
+  parametric_var_95_pct?: number | null;
+  var_95_monetary?: number | null;
+  cvar_95_monetary?: number | null;
+  parametric_var_95_monetary?: number | null;
+}
+
+export interface AssetRiskContribution {
+  symbol: string;
+  weight_pct: number;
+  market_value: string;
+  quantity: string;
+}
+
+export interface PortfolioRiskResponse {
+  portfolio_id: string;
+  status: "ready" | "insufficient_data" | "empty";
+  confidence_level: number;
+  historical_var_95_pct: number | null;
+  parametric_var_95_pct: number | null;
+  historical_cvar_95_pct: number | null;
+  portfolio_volatility_pct: number | null;
+  daily_volatility_pct?: number | null;
+  annualized_volatility_pct?: number | null;
+  historical_var_95_monetary: string | null;
+  parametric_var_95_monetary: string | null;
+  historical_cvar_95_monetary: string | null;
+  hhi_index?: number | null;
+  hhi_status?: "diversified" | "moderately_concentrated" | "highly_concentrated" | null;
+  max_drawdown_pct?: number | null;
+  correlation_matrix?: Record<string, Record<string, number>> | null;
+  total_portfolio_value: string;
+  base_currency: string;
+  assets: AssetRiskContribution[];
+  message?: string | null;
 }
 
 export interface PortfolioAnalyticsResponse {
@@ -284,6 +318,9 @@ export const portfolioApi = {
 
   getAnalytics: (portfolioId: string) =>
     authorizedRequest<PortfolioAnalyticsResponse>(`/api/v1/portfolios/${portfolioId}/analytics`),
+
+  getRisk: (portfolioId: string) =>
+    authorizedRequest<PortfolioRiskResponse>(`/api/v1/portfolios/${portfolioId}/risk`),
 
   getRecommendations: (portfolioId: string) =>
     authorizedRequest<PortfolioRecommendationResponse>(

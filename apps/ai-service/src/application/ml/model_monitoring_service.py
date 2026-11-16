@@ -413,8 +413,16 @@ class ModelMonitoringService:
             max_allowed_staleness_days=max_staleness,
         )
 
-    async def _load_prediction_records(self, symbol: str) -> list[dict[str, Any]]:
-        """Extract structured prediction run history from JSONL repository."""
+    async def _load_prediction_records(
+        self,
+        symbol: str,
+        include_tests: bool = False,
+    ) -> list[dict[str, Any]]:
+        """
+        Extract structured prediction run history from JSONL repository.
+
+        Separates test/synthetic predictions from genuine operational runs.
+        """
         records: list[dict[str, Any]] = []
         path = Path(f"./data/prediction_runs/{symbol.upper()}.jsonl")
         if not path.exists():
@@ -430,6 +438,17 @@ class ModelMonitoringService:
                     created_at = created_at.replace(tzinfo=timezone.utc)
 
                 reasoning = d.get("explainability", {}).get("reasoning", "")
+                is_test = bool(
+                    d.get("is_test", False)
+                    or d.get("run_type") == "test"
+                    or "[TEST]" in reasoning
+                    or "mock_test" in reasoning
+                )
+
+                # Strictly separate test runs from operational monitoring
+                if not include_tests and is_test:
+                    continue
+
                 # Parse calibrated model probabilities
                 cal_probs = dict(re.findall(r"(\w+)\([^)]*?cal_prob=([0-9.]+)", reasoning))
                 p_cons_match = re.search(r"P_consensus=([0-9.]+)", reasoning)
@@ -437,14 +456,17 @@ class ModelMonitoringService:
                 verdict_match = re.search(r"Verdict '(\w+)'", reasoning)
                 verdict = verdict_match.group(1).upper() if verdict_match else None
 
-                # Extract 1d predicted price
+                # Extract 1d predicted price and model version id
                 pred_price_1d = None
+                model_version_id = None
                 for f in d.get("member_forecasts", []):
+                    if model_version_id is None and f.get("model_version_id"):
+                        model_version_id = str(f["model_version_id"])
                     for pt in f.get("points", []):
                         if pt.get("horizon_days") == 1:
                             pred_price_1d = float(pt["predicted_price"])
                             break
-                    if pred_price_1d is not None:
+                    if pred_price_1d is not None and model_version_id is not None:
                         break
 
                 parsed_probs: dict[str, float] = {}
@@ -460,6 +482,7 @@ class ModelMonitoringService:
 
                 records.append(
                     {
+                        "id": d.get("id"),
                         "timestamp": created_at,
                         "consensus_p": consensus_p,
                         "verdict": verdict,
@@ -467,6 +490,10 @@ class ModelMonitoringService:
                         "ensemble_price": float(d.get("ensemble_price", 0.0)),
                         "predicted_price_1d": pred_price_1d,
                         "confidence": float(d.get("ensemble_confidence", 0.0)),
+                        "data_quality": d.get("data_quality", "unknown"),
+                        "model_version_id": model_version_id or "default",
+                        "horizon": 1,
+                        "is_test": is_test,
                     }
                 )
             except Exception:
@@ -871,11 +898,15 @@ class ModelMonitoringService:
         ohlcv: pd.DataFrame | None,
     ) -> list[dict[str, Any]]:
         """
-        CAUSAL ALIGNMENT: Pairs prediction at time t with actual outcome at time t+1.
+        CAUSAL ALIGNMENT WITH DEDUPLICATION:
+        Pairs prediction at cutoff time t with actual realized outcome at time t+1.
 
-        Strictly protects against lookahead leakage:
-        - Only predictions where the subsequent market bar close price is fully realized are included.
-        - Future actual outcomes NEVER influence earlier predictions or reference data.
+        Guarantees:
+        - Deduplicates by stock, model version, forecast horizon, and cutoff bar date.
+        - Predefined scoring policy: selects the authoritative operational run for each cutoff bar
+          (prioritizing operational > test, full data quality > partial, latest execution recency).
+        - Strictly causal: only includes predictions where bar t+1 is fully realized in OHLCV.
+        - Prevents automated test executions or repetitive page reloads from inflating sample size.
         """
         if ohlcv is None or ohlcv.empty or not prediction_records:
             return []
@@ -884,7 +915,8 @@ class ModelMonitoringService:
         ohlcv_times = pd.to_datetime(ohlcv[time_col], utc=True).tolist()
         closes = ohlcv["close"].tolist()
 
-        aligned: list[dict[str, Any]] = []
+        # Group records by (bar_idx, horizon, model_version_id)
+        candidates_by_bar: dict[int, list[dict[str, Any]]] = {}
 
         for r in prediction_records:
             pred_time = r["timestamp"]
@@ -898,24 +930,51 @@ class ModelMonitoringService:
 
             # Actual future outcome requires bar t+1 to exist!
             if bar_idx is not None and bar_idx + 1 < len(closes):
-                c_t = closes[bar_idx]
-                c_next = closes[bar_idx + 1]
-                actual_label = 1 if c_next > c_t else 0
-                actual_return = (c_next - c_t) / c_t if c_t > 0 else 0.0
+                if bar_idx not in candidates_by_bar:
+                    candidates_by_bar[bar_idx] = []
+                candidates_by_bar[bar_idx].append(r)
 
-                aligned.append(
-                    {
-                        "pred_time": pred_time,
-                        "c_t": c_t,
-                        "c_next": c_next,
-                        "actual_label": actual_label,
-                        "actual_return": actual_return,
-                        "consensus_p": r.get("consensus_p"),
-                        "verdict": r.get("verdict"),
-                        "cal_probs": r.get("cal_probs", {}),
-                        "predicted_price_1d": r.get("predicted_price_1d"),
-                    }
-                )
+        aligned: list[dict[str, Any]] = []
+
+        # Sort distinct bar indices chronologically
+        for b_idx in sorted(candidates_by_bar.keys()):
+            runs = candidates_by_bar[b_idx]
+
+            # Predefined scoring policy to select exactly ONE authoritative prediction per cutoff bar:
+            # 1. Operational runs before test runs
+            # 2. Data quality: full (3) > partialEnsemble (2) > degraded (1) > other (0)
+            # 3. Recency: latest timestamp (final closing prediction of that trading day)
+            # 4. Ensemble confidence
+            def _score_run(rec: dict[str, Any]) -> tuple[int, int, float, float]:
+                is_op = 0 if rec.get("is_test", False) else 1
+                q_score = {"full": 3, "partialEnsemble": 2, "degraded": 1}.get(rec.get("data_quality", ""), 0)
+                ts_score = rec["timestamp"].timestamp()
+                conf_score = float(rec.get("confidence", 0.0))
+                return (is_op, q_score, ts_score, conf_score)
+
+            best_record = max(runs, key=_score_run)
+
+            c_t = closes[b_idx]
+            c_next = closes[b_idx + 1]
+            actual_label = 1 if c_next > c_t else 0
+            actual_return = (c_next - c_t) / c_t if c_t > 0 else 0.0
+
+            aligned.append(
+                {
+                    "bar_idx": b_idx,
+                    "pred_time": best_record["timestamp"],
+                    "c_t": c_t,
+                    "c_next": c_next,
+                    "actual_label": actual_label,
+                    "actual_return": actual_return,
+                    "consensus_p": best_record.get("consensus_p"),
+                    "verdict": best_record.get("verdict"),
+                    "cal_probs": best_record.get("cal_probs", {}),
+                    "predicted_price_1d": best_record.get("predicted_price_1d"),
+                    "data_quality": best_record.get("data_quality"),
+                    "model_version_id": best_record.get("model_version_id"),
+                }
+            )
 
         return aligned
 
@@ -1049,8 +1108,10 @@ class ModelMonitoringService:
 
         acc = calculate_directional_accuracy(y_true, y_pred_dir)
         buy_prec = calculate_precision_score(y_true, verdicts, target_verdict="BUY")
+        # For SELL recommendation, hit is strictly realized downward price movement (c_next < c_t)
+        y_down = [1 if p["c_next"] < p["c_t"] else 0 for p in recent_pairs]
         sell_prec = calculate_precision_score(
-            [1 - y for y in y_true], verdicts, target_verdict="SELL"
+            y_down, verdicts, target_verdict="SELL"
         )
         avg_realized = float(np.mean(realized_returns)) if realized_returns else None
         avg_pred = float(np.mean(predicted_returns)) if predicted_returns else None
@@ -1058,7 +1119,11 @@ class ModelMonitoringService:
         rmse = float(np.sqrt(np.mean(np.square(price_errors)))) if price_errors else None
 
         status: MonitoringStatus = "NORMAL"
-        notes: list[str] = []
+        notes: list[str] = [
+            f"Deduplicated by cutoff date ({len(recent_pairs)} distinct bars).",
+            "Directional Hit: (P_cons > 0.50 & C_{t+1} > C_t) or (P_cons <= 0.50 & C_{t+1} <= C_t).",
+            "Trade Verdict: BUY Hit if C_{t+1} > C_t; SELL Hit if C_{t+1} < C_t; HOLD = Risk-gated capital preservation.",
+        ]
         if acc is not None and acc < 0.45:
             status = "WARNING"
             notes.append(f"Directional accuracy ({acc:.1%}) below 45% threshold")

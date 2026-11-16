@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { type LoginFormValues, loginSchema } from "@investiq/validation";
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { ApiError, authApi } from "../../../lib/auth-api";
@@ -22,6 +22,11 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const {
     register,
@@ -29,6 +34,10 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
   });
 
   const onSubmit = async (values: LoginFormValues) => {
@@ -53,6 +62,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       onSubmit={handleSubmit(onSubmit)}
       className="flex w-full flex-col gap-4"
       noValidate
+      data-hydrated={isMounted ? "true" : undefined}
     >
       {/* Email Address Field */}
       <div className="flex flex-col gap-1.5">

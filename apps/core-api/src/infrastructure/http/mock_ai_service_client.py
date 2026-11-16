@@ -206,3 +206,30 @@ class MockAiServiceClient:
             },
         )
 
+    async def get_backtest(
+        self,
+        symbol: str,
+        strategy: str = "hybrid",
+        initial_capital: float = 100000.0,
+    ) -> AiServiceResponse:
+        return AiServiceResponse(
+            status_code=200,
+            body={
+                "symbol": symbol.upper(),
+                "initial_capital": initial_capital,
+                "final_portfolio_value": initial_capital * 1.15,
+                "cumulative_return_pct": 15.0,
+                "benchmark_return_pct": 10.0,
+                "annualized_return_pct": 12.0,
+                "max_drawdown_pct": 8.5,
+                "sharpe_ratio": 1.45,
+                "sortino_ratio": 1.82,
+                "win_rate_pct": 60.0,
+                "total_trades": 10,
+                "winning_trades": 6,
+                "losing_trades": 4,
+                "turnover_pct": 45.0,
+                "equity_curve": [],
+            },
+        )
+

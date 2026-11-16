@@ -87,3 +87,11 @@ class AiServiceClient(Protocol):
     # --- Phase 15 (Live Drift, Calibration & Model Health Monitoring) ---
     async def get_model_monitoring(self, symbol: str) -> AiServiceResponse: ...
 
+    # --- Phase 18 (Quantitative Backtesting Engine) ---
+    async def get_backtest(
+        self,
+        symbol: str,
+        strategy: str = "hybrid",
+        initial_capital: float = 100000.0,
+    ) -> AiServiceResponse: ...
+

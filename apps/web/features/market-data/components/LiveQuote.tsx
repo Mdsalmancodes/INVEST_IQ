@@ -80,7 +80,7 @@ export function LiveQuote({ symbol }: LiveQuoteProps) {
 
   if (!data) return null;
 
-  const currency = data.currency || (symbol.endsWith(".NS") || symbol.endsWith(".BO") ? "INR" : "USD");
+  const currency = resolveCurrency(symbol) !== "USD" ? resolveCurrency(symbol) : (data.currency || resolveCurrency(symbol));
   const priceValue = Number.parseFloat(data.price);
   const delta = data.previous_close
     ? priceValue - Number.parseFloat(data.previous_close)

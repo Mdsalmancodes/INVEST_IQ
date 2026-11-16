@@ -158,6 +158,20 @@ async def get_model_monitoring(
     return _forward(response, result)
 
 
+@router.get("/backtest/{symbol}")
+async def get_backtest(
+    symbol: str,
+    response: Response,
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    client: Annotated[AiServiceClient, Depends(get_ai_service_client)],
+    strategy: Annotated[str, Query()] = "hybrid",
+    initial_capital: Annotated[float, Query(ge=1000.0)] = 100000.0,
+) -> dict[str, object]:
+    """Phase 18 Backtest & Model Performance — Out-of-sample backtest simulation."""
+    result = await client.get_backtest(symbol, strategy, initial_capital)
+    return _forward(response, result)
+
+
 # --- Admin-only: Train Models, Retrain Models, Delete Models, View Model Registry ---
 
 

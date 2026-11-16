@@ -15,45 +15,51 @@ import { expect, test } from "@playwright/test";
 test.describe("Auth pages", () => {
   test("login page renders and validates client-side", async ({ page }) => {
     await page.goto("/login");
+    await page.locator('form[data-hydrated="true"]').waitFor();
     await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
 
-    await page.getByLabel("Email").fill("not-an-email");
-    await page.getByLabel("Password").fill("somepassword");
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByLabel(/email/i).fill("not-an-email");
+    await page.getByLabel(/password/i).fill("somepassword");
+    await page.getByRole("button", { name: /sign in/i }).click();
 
     await expect(page.getByText(/valid email/i)).toBeVisible();
   });
 
   test("navigates from login to register and back", async ({ page }) => {
     await page.goto("/login");
-    await page.getByRole("link", { name: "Sign up" }).click();
+    await page.locator('form[data-hydrated="true"]').waitFor();
+    await page.getByRole("link", { name: /sign up|create account/i }).click();
     await expect(page).toHaveURL(/\/register$/);
-    await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /create your account/i })).toBeVisible();
 
-    await page.getByRole("link", { name: "Sign in" }).click();
+    await page.locator('form[data-hydrated="true"]').waitFor();
+    await page.getByRole("link", { name: /sign in/i }).click();
     await expect(page).toHaveURL(/\/login$/);
   });
 
   test("navigates from login to forgot-password", async ({ page }) => {
     await page.goto("/login");
-    await page.getByRole("link", { name: "Forgot your password?" }).click();
+    await page.locator('form[data-hydrated="true"]').waitFor();
+    await page.getByRole("link", { name: /forgot (your )?password\??/i }).click();
     await expect(page).toHaveURL(/\/forgot-password$/);
-    await expect(page.getByRole("heading", { name: "Reset your password" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /reset your password/i })).toBeVisible();
   });
 
   test("register page shows password strength meter as the user types", async ({ page }) => {
     await page.goto("/register");
+    await page.locator('form[data-hydrated="true"]').waitFor();
     await page.getByLabel("Password", { exact: true }).fill("Str0ng!Passphrase#2026");
     await expect(page.getByText(/password strength: strong/i)).toBeVisible();
   });
 
   test("register page validates mismatched passwords client-side", async ({ page }) => {
     await page.goto("/register");
-    await page.getByLabel("Full name").fill("Jane Investor");
-    await page.getByLabel("Email").fill("jane@example.com");
+    await page.locator('form[data-hydrated="true"]').waitFor();
+    await page.getByLabel(/full name/i).fill("Jane Investor");
+    await page.getByLabel(/email/i).fill("jane@example.com");
     await page.getByLabel("Password", { exact: true }).fill("a-genuinely-strong-passphrase");
-    await page.getByLabel("Confirm password").fill("a-different-passphrase");
-    await page.getByRole("button", { name: "Create account" }).click();
+    await page.getByLabel(/confirm password/i).fill("a-different-passphrase");
+    await page.getByRole("button", { name: /create account/i }).click();
 
     await expect(page.getByText(/passwords do not match/i)).toBeVisible();
   });

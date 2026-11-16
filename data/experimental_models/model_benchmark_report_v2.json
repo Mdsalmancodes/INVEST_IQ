@@ -1,0 +1,544 @@
+{
+  "RELIANCE.NS": {
+    "symbol": "RELIANCE.NS",
+    "test_bars": 72,
+    "price_regression": {
+      "persistence_naive": {
+        "rmse": 15.04,
+        "mae": 11.95
+      },
+      "historical_drift": {
+        "rmse": 15.08,
+        "mae": 11.96
+      },
+      "arima_110_rolling": {
+        "rmse": 21.1,
+        "mae": 17.09,
+        "dir_acc": 56.94
+      },
+      "arima_510_rolling": {
+        "rmse": 22.59,
+        "mae": 18.37,
+        "dir_acc": 51.39
+      },
+      "lstm_univariate": {
+        "rmse": 15.24,
+        "mae": 12.16,
+        "dir_acc": 43.06
+      }
+    },
+    "directional_classification": {
+      "majority_baseline": {
+        "accuracy": 52.78,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.2499
+      },
+      "historical_drift": {
+        "accuracy": 47.22,
+        "balanced_acc": 50.0,
+        "f1": 0.6415,
+        "brier": 0.5278
+      },
+      "logistic_regression": {
+        "accuracy": 47.22,
+        "balanced_acc": 50.0,
+        "f1": 0.6415,
+        "brier": 0.4273
+      },
+      "random_forest": {
+        "accuracy": 48.61,
+        "balanced_acc": 51.16,
+        "f1": 0.6408,
+        "brier": 0.2556
+      },
+      "xgboost": {
+        "accuracy": 52.78,
+        "balanced_acc": 54.95,
+        "f1": 0.6531,
+        "brier": 0.2497
+      },
+      "hybrid_consensus": {
+        "regime": "validated_baseline_fallback",
+        "weights": {
+          "baseline_majority_fallback": 1.0
+        },
+        "accuracy": 52.78,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.2499
+      }
+    },
+    "backtesting_strategies": {
+      "buy_and_hold": {
+        "final_value": 91026.97,
+        "total_return_pct": -8.97,
+        "benchmark_return_pct": -9.35,
+        "max_drawdown_pct": 10.88,
+        "total_trades": 1
+      },
+      "no_trade_baseline": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -9.35,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      },
+      "naive_technical_sma_rsi": {
+        "final_value": 88620.7,
+        "total_return_pct": -11.38,
+        "benchmark_return_pct": -9.35,
+        "max_drawdown_pct": 11.38,
+        "total_trades": 12
+      },
+      "calibrated_probability_threshold": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -9.35,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      },
+      "volatility_filtered_conservative": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -9.35,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      }
+    }
+  },
+  "TCS.NS": {
+    "symbol": "TCS.NS",
+    "test_bars": 72,
+    "price_regression": {
+      "persistence_naive": {
+        "rmse": 43.45,
+        "mae": 33.31
+      },
+      "historical_drift": {
+        "rmse": 43.53,
+        "mae": 32.96
+      },
+      "arima_110_rolling": {
+        "rmse": 59.92,
+        "mae": 46.46,
+        "dir_acc": 50.0
+      },
+      "arima_510_rolling": {
+        "rmse": 60.83,
+        "mae": 47.96,
+        "dir_acc": 51.39
+      },
+      "lstm_univariate": {
+        "rmse": 43.33,
+        "mae": 32.73,
+        "dir_acc": 58.33
+      }
+    },
+    "directional_classification": {
+      "majority_baseline": {
+        "accuracy": 58.33,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.2434
+      },
+      "historical_drift": {
+        "accuracy": 58.33,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.4167
+      },
+      "logistic_regression": {
+        "accuracy": 54.17,
+        "balanced_acc": 55.95,
+        "f1": 0.5479,
+        "brier": 0.254
+      },
+      "random_forest": {
+        "accuracy": 58.33,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.2462
+      },
+      "xgboost": {
+        "accuracy": 58.33,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.2472
+      },
+      "hybrid_consensus": {
+        "regime": "dynamic_evidence_ensemble",
+        "weights": {
+          "logistic_regression": 0.2502,
+          "random_forest": 0.3725,
+          "xgboost": 0.3773
+        },
+        "accuracy": 58.33,
+        "balanced_acc": 50.95,
+        "f1": 0.1176,
+        "brier": 0.2465
+      }
+    },
+    "backtesting_strategies": {
+      "buy_and_hold": {
+        "final_value": 99490.36,
+        "total_return_pct": -0.51,
+        "benchmark_return_pct": -0.44,
+        "max_drawdown_pct": 17.09,
+        "total_trades": 1
+      },
+      "no_trade_baseline": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -0.44,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      },
+      "naive_technical_sma_rsi": {
+        "final_value": 104039.33,
+        "total_return_pct": 4.04,
+        "benchmark_return_pct": -0.44,
+        "max_drawdown_pct": 7.62,
+        "total_trades": 4
+      },
+      "calibrated_probability_threshold": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -0.44,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      },
+      "volatility_filtered_conservative": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -0.44,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      }
+    }
+  },
+  "INFY.NS": {
+    "symbol": "INFY.NS",
+    "test_bars": 72,
+    "price_regression": {
+      "persistence_naive": {
+        "rmse": 21.02,
+        "mae": 16.01
+      },
+      "historical_drift": {
+        "rmse": 21.04,
+        "mae": 15.87
+      },
+      "arima_110_rolling": {
+        "rmse": 29.08,
+        "mae": 23.52,
+        "dir_acc": 45.83
+      },
+      "arima_510_rolling": {
+        "rmse": 29.53,
+        "mae": 23.9,
+        "dir_acc": 51.39
+      },
+      "lstm_univariate": {
+        "rmse": 21.15,
+        "mae": 15.96,
+        "dir_acc": 62.5
+      }
+    },
+    "directional_classification": {
+      "majority_baseline": {
+        "accuracy": 61.11,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.2463
+      },
+      "historical_drift": {
+        "accuracy": 61.11,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.3889
+      },
+      "logistic_regression": {
+        "accuracy": 38.89,
+        "balanced_acc": 50.0,
+        "f1": 0.56,
+        "brier": 0.2805
+      },
+      "random_forest": {
+        "accuracy": 40.28,
+        "balanced_acc": 47.24,
+        "f1": 0.5057,
+        "brier": 0.2805
+      },
+      "xgboost": {
+        "accuracy": 43.06,
+        "balanced_acc": 49.51,
+        "f1": 0.5176,
+        "brier": 0.2824
+      },
+      "hybrid_consensus": {
+        "regime": "validated_baseline_fallback",
+        "weights": {
+          "baseline_majority_fallback": 1.0
+        },
+        "accuracy": 61.11,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.2463
+      }
+    },
+    "backtesting_strategies": {
+      "buy_and_hold": {
+        "final_value": 96659.5,
+        "total_return_pct": -3.34,
+        "benchmark_return_pct": -3.42,
+        "max_drawdown_pct": 15.79,
+        "total_trades": 1
+      },
+      "no_trade_baseline": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -3.42,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      },
+      "naive_technical_sma_rsi": {
+        "final_value": 96812.81,
+        "total_return_pct": -3.19,
+        "benchmark_return_pct": -3.42,
+        "max_drawdown_pct": 7.57,
+        "total_trades": 6
+      },
+      "calibrated_probability_threshold": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -3.42,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      },
+      "volatility_filtered_conservative": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -3.42,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      }
+    }
+  },
+  "HDFCBANK.NS": {
+    "symbol": "HDFCBANK.NS",
+    "test_bars": 72,
+    "price_regression": {
+      "persistence_naive": {
+        "rmse": 10.07,
+        "mae": 7.24
+      },
+      "historical_drift": {
+        "rmse": 10.07,
+        "mae": 7.24
+      },
+      "arima_110_rolling": {
+        "rmse": 13.77,
+        "mae": 9.76,
+        "dir_acc": 52.78
+      },
+      "arima_510_rolling": {
+        "rmse": 14.45,
+        "mae": 10.54,
+        "dir_acc": 54.17
+      },
+      "lstm_univariate": {
+        "rmse": 10.16,
+        "mae": 7.28,
+        "dir_acc": 56.94
+      }
+    },
+    "directional_classification": {
+      "majority_baseline": {
+        "accuracy": 58.33,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.2466
+      },
+      "historical_drift": {
+        "accuracy": 58.33,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.4167
+      },
+      "logistic_regression": {
+        "accuracy": 54.17,
+        "balanced_acc": 51.67,
+        "f1": 0.4,
+        "brier": 0.2461
+      },
+      "random_forest": {
+        "accuracy": 41.67,
+        "balanced_acc": 50.0,
+        "f1": 0.5882,
+        "brier": 0.2833
+      },
+      "xgboost": {
+        "accuracy": 41.67,
+        "balanced_acc": 50.0,
+        "f1": 0.5882,
+        "brier": 0.2826
+      },
+      "hybrid_consensus": {
+        "regime": "validated_baseline_fallback",
+        "weights": {
+          "baseline_majority_fallback": 1.0
+        },
+        "accuracy": 58.33,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.2466
+      }
+    },
+    "backtesting_strategies": {
+      "buy_and_hold": {
+        "final_value": 91825.31,
+        "total_return_pct": -8.17,
+        "benchmark_return_pct": -8.51,
+        "max_drawdown_pct": 16.4,
+        "total_trades": 1
+      },
+      "no_trade_baseline": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -8.51,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      },
+      "naive_technical_sma_rsi": {
+        "final_value": 98296.21,
+        "total_return_pct": -1.7,
+        "benchmark_return_pct": -8.51,
+        "max_drawdown_pct": 7.85,
+        "total_trades": 4
+      },
+      "calibrated_probability_threshold": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -8.51,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      },
+      "volatility_filtered_conservative": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -8.51,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      }
+    }
+  },
+  "ICICIBANK.NS": {
+    "symbol": "ICICIBANK.NS",
+    "test_bars": 72,
+    "price_regression": {
+      "persistence_naive": {
+        "rmse": 14.65,
+        "mae": 11.25
+      },
+      "historical_drift": {
+        "rmse": 14.65,
+        "mae": 11.25
+      },
+      "arima_110_rolling": {
+        "rmse": 19.95,
+        "mae": 16.01,
+        "dir_acc": 56.94
+      },
+      "arima_510_rolling": {
+        "rmse": 20.27,
+        "mae": 16.56,
+        "dir_acc": 55.56
+      },
+      "lstm_univariate": {
+        "rmse": 14.65,
+        "mae": 11.31,
+        "dir_acc": 56.94
+      }
+    },
+    "directional_classification": {
+      "majority_baseline": {
+        "accuracy": 51.39,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.2498
+      },
+      "historical_drift": {
+        "accuracy": 48.61,
+        "balanced_acc": 50.0,
+        "f1": 0.6542,
+        "brier": 0.5139
+      },
+      "logistic_regression": {
+        "accuracy": 54.17,
+        "balanced_acc": 54.4,
+        "f1": 0.5714,
+        "brier": 0.2525
+      },
+      "random_forest": {
+        "accuracy": 58.33,
+        "balanced_acc": 58.15,
+        "f1": 0.5455,
+        "brier": 0.2488
+      },
+      "xgboost": {
+        "accuracy": 59.72,
+        "balanced_acc": 59.42,
+        "f1": 0.5397,
+        "brier": 0.2497
+      },
+      "hybrid_consensus": {
+        "regime": "validated_baseline_fallback",
+        "weights": {
+          "baseline_majority_fallback": 1.0
+        },
+        "accuracy": 51.39,
+        "balanced_acc": 50.0,
+        "f1": 0.0,
+        "brier": 0.2498
+      }
+    },
+    "backtesting_strategies": {
+      "buy_and_hold": {
+        "final_value": 98727.88,
+        "total_return_pct": -1.27,
+        "benchmark_return_pct": -1.24,
+        "max_drawdown_pct": 11.14,
+        "total_trades": 1
+      },
+      "no_trade_baseline": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -1.24,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      },
+      "naive_technical_sma_rsi": {
+        "final_value": 100545.93,
+        "total_return_pct": 0.55,
+        "benchmark_return_pct": -1.24,
+        "max_drawdown_pct": 7.55,
+        "total_trades": 8
+      },
+      "calibrated_probability_threshold": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -1.24,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      },
+      "volatility_filtered_conservative": {
+        "final_value": 100000.0,
+        "total_return_pct": 0.0,
+        "benchmark_return_pct": -1.24,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 0
+      }
+    }
+  }
+}

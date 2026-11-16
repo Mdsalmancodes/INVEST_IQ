@@ -520,3 +520,19 @@ class HttpAiServiceClient:
             "GET",
             f"/api/v1/ml/monitoring/{symbol}",
         )
+
+    # ============================================================
+    # PHASE 18 — BACKTEST ENGINE
+    # ============================================================
+
+    async def get_backtest(
+        self,
+        symbol: str,
+        strategy: str = "hybrid",
+        initial_capital: float = 100000.0,
+    ) -> AiServiceResponse:
+        return await self._request(
+            "GET",
+            f"/api/v1/ml/backtest/{symbol}",
+            params={"strategy": strategy, "initial_capital": initial_capital},
+        )

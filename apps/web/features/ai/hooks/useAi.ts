@@ -23,6 +23,7 @@ export const aiKeys = {
     ["ai", "forecast", symbol, lookbackDays] as const,
   history: (symbol: string, limit?: number) => ["ai", "history", symbol, limit] as const,
   modelStatus: () => ["ai", "model-status"] as const,
+  backtest: (symbol: string, strategy?: string) => ["ai", "backtest", symbol, strategy] as const,
 };
 
 /** Buy/Sell/Hold Recommendation — GET variant, matching the backend's
@@ -115,5 +116,14 @@ export function useDeleteModel() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: aiKeys.modelStatus() });
     },
+  });
+}
+
+export function useBacktest(symbol: string | undefined, strategy: string = "hybrid") {
+  return useQuery({
+    queryKey: aiKeys.backtest(symbol ?? "", strategy),
+    queryFn: () => aiApi.getBacktest(symbol as string, strategy),
+    enabled: symbol !== undefined && symbol.length > 0,
+    staleTime: 120_000,
   });
 }

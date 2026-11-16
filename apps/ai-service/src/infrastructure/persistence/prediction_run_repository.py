@@ -72,6 +72,7 @@ def _to_json_dict(prediction_run: PredictionRun) -> dict[str, Any]:
         "explainability": _explainability_to_dict(prediction_run.explainability),
         "created_at": prediction_run.created_at.isoformat(),
         "actual_price": prediction_run.actual_price,
+        "is_test": bool(getattr(prediction_run, "is_test", False)),
     }
 
 
@@ -126,4 +127,5 @@ def _from_json_dict(data: dict[str, Any]) -> PredictionRun:
         explainability=explainability,
         created_at=datetime.fromisoformat(data["created_at"]),
         actual_price=data["actual_price"],
+        is_test=bool(data.get("is_test", False)),
     )

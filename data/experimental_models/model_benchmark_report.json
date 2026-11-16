@@ -1,0 +1,282 @@
+{
+  "RELIANCE.NS": {
+    "symbol": "RELIANCE.NS",
+    "test_bars": 72,
+    "price_metrics": {
+      "persistence_naive": {
+        "rmse": 15.04,
+        "mae": 11.95
+      },
+      "drift_baseline": {
+        "rmse": 15.08,
+        "mae": 11.96
+      },
+      "arima_510": {
+        "rmse": 121.97
+      },
+      "arima_111": {
+        "rmse": 121.32
+      },
+      "lstm_univariate": {
+        "rmse": 15.1,
+        "mae": 12.09
+      },
+      "hybrid_ensemble": {
+        "rmse": 52.84,
+        "mae": 48.76
+      },
+      "ensemble_improvement_pct": -251.35
+    },
+    "directional_metrics": {
+      "majority_drift_acc": 47.22,
+      "rf_baseline": {
+        "accuracy_pct": 48.61,
+        "f1": 0.6105,
+        "brier": 0.2574
+      },
+      "rf_regularized": {
+        "accuracy_pct": 45.83,
+        "f1": 0.6286,
+        "brier": 0.254
+      },
+      "xgb_baseline": {
+        "accuracy_pct": 45.83,
+        "f1": 0.5979,
+        "brier": 0.3006
+      },
+      "xgb_regularized": {
+        "accuracy_pct": 48.61,
+        "f1": 0.6408,
+        "brier": 0.2639
+      },
+      "consensus_engine": {
+        "accuracy_pct": 47.22,
+        "f1": 0.62
+      }
+    }
+  },
+  "TCS.NS": {
+    "symbol": "TCS.NS",
+    "test_bars": 72,
+    "price_metrics": {
+      "persistence_naive": {
+        "rmse": 43.45,
+        "mae": 33.31
+      },
+      "drift_baseline": {
+        "rmse": 43.53,
+        "mae": 32.96
+      },
+      "arima_510": {
+        "rmse": 350.89
+      },
+      "arima_111": {
+        "rmse": 350.0
+      },
+      "lstm_univariate": {
+        "rmse": 48.07,
+        "mae": 37.42
+      },
+      "hybrid_ensemble": {
+        "rmse": 145.27,
+        "mae": 131.49
+      },
+      "ensemble_improvement_pct": -234.36
+    },
+    "directional_metrics": {
+      "majority_drift_acc": 58.33,
+      "rf_baseline": {
+        "accuracy_pct": 58.33,
+        "f1": 0.0,
+        "brier": 0.2549
+      },
+      "rf_regularized": {
+        "accuracy_pct": 58.33,
+        "f1": 0.0,
+        "brier": 0.2463
+      },
+      "xgb_baseline": {
+        "accuracy_pct": 50.0,
+        "f1": 0.4706,
+        "brier": 0.2869
+      },
+      "xgb_regularized": {
+        "accuracy_pct": 55.56,
+        "f1": 0.1111,
+        "brier": 0.2458
+      },
+      "consensus_engine": {
+        "accuracy_pct": 58.33,
+        "f1": 0.3182
+      }
+    }
+  },
+  "INFY.NS": {
+    "symbol": "INFY.NS",
+    "test_bars": 72,
+    "price_metrics": {
+      "persistence_naive": {
+        "rmse": 21.02,
+        "mae": 16.01
+      },
+      "drift_baseline": {
+        "rmse": 21.04,
+        "mae": 15.87
+      },
+      "arima_510": {
+        "rmse": 227.75
+      },
+      "arima_111": {
+        "rmse": 226.7
+      },
+      "lstm_univariate": {
+        "rmse": 21.76,
+        "mae": 16.65
+      },
+      "hybrid_ensemble": {
+        "rmse": 93.95,
+        "mae": 89.92
+      },
+      "ensemble_improvement_pct": -346.95
+    },
+    "directional_metrics": {
+      "majority_drift_acc": 61.11,
+      "rf_baseline": {
+        "accuracy_pct": 38.89,
+        "f1": 0.56,
+        "brier": 0.3446
+      },
+      "rf_regularized": {
+        "accuracy_pct": 44.44,
+        "f1": 0.5556,
+        "brier": 0.2976
+      },
+      "xgb_baseline": {
+        "accuracy_pct": 47.22,
+        "f1": 0.5581,
+        "brier": 0.338
+      },
+      "xgb_regularized": {
+        "accuracy_pct": 43.06,
+        "f1": 0.5176,
+        "brier": 0.3158
+      },
+      "consensus_engine": {
+        "accuracy_pct": 40.28,
+        "f1": 0.5376
+      }
+    }
+  },
+  "HDFCBANK.NS": {
+    "symbol": "HDFCBANK.NS",
+    "test_bars": 72,
+    "price_metrics": {
+      "persistence_naive": {
+        "rmse": 10.07,
+        "mae": 7.24
+      },
+      "drift_baseline": {
+        "rmse": 10.07,
+        "mae": 7.24
+      },
+      "arima_510": {
+        "rmse": 117.02
+      },
+      "arima_111": {
+        "rmse": 117.53
+      },
+      "lstm_univariate": {
+        "rmse": 12.24,
+        "mae": 9.15
+      },
+      "hybrid_ensemble": {
+        "rmse": 49.57,
+        "mae": 46.18
+      },
+      "ensemble_improvement_pct": -392.22
+    },
+    "directional_metrics": {
+      "majority_drift_acc": 58.33,
+      "rf_baseline": {
+        "accuracy_pct": 41.67,
+        "f1": 0.5882,
+        "brier": 0.3267
+      },
+      "rf_regularized": {
+        "accuracy_pct": 41.67,
+        "f1": 0.5882,
+        "brier": 0.3088
+      },
+      "xgb_baseline": {
+        "accuracy_pct": 41.67,
+        "f1": 0.5882,
+        "brier": 0.3999
+      },
+      "xgb_regularized": {
+        "accuracy_pct": 41.67,
+        "f1": 0.5882,
+        "brier": 0.3467
+      },
+      "consensus_engine": {
+        "accuracy_pct": 41.67,
+        "f1": 0.5882
+      }
+    }
+  },
+  "ICICIBANK.NS": {
+    "symbol": "ICICIBANK.NS",
+    "test_bars": 72,
+    "price_metrics": {
+      "persistence_naive": {
+        "rmse": 14.65,
+        "mae": 11.25
+      },
+      "drift_baseline": {
+        "rmse": 14.65,
+        "mae": 11.25
+      },
+      "arima_510": {
+        "rmse": 97.05
+      },
+      "arima_111": {
+        "rmse": 97.04
+      },
+      "lstm_univariate": {
+        "rmse": 15.22,
+        "mae": 11.9
+      },
+      "hybrid_ensemble": {
+        "rmse": 42.1,
+        "mae": 37.89
+      },
+      "ensemble_improvement_pct": -187.47
+    },
+    "directional_metrics": {
+      "majority_drift_acc": 48.61,
+      "rf_baseline": {
+        "accuracy_pct": 58.33,
+        "f1": 0.5833,
+        "brier": 0.2498
+      },
+      "rf_regularized": {
+        "accuracy_pct": 59.72,
+        "f1": 0.5397,
+        "brier": 0.2504
+      },
+      "xgb_baseline": {
+        "accuracy_pct": 54.17,
+        "f1": 0.5714,
+        "brier": 0.2666
+      },
+      "xgb_regularized": {
+        "accuracy_pct": 56.94,
+        "f1": 0.6173,
+        "brier": 0.259
+      },
+      "consensus_engine": {
+        "accuracy_pct": 52.78,
+        "f1": 0.4333
+      }
+    }
+  }
+}

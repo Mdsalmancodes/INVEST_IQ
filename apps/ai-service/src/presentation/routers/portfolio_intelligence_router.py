@@ -190,6 +190,7 @@ def _result_to_response(result: PortfolioIntelligenceResult) -> PortfolioIntelli
             value_at_risk_95_pct=risk_metrics.value_at_risk_95_pct,
             conditional_value_at_risk_95_pct=risk_metrics.conditional_value_at_risk_95_pct,
             expected_shortfall_95_pct=risk_metrics.expected_shortfall_95_pct,
+            parametric_var_95_pct=risk_metrics.parametric_var_95_pct,
         ),
         ai_predictions=AiPortfolioPredictionsResponse(
             expected_return_pct=ai_predictions.expected_return_pct,

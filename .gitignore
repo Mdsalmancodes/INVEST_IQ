@@ -81,3 +81,10 @@ downloads/
 *.txt
 apps/ai-service/data/
 *.jsonl
+.env.test
+.env*.test
+backups/
+scratch/
+data/test-models/
+.next-test/
+~$*
