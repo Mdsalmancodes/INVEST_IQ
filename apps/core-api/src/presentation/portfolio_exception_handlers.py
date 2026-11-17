@@ -8,6 +8,7 @@ from fastapi import HTTPException, status
 
 from src.domain.portfolio.exceptions import (
     HoldingNotFoundError,
+    InsufficientCashError,
     InsufficientHoldingQuantityError,
     InvalidMoneyAmountError,
     InvalidQuantityError,
@@ -24,6 +25,7 @@ _EXCEPTION_STATUS_MAP: dict[type[PortfolioDomainError], int] = {
     TransactionNotFoundError: status.HTTP_404_NOT_FOUND,
     PortfolioOwnershipError: status.HTTP_403_FORBIDDEN,
     InsufficientHoldingQuantityError: status.HTTP_422_UNPROCESSABLE_ENTITY,
+    InsufficientCashError: status.HTTP_422_UNPROCESSABLE_ENTITY,
     InvalidTransactionError: status.HTTP_422_UNPROCESSABLE_ENTITY,
     InvalidMoneyAmountError: status.HTTP_422_UNPROCESSABLE_ENTITY,
     InvalidQuantityError: status.HTTP_422_UNPROCESSABLE_ENTITY,

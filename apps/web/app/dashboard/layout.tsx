@@ -10,6 +10,7 @@ import { authApi } from "../../lib/auth-api";
 import { useAuthStore } from "../../store/auth-store";
 import { NotificationBell } from "../../features/notifications/components/NotificationBell";
 import { ThemeToggle } from "../../features/theme";
+import { useRealtimeConnection } from "../../features/realtime/hooks/useRealtimeConnection";
 
 /**
  * Shared dashboard navigation shell — INVEST IQ Financial Intelligence Terminal.
@@ -31,7 +32,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const router = useRouter();
   const accessToken = useAuthStore((state) => state.accessToken);
   const clearSession = useAuthStore((state) => state.clearSession);
+  const user = useAuthStore((state) => state.user);
+  const { connectionState } = useRealtimeConnection();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const isAdmin = user?.role === "admin";
 
   const handleLogout = async () => {
     if (accessToken) {
@@ -86,10 +91,34 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {/* Telemetry live status */}
           <div className="hidden lg:flex items-center gap-2 px-3 py-1 rounded-full border border-slate-200 dark:border-cyan-500/20 bg-slate-50 dark:bg-cyan-950/20 text-xs font-mono text-slate-700 dark:text-cyan-300">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span
+                className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                  connectionState === "connected"
+                    ? "bg-emerald-400"
+                    : connectionState === "connecting" || connectionState === "reconnecting"
+                    ? "bg-amber-400"
+                    : "bg-slate-400"
+                }`}
+              />
+              <span
+                className={`relative inline-flex rounded-full h-2 w-2 ${
+                  connectionState === "connected"
+                    ? "bg-emerald-500"
+                    : connectionState === "connecting" || connectionState === "reconnecting"
+                    ? "bg-amber-500"
+                    : "bg-slate-500"
+                }`}
+              />
             </span>
-            <span>MARKET STREAM: ACTIVE</span>
+            <span>
+              {connectionState === "connected"
+                ? "STREAM: CONNECTED"
+                : connectionState === "connecting"
+                ? "STREAM: CONNECTING"
+                : connectionState === "reconnecting"
+                ? "STREAM: RECONNECTING"
+                : "STREAM: OFFLINE"}
+            </span>
           </div>
 
           {/* Desktop nav */}
@@ -101,8 +130,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             ))}
           </nav>
 
-          {/* Desktop Actions: Theme Toggle, Notifications, Disconnect */}
+          {/* Desktop Actions: Admin Badge, Theme Toggle, Notifications, Disconnect */}
           <div className="hidden md:flex items-center gap-2.5">
+            {isAdmin && (
+              <span className="rounded-md border border-cyan-500/40 bg-cyan-950/60 px-2 py-0.5 text-[10px] font-mono font-bold tracking-wider text-cyan-300">
+                ADMIN
+              </span>
+            )}
             <ThemeToggle />
             <NotificationBell />
             <button

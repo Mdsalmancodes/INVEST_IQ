@@ -47,7 +47,7 @@ class GetMarketStatusUseCaseProtocol(Protocol):
     src.application.market_data.get_market_status_use_case.GetMarketStatusUseCase.
     """
 
-    def execute(self) -> MarketStatusResult: ...
+    def execute(self, exchange: str | None = None) -> MarketStatusResult: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,8 +83,6 @@ class WatchlistEnrichmentService:
         self._get_market_status_use_case = get_market_status_use_case
 
     async def enrich(self, watchlist: Watchlist) -> EnrichedWatchlist:
-        market_status = self._get_market_status_use_case.execute()
-
         # Concurrent, not sequential — Phase 5's original per-item `await`
         # in a loop meant N watchlist items cost N sequential round trips
         # (provider lookup + fallback logic per GetCurrentPriceUseCase.
@@ -100,6 +98,20 @@ class WatchlistEnrichmentService:
         quotes_by_item_id: dict[str, ItemQuote] = {
             str(item.id): quote for item, quote in zip(items, quotes, strict=True)
         }
+
+        # Determine target exchange: INVEST IQ primarily tracks Indian equities (NSE).
+        # If watchlist contains purely US tickers, evaluate against NYSE; otherwise NSE.
+        exchange = "NSE"
+        if quotes and all(
+            q.symbol and not (q.symbol.endswith(".NS") or q.symbol.endswith(".BO"))
+            for q in quotes
+        ):
+            exchange = "NYSE"
+
+        try:
+            market_status = self._get_market_status_use_case.execute(exchange=exchange)
+        except TypeError:
+            market_status = self._get_market_status_use_case.execute()
 
         return EnrichedWatchlist(
             watchlist=watchlist,

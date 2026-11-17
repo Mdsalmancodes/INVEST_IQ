@@ -64,7 +64,7 @@ describe("HomePage", () => {
   it("renders every major landing section", () => {
     render(<HomePage />);
     expect(screen.getByText("Everything you need to invest with confidence")).toBeInTheDocument();
-    expect(screen.getByText("Six models. One decision.")).toBeInTheDocument();
+    expect(screen.getByText("Hybrid Multi-Model Intelligence Architecture")).toBeInTheDocument();
     expect(screen.getByText("Know the market's mood")).toBeInTheDocument();
     expect(screen.getByText("Frequently asked questions")).toBeInTheDocument();
   });

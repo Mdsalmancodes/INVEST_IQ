@@ -221,7 +221,8 @@ async def get_market_status(
     use_case: Annotated[GetMarketStatusUseCase, Depends(get_get_market_status_use_case)],
     exchange: Annotated[str | None, Query()] = None,
 ) -> MarketStatusResponse:
-    result = use_case.execute(exchange=exchange)
+    target_exchange = exchange or "NSE"
+    result = use_case.execute(exchange=target_exchange)
     return MarketStatusResponse(
         is_open=result.is_open,
         session=result.session,

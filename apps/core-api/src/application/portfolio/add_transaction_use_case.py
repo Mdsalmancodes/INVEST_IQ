@@ -21,10 +21,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
+from decimal import Decimal
+
 from src.application.auth.audit_logger import AuditLogger
 from src.application.portfolio.ownership import get_owned_portfolio_or_raise
 from src.domain.auth.value_objects import UserId
 from src.domain.portfolio.entities import RealizedGainEvent, Transaction, TransactionType
+from src.domain.portfolio.exceptions import InsufficientCashError
 from src.domain.portfolio.repositories import PortfolioRepository, TransactionRepository
 from src.domain.portfolio.value_objects import (
     InstrumentId,
@@ -48,6 +51,7 @@ class AddTransactionCommand:
     split_ratio: float | None = None
     related_portfolio_id: PortfolioId | None = None
     cash_amount: Money | None = None
+    validate_cash: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,6 +77,24 @@ class AddTransactionUseCase:
         portfolio = await get_owned_portfolio_or_raise(
             self._portfolio_repository, command.portfolio_id, command.requesting_user_id
         )
+
+        if command.validate_cash:
+            balance = await self._compute_cash_balance(portfolio.id)
+            if command.type == TransactionType.BUY and command.quantity is not None and command.price is not None:
+                cost = (command.quantity.value * command.price.amount) + command.fees.amount
+                if balance < cost:
+                    raise InsufficientCashError(
+                        f"Insufficient available cash ({portfolio.base_currency} {balance:.2f}) "
+                        f"for buy order requiring {portfolio.base_currency} {cost:.2f}. "
+                        "Please deposit virtual funds first."
+                    )
+            elif command.type == TransactionType.WITHDRAWAL and command.cash_amount is not None:
+                amt = command.cash_amount.amount
+                if balance < amt:
+                    raise InsufficientCashError(
+                        f"Insufficient available cash ({portfolio.base_currency} {balance:.2f}) "
+                        f"for withdrawal of {portfolio.base_currency} {amt:.2f}."
+                    )
 
         transaction = Transaction(
             id=TransactionId.new(),
@@ -120,6 +142,24 @@ class AddTransactionUseCase:
                 "value_usd": str(value.amount),
             },
         )
+
+    async def _compute_cash_balance(self, portfolio_id: PortfolioId) -> Decimal:
+        transactions = await self._transaction_repository.list_all_for_portfolio_unpaginated(
+            portfolio_id
+        )
+        balance = Decimal("0")
+        for tx in transactions:
+            if tx.type == TransactionType.DEPOSIT and tx.cash_amount is not None:
+                balance += tx.cash_amount.amount
+            elif tx.type == TransactionType.WITHDRAWAL and tx.cash_amount is not None:
+                balance -= tx.cash_amount.amount
+            elif tx.type == TransactionType.BUY and tx.quantity is not None and tx.price is not None:
+                balance -= (tx.quantity.value * tx.price.amount) + tx.fees.amount
+            elif tx.type == TransactionType.SELL and tx.quantity is not None and tx.price is not None:
+                balance += (tx.quantity.value * tx.price.amount) - tx.fees.amount
+            elif tx.type == TransactionType.DIVIDEND and tx.price is not None and tx.quantity is not None:
+                balance += (tx.price.amount * tx.quantity.value)
+        return balance
 
 
 def _transaction_value(command: AddTransactionCommand) -> Money | None:

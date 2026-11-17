@@ -168,8 +168,45 @@ export const AiIntelligenceSnapshot: React.FC<AiIntelligenceSnapshotProps> = ({ 
     | "SELL"
     | "HOLD";
 
-  const consensusProb = isApiLive && liveRec?.confidence ? liveRec.confidence : fallback.consensusProb;
-  const consensusDelta = consensusProb - 0.5;
+  const consensusProb =
+    isApiLive && liveRec?.consensus_probability !== undefined && liveRec.consensus_probability !== null
+      ? liveRec.consensus_probability
+      : fallback.consensusProb;
+  const consensusDelta =
+    isApiLive && liveRec?.delta !== undefined && liveRec.delta !== null
+      ? liveRec.delta
+      : consensusProb - 0.5;
+
+  const dispersionConfidence =
+    isApiLive && liveRec?.confidence !== undefined
+      ? liveRec.confidence * 100
+      : fallback.confidence;
+
+  const activeModelSignals: ModelSignalSummary[] = React.useMemo(() => {
+    if (isApiLive && liveRec?.member_signals && liveRec.member_signals.length > 0) {
+      const familyLabels: Record<string, string> = {
+        xgboost: "XGBoost Classifier",
+        random_forest: "Random Forest",
+        lstm: "LSTM Recurrent",
+        arima: "ARIMA Time-Series",
+      };
+      return liveRec.member_signals.map((s) => {
+        const calProb =
+          s.calibrated_probability ??
+          liveRec.calibrated_probabilities?.[s.model_family] ??
+          (s.signal + 1) / 2;
+        const dir: "BULLISH" | "BEARISH" | "NEUTRAL" =
+          s.signal > 0.05 ? "BULLISH" : s.signal < -0.05 ? "BEARISH" : "NEUTRAL";
+        return {
+          name: familyLabels[s.model_family] || s.model_family.toUpperCase(),
+          weight: s.weight,
+          direction: dir,
+          score: Math.max(0, Math.min(1, calProb)),
+        };
+      });
+    }
+    return fallback.modelSignals;
+  }, [isApiLive, liveRec, fallback.modelSignals]);
 
   const sentimentScore =
     isApiLive && liveRec?.sentiment_score !== undefined
@@ -322,7 +359,7 @@ export const AiIntelligenceSnapshot: React.FC<AiIntelligenceSnapshotProps> = ({ 
               <span>Dispersion-Penalized Confidence</span>
             </span>
             <span className="font-mono font-bold text-slate-900 dark:text-text-primary">
-              {fallback.confidence.toFixed(1)}%
+              {dispersionConfidence.toFixed(1)}%
             </span>
           </div>
         </div>
@@ -337,7 +374,7 @@ export const AiIntelligenceSnapshot: React.FC<AiIntelligenceSnapshotProps> = ({ 
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            {fallback.modelSignals.map((model) => {
+            {activeModelSignals.map((model) => {
               const isBull = model.direction === "BULLISH";
               const isBear = model.direction === "BEARISH";
               return (
@@ -406,7 +443,7 @@ export const AiIntelligenceSnapshot: React.FC<AiIntelligenceSnapshotProps> = ({ 
         </div>
 
         <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-text-secondary/70 mt-2">
-          <span>Inference Latency: 18ms</span>
+          <span>Engine: Active 4-Model Consensus</span>
           <span>
             Data Status: {isApiLive ? "Live Inference Stream" : "Cached Historical Synthesis"}
           </span>

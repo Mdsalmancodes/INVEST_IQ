@@ -59,3 +59,41 @@ def render_password_reset_email(reset_url: str) -> tuple[str, str]:
     html = _render("password_reset.html", **context)
     plaintext = _render("password_reset.txt", **context)
     return html, plaintext
+
+
+def render_price_alert_email(
+    symbol: str,
+    condition_label: str,
+    threshold: str,
+    current_price: str,
+    action_url: str = "",
+) -> tuple[str, str]:
+    """Render the price-alert notification HTML and plaintext templates."""
+    context = {
+        "symbol": symbol,
+        "condition_label": condition_label,
+        "threshold": threshold,
+        "current_price": current_price,
+        "action_url": action_url,
+        "year": datetime.now(UTC).year,
+    }
+    html = _render("price_alert.html", **context)
+    plaintext = _render("price_alert.txt", **context)
+    return html, plaintext
+
+
+def render_account_notification_email(
+    title: str,
+    message: str,
+    action_url: str = "",
+) -> tuple[str, str]:
+    """Render generic account notification HTML and plaintext templates."""
+    context = {
+        "title": title,
+        "message": message,
+        "action_url": action_url,
+        "year": datetime.now(UTC).year,
+    }
+    html = _render("account_notification.html", **context)
+    plaintext = _render("account_notification.txt", **context)
+    return html, plaintext

@@ -18,85 +18,39 @@ export const AlertsAndActivitySection: React.FC = () => {
   const { data: alertsData } = useAlerts();
   const { data: notificationsData } = useNotifications();
 
-  // Combine real hook data with institutional fallback triggers
+  // Real alerts from API — no misleading mock data
   const activeAlerts = React.useMemo(() => {
-    if (alertsData?.items && alertsData.items.length > 0) {
-      return alertsData.items.slice(0, 3).map((a) => {
-        const sym = a.symbol || "EQUITY";
-        const matched = VERIFIED_STOCKS.find((s) => s.symbol === sym || s.canonicalSymbol === sym);
-        return {
-          id: a.id,
-          symbol: sym.replace(".NS", ""),
-          condition: `${a.condition_type.toUpperCase()} ${a.threshold}`,
-          status: a.is_active ? "ARMED" : "TRIGGERED",
-          created: "Active Monitor",
-          branding: matched?.branding,
-        };
-      });
+    if (!alertsData?.items || alertsData.items.length === 0) {
+      return [];
     }
 
-    return [
-      {
-        id: "alt-1",
-        symbol: "RELIANCE",
-        condition: "PRICE <= ₹1,300.00",
-        status: "ARMED",
-        created: "Trigger proximity: -1.52%",
-        branding: VERIFIED_STOCKS.find((s) => s.symbol === "RELIANCE")?.branding,
-      },
-      {
-        id: "alt-2",
-        symbol: "INFY",
-        condition: "RSI_14 < 30 (Oversold)",
-        status: "TRIGGERED",
-        created: "Triggered 14m ago",
-        branding: VERIFIED_STOCKS.find((s) => s.symbol === "INFY")?.branding,
-      },
-      {
-        id: "alt-3",
-        symbol: "HDFCBANK",
-        condition: "PRICE >= ₹800.00",
-        status: "ARMED",
-        created: "Trigger proximity: +1.49%",
-        branding: VERIFIED_STOCKS.find((s) => s.symbol === "HDFCBANK")?.branding,
-      },
-    ];
+    return alertsData.items.slice(0, 3).map((a) => {
+      const sym = a.symbol || "EQUITY";
+      const matched = VERIFIED_STOCKS.find((s) => s.symbol === sym || s.canonicalSymbol === sym);
+      return {
+        id: a.id,
+        symbol: sym.replace(".NS", ""),
+        condition: `${a.condition_type.toUpperCase()} ₹${Number(a.threshold).toLocaleString("en-IN")}`,
+        status: a.is_active ? "ARMED" : "TRIGGERED",
+        created: a.is_active ? "Active Monitor" : "Triggered",
+        branding: matched?.branding,
+      };
+    });
   }, [alertsData]);
 
+  // Real notifications from API — no misleading mock data
   const recentNotifications = React.useMemo(() => {
-    if (notificationsData?.items && notificationsData.items.length > 0) {
-      return notificationsData.items.slice(0, 3).map((n) => ({
-        id: n.id,
-        title: n.title,
-        message: n.body,
-        read: n.is_read,
-        time: new Date(n.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      }));
+    if (!notificationsData?.items || notificationsData.items.length === 0) {
+      return [];
     }
 
-    return [
-      {
-        id: "notif-1",
-        title: "AI Engine Retrain Completed",
-        message: "Hybrid Decision Engine weights recalibrated (v2.4). XGBoost accuracy: 89.2%.",
-        read: false,
-        time: "12m ago",
-      },
-      {
-        id: "notif-2",
-        title: "Alert Triggered: INFY RSI Oversold",
-        message: "Infosys Ltd RSI dropped to 28.4 on 15m chart. Buy probability delta: +0.28.",
-        read: false,
-        time: "24m ago",
-      },
-      {
-        id: "notif-3",
-        title: "Portfolio Dividend Credited",
-        message: "₹4,250.00 interim dividend deposited for Reliance Industries Ltd holdings.",
-        read: true,
-        time: "2h ago",
-      },
-    ];
+    return notificationsData.items.slice(0, 3).map((n) => ({
+      id: n.id,
+      title: n.title,
+      message: n.body,
+      read: n.is_read,
+      time: new Date(n.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    }));
   }, [notificationsData]);
 
   return (
@@ -155,39 +109,52 @@ export const AlertsAndActivitySection: React.FC = () => {
           </div>
 
           <div className="space-y-2">
-            {activeAlerts.map((alert) => (
-              <div
-                key={alert.id}
-                className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#041422]/50 border border-slate-200 dark:border-cyan-500/10 flex items-center justify-between text-xs"
-              >
-                <div className="flex items-center gap-2.5">
-                  <CompanyLogo
-                    symbol={alert.symbol}
-                    branding={alert.branding}
-                    size="sm"
-                  />
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold font-mono text-slate-900 dark:text-white">{alert.symbol}</span>
-                      <span className="font-mono text-[11px] text-slate-500 dark:text-text-secondary">
-                        {alert.condition}
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-slate-400 dark:text-text-secondary mt-0.5">{alert.created}</div>
-                  </div>
-                </div>
-
-                <span
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold ${
-                    alert.status === "TRIGGERED"
-                      ? "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 animate-pulse"
-                      : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20"
-                  }`}
+            {activeAlerts.length > 0 ? (
+              activeAlerts.map((alert) => (
+                <div
+                  key={alert.id}
+                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#041422]/50 border border-slate-200 dark:border-cyan-500/10 flex items-center justify-between text-xs"
                 >
-                  {alert.status}
-                </span>
+                  <div className="flex items-center gap-2.5">
+                    <CompanyLogo
+                      symbol={alert.symbol}
+                      branding={alert.branding}
+                      size="sm"
+                    />
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold font-mono text-slate-900 dark:text-white">{alert.symbol}</span>
+                        <span className="font-mono text-[11px] text-slate-500 dark:text-text-secondary">
+                          {alert.condition}
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-slate-400 dark:text-text-secondary mt-0.5">{alert.created}</div>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold ${
+                      alert.status === "TRIGGERED"
+                        ? "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 animate-pulse"
+                        : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20"
+                    }`}
+                  >
+                    {alert.status}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <div className="p-4 rounded-xl bg-slate-50/50 dark:bg-[#041422]/30 border border-slate-200/80 dark:border-cyan-500/10 text-center text-xs">
+                <p className="font-medium text-slate-700 dark:text-slate-300">No active alerts</p>
+                <p className="text-[11px] mt-0.5 text-slate-500 dark:text-text-secondary">Configure alerts to track price thresholds or RSI conditions.</p>
+                <Link
+                  href="/dashboard/alerts"
+                  className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-cyan-600 dark:text-cyan-400 hover:underline"
+                >
+                  Create an alert &rarr;
+                </Link>
               </div>
-            ))}
+            )}
           </div>
         </div>
 
@@ -206,29 +173,36 @@ export const AlertsAndActivitySection: React.FC = () => {
           </div>
 
           <div className="space-y-2">
-            {recentNotifications.map((n) => (
-              <div
-                key={n.id}
-                className={`p-2.5 rounded-xl border text-xs transition-colors ${
-                  !n.read
-                    ? "bg-cyan-50/70 dark:bg-cyan-500/10 border-cyan-300 dark:border-cyan-500/30"
-                    : "bg-slate-50 dark:bg-[#041422]/50 border-slate-200 dark:border-cyan-500/10"
-                }`}
-              >
-                <div className="flex items-center justify-between mb-0.5">
-                  <div className="flex items-center gap-1.5">
-                    {!n.read && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse" />
-                    )}
-                    <span className="font-semibold text-slate-900 dark:text-white text-xs">{n.title}</span>
+            {recentNotifications.length > 0 ? (
+              recentNotifications.map((n) => (
+                <div
+                  key={n.id}
+                  className={`p-2.5 rounded-xl border text-xs transition-colors ${
+                    !n.read
+                      ? "bg-cyan-50/70 dark:bg-cyan-500/10 border-cyan-300 dark:border-cyan-500/30"
+                      : "bg-slate-50 dark:bg-[#041422]/50 border-slate-200 dark:border-cyan-500/10"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-0.5">
+                    <div className="flex items-center gap-1.5">
+                      {!n.read && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse" />
+                      )}
+                      <span className="font-semibold text-slate-900 dark:text-white text-xs">{n.title}</span>
+                    </div>
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-text-secondary flex items-center gap-1">
+                      <Clock className="h-2.5 w-2.5" /> {n.time}
+                    </span>
                   </div>
-                  <span className="text-[10px] font-mono text-slate-500 dark:text-text-secondary flex items-center gap-1">
-                    <Clock className="h-2.5 w-2.5" /> {n.time}
-                  </span>
+                  <div className="text-[11px] text-slate-500 dark:text-text-secondary line-clamp-1">{n.message}</div>
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-text-secondary line-clamp-1">{n.message}</div>
+              ))
+            ) : (
+              <div className="p-4 rounded-xl bg-slate-50/50 dark:bg-[#041422]/30 border border-slate-200/80 dark:border-cyan-500/10 text-center text-xs">
+                <p className="font-medium text-slate-700 dark:text-slate-300">No recent notifications</p>
+                <p className="text-[11px] mt-0.5 text-slate-500 dark:text-text-secondary">Telemetry broadcasts and alerts will appear here.</p>
               </div>
-            ))}
+            )}
           </div>
         </div>
       </div>

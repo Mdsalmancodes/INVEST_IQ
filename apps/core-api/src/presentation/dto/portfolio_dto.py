@@ -56,6 +56,10 @@ class AddTransactionRequest(BaseModel):
     cash_amount: str | None = Field(default=None, description="Decimal string")
 
 
+class CashMovementRequest(BaseModel):
+    amount: str = Field(..., description="Decimal string for deposit or withdrawal amount")
+
+
 class TransactionResponse(BaseModel):
     id: str
     portfolio_id: str

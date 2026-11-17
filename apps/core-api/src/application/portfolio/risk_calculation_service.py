@@ -82,6 +82,15 @@ class PortfolioRiskCalculationService:
         portfolio: Portfolio,
         summary: PortfolioSummary,
     ) -> PortfolioRiskResult:
+        if summary.cash_balance.amount < Decimal("0.00"):
+            return PortfolioRiskResult(
+                portfolio_id=str(portfolio.id),
+                status="unsupported_configuration",
+                total_portfolio_value=Decimal("0.00"),
+                base_currency=portfolio.base_currency,
+                message="Unsupported portfolio configuration: negative cash balance is not supported in long-only risk modeling.",
+            )
+
         active_holdings = [
             h
             for h in summary.holdings
@@ -260,10 +269,10 @@ class PortfolioRiskCalculationService:
         volatility_daily = std_daily * 100.0
         volatility_annualized = std_daily * math.sqrt(_TRADING_DAYS_PER_YEAR) * 100.0
 
-        # 5. Monetary risk: exactly scaled by total portfolio value
-        hist_var_monetary = (total_val * Decimal(str(round(hist_var_95_pct, 4)))) / Decimal("100")
-        param_var_monetary = (total_val * Decimal(str(round(param_var_95_pct, 4)))) / Decimal("100")
-        hist_cvar_monetary = (total_val * Decimal(str(round(hist_cvar_95_pct, 4)))) / Decimal("100")
+        # 5. Monetary risk: exactly scaled by total portfolio value, strictly nonnegative
+        hist_var_monetary = max(Decimal("0.00"), (total_val * Decimal(str(round(hist_var_95_pct, 4)))) / Decimal("100"))
+        param_var_monetary = max(Decimal("0.00"), (total_val * Decimal(str(round(param_var_95_pct, 4)))) / Decimal("100"))
+        hist_cvar_monetary = max(Decimal("0.00"), (total_val * Decimal(str(round(hist_cvar_95_pct, 4)))) / Decimal("100"))
 
         # 6. Pairwise Correlation Matrix across stock holdings
         corr_matrix: dict[str, dict[str, float]] = {}

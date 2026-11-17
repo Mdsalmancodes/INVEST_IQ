@@ -60,6 +60,8 @@ export interface MemberSignalResponse {
   signal: number;
   confidence: number;
   weight: number;
+  raw_probability?: number | null;
+  calibrated_probability?: number | null;
 }
 
 export interface RecommendationResponse {
@@ -75,6 +77,11 @@ export interface RecommendationResponse {
   excluded_models: string[];
   price_forecast_7d: number;
   price_forecast_30d: number;
+  consensus_probability?: number;
+  delta?: number;
+  calibrated_probabilities?: Record<string, number>;
+  advisory_warnings?: string[];
+  divergence_flag?: boolean;
 }
 
 export interface PredictPayload {

@@ -48,6 +48,7 @@ export function ForecastChart({ memberForecasts, excludedModels = [] }: Forecast
   useEffect(() => {
     if (!containerRef.current) return;
 
+    const initialWidth = containerRef.current.clientWidth || 600;
     const chart = createChart(containerRef.current, {
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
@@ -57,19 +58,33 @@ export function ForecastChart({ memberForecasts, excludedModels = [] }: Forecast
         vertLines: { color: "rgba(0, 229, 240, 0.08)" },
         horzLines: { color: "rgba(0, 229, 240, 0.08)" },
       },
-      width: containerRef.current.clientWidth,
+      width: initialWidth,
       height: 300,
     });
     chartRef.current = chart;
 
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.contentRect.width > 0 && chartRef.current) {
+            chartRef.current.applyOptions({ width: Math.floor(entry.contentRect.width) });
+            chartRef.current.timeScale().fitContent();
+          }
+        }
+      });
+      resizeObserver.observe(containerRef.current);
+    }
+
     const handleResize = () => {
-      if (containerRef.current) {
-        chart.applyOptions({ width: containerRef.current.clientWidth });
+      if (containerRef.current && chartRef.current) {
+        chartRef.current.applyOptions({ width: containerRef.current.clientWidth });
       }
     };
     window.addEventListener("resize", handleResize);
 
     return () => {
+      resizeObserver?.disconnect();
       window.removeEventListener("resize", handleResize);
       chart.remove();
       chartRef.current = null;

@@ -473,7 +473,7 @@ export function CyberMarketChart({
           </span>
         </div>
         <div className={`font-semibold ${isDark ? "text-cyan-400" : "text-cyan-700"}`}>
-          AI LATENCY: 14ms
+          STATUS: SYNCHRONIZED
         </div>
       </div>
     </div>

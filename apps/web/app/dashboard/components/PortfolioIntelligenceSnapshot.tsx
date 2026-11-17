@@ -26,7 +26,7 @@ export const PortfolioIntelligenceSnapshot: React.FC = () => {
     enabled: Boolean(firstPortfolio?.id),
   });
 
-  // High-fidelity fallback / verified institutional portfolio data
+  // Dynamic portfolio intelligence grounded in real user data
   const displayData = React.useMemo(() => {
     if (summary) {
       const totalVal = parseFloat(summary.current_value || summary.total_portfolio_value || "0");
@@ -35,90 +35,79 @@ export const PortfolioIntelligenceSnapshot: React.FC = () => {
       const pnlPct = parseFloat(summary.profit_loss_pct || "0");
       const cash = parseFloat(summary.cash_balance || "0");
       const dailyGain = parseFloat(summary.daily_gain || "0");
+      const dailyReturnPct = totalVal > 0 ? (dailyGain / totalVal) * 100 : 0;
+
+      const holdings = (summary.holdings || []).map((h) => {
+        const sym = h.symbol || "UNKNOWN";
+        const matched = VERIFIED_STOCKS.find((s) => s.symbol === sym || s.canonicalSymbol === sym);
+        return {
+          symbol: sym.replace(".NS", ""),
+          name: matched?.name || h.name || sym,
+          shares: parseFloat(h.quantity || "0"),
+          currentValue: parseFloat(h.market_value || "0"),
+          allocationPct: parseFloat(h.allocation_pct || "0"),
+          pnlPct: parseFloat(h.unrealized_gain || "0"),
+          branding: matched?.branding,
+        };
+      });
+
+      const equityVal = holdings.reduce((acc, h) => acc + h.currentValue, 0);
+      const totalDenominator = equityVal + Math.max(0, cash);
+      const equityPct = totalDenominator > 0 ? (equityVal / totalDenominator) * 100 : 0;
+      const cashPct = totalDenominator > 0 ? (Math.max(0, cash) / totalDenominator) * 100 : (cash > 0 ? 100 : 0);
 
       return {
-        totalValue: totalVal > 0 ? totalVal : 1625480.0,
-        investedCapital: totalInv > 0 ? totalInv : 1380000.0,
-        pnl: pnl !== 0 ? pnl : 245480.0,
-        pnlPct: pnlPct !== 0 ? pnlPct : 17.78,
-        dailyReturn: dailyGain !== 0 ? dailyGain : 16420.0,
-        dailyReturnPct: 1.02,
-        cashBalance: cash > 0 ? cash : 185000.0,
-        holdings: summary.holdings.slice(0, 4).map((h) => {
-          const sym = h.symbol || "UNKNOWN";
-          const matched = VERIFIED_STOCKS.find((s) => s.symbol === sym || s.canonicalSymbol === sym);
-          return {
-            symbol: sym.replace(".NS", ""),
-            name: matched?.name || h.name || sym,
-            shares: parseFloat(h.quantity || "0"),
-            currentValue: parseFloat(h.market_value || "0"),
-            allocationPct: parseFloat(h.allocation_pct || "0"),
-            pnlPct: parseFloat(h.unrealized_gain || "0"),
-            branding: matched?.branding,
-          };
-        }),
+        totalValue: totalVal,
+        investedCapital: totalInv,
+        pnl,
+        pnlPct,
+        dailyReturn: dailyGain,
+        dailyReturnPct,
+        cashBalance: cash,
+        holdings: holdings.slice(0, 4),
         allocation: {
-          equity: 82.0,
-          cash: 11.4,
-          etf: 6.6,
+          equity: Number(equityPct.toFixed(1)),
+          cash: Number(cashPct.toFixed(1)),
+          etf: 0.0,
         },
       };
     }
 
-    // Default institutional model portfolio representation grounded in current prices
+    if (portfoliosData && portfoliosData.items && portfoliosData.items.length === 0) {
+      return {
+        totalValue: 0,
+        investedCapital: 0,
+        pnl: 0,
+        pnlPct: 0,
+        dailyReturn: 0,
+        dailyReturnPct: 0,
+        cashBalance: 0,
+        holdings: [],
+        allocation: {
+          equity: 0.0,
+          cash: 0.0,
+          etf: 0.0,
+        },
+      };
+    }
+
+    // Baseline paper portfolio structure when first initializing
     return {
-      totalValue: 1625480.0,
-      investedCapital: 1380000.0,
-      pnl: 245480.0,
-      pnlPct: 17.78,
-      dailyReturn: 16420.0,
-      dailyReturnPct: 1.02,
-      cashBalance: 185000.0,
-      holdings: [
-        {
-          symbol: "RELIANCE",
-          name: "Reliance Industries",
-          shares: 420,
-          currentValue: 554400.0,
-          allocationPct: 34.1,
-          pnlPct: 14.8,
-          branding: VERIFIED_STOCKS.find((s) => s.symbol === "RELIANCE")?.branding,
-        },
-        {
-          symbol: "HDFCBANK",
-          name: "HDFC Bank Ltd",
-          shares: 550,
-          currentValue: 433537.5,
-          allocationPct: 26.7,
-          pnlPct: 19.4,
-          branding: VERIFIED_STOCKS.find((s) => s.symbol === "HDFCBANK")?.branding,
-        },
-        {
-          symbol: "TCS",
-          name: "Tata Consultancy Services",
-          shares: 110,
-          currentValue: 274835.0,
-          allocationPct: 16.9,
-          pnlPct: 8.9,
-          branding: VERIFIED_STOCKS.find((s) => s.symbol === "TCS")?.branding,
-        },
-        {
-          symbol: "INFY",
-          name: "Infosys Ltd",
-          shares: 150,
-          currentValue: 177210.0,
-          allocationPct: 10.9,
-          pnlPct: 12.5,
-          branding: VERIFIED_STOCKS.find((s) => s.symbol === "INFY")?.branding,
-        },
-      ],
+      totalValue: 0,
+      investedCapital: 0,
+      pnl: 0,
+      pnlPct: 0,
+      dailyReturn: 0,
+      dailyReturnPct: 0,
+      cashBalance: 0,
+      holdings: [],
       allocation: {
-        equity: 82.0,
-        cash: 11.4,
-        etf: 6.6,
+        equity: 0.0,
+        cash: 0.0,
+        etf: 0.0,
       },
     };
-  }, [summary]);
+  }, [summary, portfoliosData]);
 
   return (
     <div
@@ -247,36 +236,44 @@ export const PortfolioIntelligenceSnapshot: React.FC = () => {
             <span>Weight &amp; Value</span>
           </div>
 
-          <div className="space-y-1.5">
-            {displayData.holdings.map((holding) => (
-              <div
-                key={holding.symbol}
-                className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#041422]/50 border border-slate-200 dark:border-cyan-500/10 text-xs hover:border-cyan-500/30 transition-colors"
-              >
-                <div className="flex items-center gap-2.5">
-                  <CompanyLogo
-                    symbol={holding.symbol}
-                    name={holding.name}
-                    branding={holding.branding}
-                    size="sm"
-                  />
-                  <div>
-                    <div className="font-bold text-slate-900 dark:text-white text-xs">{holding.symbol}</div>
-                    <div className="text-[10px] text-slate-500 dark:text-text-secondary">{holding.shares} shares</div>
+          {displayData.holdings.length > 0 ? (
+            <div className="space-y-1.5">
+              {displayData.holdings.map((holding) => (
+                <div
+                  key={holding.symbol}
+                  className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#041422]/50 border border-slate-200 dark:border-cyan-500/10 text-xs hover:border-cyan-500/30 transition-colors"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <CompanyLogo
+                      symbol={holding.symbol}
+                      name={holding.name}
+                      branding={holding.branding}
+                      size="sm"
+                    />
+                    <div>
+                      <div className="font-bold text-slate-900 dark:text-white text-xs">{holding.symbol}</div>
+                      <div className="text-[10px] text-slate-500 dark:text-text-secondary">{holding.shares} shares</div>
+                    </div>
                   </div>
-                </div>
 
-                <div className="text-right font-mono">
-                  <div className="font-bold text-slate-900 dark:text-white text-xs">
-                    ₹{holding.currentValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
-                  </div>
-                  <div className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                    +{holding.pnlPct.toFixed(1)}% ({holding.allocationPct.toFixed(1)}%)
+                  <div className="text-right font-mono">
+                    <div className="font-bold text-slate-900 dark:text-white text-xs">
+                      ₹{holding.currentValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                    </div>
+                    <div className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                      +{holding.pnlPct.toFixed(1)}% ({holding.allocationPct.toFixed(1)}%)
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-200 dark:border-cyan-500/15 p-4 text-center">
+              <p className="text-xs font-mono text-slate-500 dark:text-text-secondary">
+                No active positions recorded. Open a paper trading portfolio to track asset allocations.
+              </p>
+            </div>
+          )}
         </div>
       </div>
 

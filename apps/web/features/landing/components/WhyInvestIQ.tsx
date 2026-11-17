@@ -66,17 +66,17 @@ function AnimatedCounter({
 }
 
 const STATS = [
-  { value: 6, suffix: "", label: "ML models in the ensemble" },
+  { value: 4, suffix: " Active", label: "Consensus models + 2 auxiliary forecasters" },
   { value: 15, suffix: "min", label: "Access token session security" },
-  { value: 100, suffix: "%", label: "Explainable, SHAP-backed decisions" },
-  { value: 24, suffix: "/7", label: "Real-time WebSocket streaming" },
+  { value: 100, suffix: "%", label: "Explainable TreeSHAP feature attribution" },
+  { value: 100, suffix: "%", label: "Simulated paper trading risk environment" },
 ] as const;
 
 const REASONS = [
   {
-    title: "Built on a real decision engine",
+    title: "Built on a validated decision engine",
     description:
-      "Not a black box — a weighted ensemble of six models with a documented Decision Engine you can inspect.",
+      "A weighted ensemble of four validated models (XGBoost 35%, Random Forest 30%, LSTM 20%, ARIMA 15%) with conservative probability delta gating.",
   },
   {
     title: "Security-first architecture",
@@ -84,9 +84,9 @@ const REASONS = [
       "JWT auth with Redis-backed token blacklisting, rate limiting, and role-based access control from day one.",
   },
   {
-    title: "Real-time by design",
+    title: "Real-time telemetry by design",
     description:
-      "WebSocket infrastructure streams quotes, predictions, and alerts the instant they change — not on a timer.",
+      "WebSocket infrastructure streams live quotes, AI predictions, and threshold alerts during active market sessions.",
   },
 ] as const;
 

@@ -78,7 +78,13 @@ function ResetPasswordPageContent() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense>
+    <Suspense
+      fallback={
+        <div className="flex w-full items-center justify-center p-8 text-xs font-mono text-cyan-400">
+          Verifying security token...
+        </div>
+      }
+    >
       <ResetPasswordPageContent />
     </Suspense>
   );

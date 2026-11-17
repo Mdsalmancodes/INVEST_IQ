@@ -81,6 +81,7 @@ from src.presentation.dependencies.portfolio_use_cases import (
 from src.presentation.dto.portfolio_dto import (
     AddTransactionRequest,
     AssetRiskContributionResponse,
+    CashMovementRequest,
     CreatePortfolioRequest,
     HoldingAllocationItemResponse,
     HoldingListResponse,
@@ -271,6 +272,7 @@ async def add_transaction(
                     else None
                 ),
                 cash_amount=Money(cash_amount) if cash_amount is not None else None,
+                validate_cash=True,
             )
         )
     except (PortfolioDomainError, InvalidTransactionError) as exc:
@@ -305,6 +307,94 @@ async def add_transaction(
         executed_at=tx.executed_at.isoformat(),
         created_at=tx.created_at.isoformat(),
         realized_gain=(str(result.realized_gain.gain.amount) if result.realized_gain else None),
+    )
+
+
+@router.post(
+    "/{portfolio_id}/deposit",
+    response_model=TransactionResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def deposit_virtual_cash(
+    portfolio_id: str,
+    body: CashMovementRequest,
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    use_case: Annotated[AddTransactionUseCaseType, Depends(get_add_transaction_use_case)],
+) -> TransactionResponse:
+    amount = _parse_decimal_field(body.amount, "amount")
+    if amount is None or amount <= Decimal("0"):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Deposit amount must be a positive number.",
+        )
+    try:
+        result = await use_case.execute(
+            AddTransactionCommand(
+                portfolio_id=PortfolioId.from_string(portfolio_id),
+                requesting_user_id=str(current_user.user_id),
+                type=TransactionType.DEPOSIT,
+                executed_at=datetime.now(UTC),
+                cash_amount=Money(amount),
+                validate_cash=False,
+            )
+        )
+    except (PortfolioDomainError, InvalidTransactionError) as exc:
+        raise_portfolio_exception_as_http(exc)
+        raise
+
+    tx = result.transaction
+    return TransactionResponse(
+        id=str(tx.id),
+        portfolio_id=str(tx.portfolio_id),
+        type=tx.type.value,
+        cash_amount=str(tx.cash_amount.amount) if tx.cash_amount else None,
+        fees=str(tx.fees.amount),
+        executed_at=tx.executed_at.isoformat(),
+        created_at=tx.created_at.isoformat(),
+    )
+
+
+@router.post(
+    "/{portfolio_id}/withdraw",
+    response_model=TransactionResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def withdraw_virtual_cash(
+    portfolio_id: str,
+    body: CashMovementRequest,
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    use_case: Annotated[AddTransactionUseCaseType, Depends(get_add_transaction_use_case)],
+) -> TransactionResponse:
+    amount = _parse_decimal_field(body.amount, "amount")
+    if amount is None or amount <= Decimal("0"):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Withdrawal amount must be a positive number.",
+        )
+    try:
+        result = await use_case.execute(
+            AddTransactionCommand(
+                portfolio_id=PortfolioId.from_string(portfolio_id),
+                requesting_user_id=str(current_user.user_id),
+                type=TransactionType.WITHDRAWAL,
+                executed_at=datetime.now(UTC),
+                cash_amount=Money(amount),
+                validate_cash=True,
+            )
+        )
+    except (PortfolioDomainError, InvalidTransactionError) as exc:
+        raise_portfolio_exception_as_http(exc)
+        raise
+
+    tx = result.transaction
+    return TransactionResponse(
+        id=str(tx.id),
+        portfolio_id=str(tx.portfolio_id),
+        type=tx.type.value,
+        cash_amount=str(tx.cash_amount.amount) if tx.cash_amount else None,
+        fees=str(tx.fees.amount),
+        executed_at=tx.executed_at.isoformat(),
+        created_at=tx.created_at.isoformat(),
     )
 
 
@@ -510,11 +600,13 @@ async def get_portfolio_allocation(
     cash_pct = (cash_val / total_val * Decimal("100")) if total_val > Decimal("0") else Decimal("0")
 
     holdings_items: list[HoldingAllocationItemResponse] = []
+    stock_total = summary.current_value.amount
+    denominator = total_val if total_val > Decimal("0") else stock_total
     for h in summary.holdings:
         if h.market_value is not None:
             pct = (
-                (h.market_value.amount / total_val * Decimal("100"))
-                if total_val > Decimal("0")
+                (h.market_value.amount / denominator * Decimal("100"))
+                if denominator > Decimal("0")
                 else Decimal("0")
             )
             holdings_items.append(

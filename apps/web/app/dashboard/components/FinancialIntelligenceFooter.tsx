@@ -16,7 +16,7 @@ export const FinancialIntelligenceFooter: React.FC = () => {
             <Cpu className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" /> Hybrid Engine v2.4
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" /> Latency: 18ms
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" /> Telemetry: Synchronized
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-50 dark:bg-[#041422]/60 border border-slate-200 dark:border-cyan-500/15 text-slate-600 dark:text-text-secondary">
             <Clock className="h-3 w-3 text-cyan-600 dark:text-cyan-400" /> Cache TTL: 30s (In-Memory L1)

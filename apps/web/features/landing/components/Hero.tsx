@@ -168,7 +168,7 @@ export function Hero() {
             variants={item}
             className="text-sm sm:text-base text-gray-300 leading-relaxed mt-3 max-w-lg"
           >
-            INVEST IQ combines machine learning, real-time market data, and sentiment analysis to give you data-driven insights — not guesswork.
+            INVEST IQ is an advanced investment research and simulated paper-trading platform combining hybrid machine learning, market telemetry, and FinBERT sentiment analysis for data-driven decision support.
           </motion.p>
 
           {/* CTA Buttons */}

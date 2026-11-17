@@ -56,18 +56,18 @@ export function LiveDashboardPreview() {
                 <span className="h-3 w-3 rounded-full bg-yellow-500/80 border border-yellow-400/50" />
                 <span className="h-3 w-3 rounded-full bg-emerald-500/80 border border-emerald-400/50" />
               </div>
-              <span className="font-mono text-xs text-text-secondary">
-                INVEST IQ // TERMINAL_PREVIEW.AI
+              <span className="font-mono text-xs text-text-secondary uppercase">
+                INVEST IQ // ILLUSTRATIVE PREVIEW (SIMULATED DATA)
               </span>
             </div>
 
             <div className="flex items-center gap-4 font-mono text-xs">
               <span className="flex items-center gap-1.5 text-emerald-400">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-                STREAM CONNECTED
+                SIMULATED PREVIEW
               </span>
-              <span className="hidden sm:inline text-text-secondary">
-                LATENCY: 12ms
+              <span className="hidden sm:inline text-text-secondary text-[10px]">
+                DEMO PURPOSE ONLY
               </span>
             </div>
           </div>
@@ -75,34 +75,37 @@ export function LiveDashboardPreview() {
           {/* Top Metrics Row */}
           <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-cyan-500/15 bg-[#061521]/70 p-4">
-              <span className="text-xs font-mono text-text-secondary">AGGREGATED VALUATION</span>
+              <span className="text-xs font-mono text-text-secondary">SAMPLE PORTFOLIO VALUATION</span>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-bold font-mono text-white">$136,290.40</span>
                 <span className="text-xs font-mono font-semibold text-[#00FFC2]">+14.2%</span>
               </div>
+              <p className="mt-1 text-[10px] font-mono text-text-secondary">Illustrative simulated paper account</p>
             </div>
 
             <div className="rounded-xl border border-cyan-500/15 bg-[#061521]/70 p-4">
-              <span className="text-xs font-mono text-text-secondary">AI SHARPE RATIO</span>
+              <span className="text-xs font-mono text-text-secondary">STRATEGY SHARPE RATIO</span>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-bold font-mono text-cyan-300">2.84</span>
-                <span className="text-xs font-mono text-text-secondary">Optimal</span>
+                <span className="text-xs font-mono text-text-secondary">Simulated</span>
               </div>
+              <p className="mt-1 text-[10px] font-mono text-text-secondary">Hypothetical walk-forward simulation</p>
             </div>
 
             <div className="rounded-xl border border-cyan-500/15 bg-[#061521]/70 p-4">
-              <span className="text-xs font-mono text-text-secondary">DAILY ALPHA GENERATED</span>
+              <span className="text-xs font-mono text-text-secondary">SIMULATED DAILY RETURN</span>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-bold font-mono text-[#00FFC2]">+$3,420.80</span>
                 <span className="text-xs font-mono font-semibold text-[#00FFC2]">+2.57%</span>
               </div>
+              <p className="mt-1 text-[10px] font-mono text-text-secondary">Hypothetical backtest observation</p>
             </div>
           </div>
 
           {/* Interactive Candlestick & Wave Chart Preview */}
           <CyberMarketChart
-            title="Aggregated Neural Portfolio Trajectory"
-            symbol="IIQ-AGG"
+            title="Simulated Portfolio Trajectory (Illustrative Preview)"
+            symbol="SIM-DEMO"
             basePrice={4180.50}
           />
 

@@ -5,7 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { AddTransactionDialog } from "../../../../features/portfolio/components/AddTransactionDialog";
-import { CyberMarketChart } from "../../../../features/portfolio/components/CyberMarketChart";
+import { DepositCashDialog } from "../../../../features/portfolio/components/DepositCashDialog";
+import { PortfolioPerformanceChart } from "../../../../features/portfolio/components/PortfolioPerformanceChart";
 import { HoldingsTable } from "../../../../features/portfolio/components/HoldingsTable";
 import { PortfolioAllocationView } from "../../../../features/portfolio/components/PortfolioAllocationView";
 import { PortfolioAnalyticsView } from "../../../../features/portfolio/components/PortfolioAnalyticsView";
@@ -33,6 +34,7 @@ export default function PortfolioDetailPage() {
   } = usePortfolio(portfolioId);
 
   const [isAddTransactionOpen, setIsAddTransactionOpen] = useState(false);
+  const [isDepositCashOpen, setIsDepositCashOpen] = useState(false);
 
   useEffect(() => {
     if (!isBootstrapping && !isAuthenticated) {
@@ -83,13 +85,22 @@ export default function PortfolioDetailPage() {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsAddTransactionOpen(true)}
-            className="rounded-xl border border-cyan-500/30 bg-cyan-500/15 px-5 py-2.5 text-xs font-mono font-bold text-cyan-300 shadow-[0_0_15px_rgba(0,240,255,0.2)] transition-all hover:bg-cyan-500/25 hover:border-cyan-400 hover:shadow-[0_0_20px_rgba(0,240,255,0.35)]"
-          >
-            + Record Transaction
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsDepositCashOpen(true)}
+              className="rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-mono font-bold text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.2)] transition-all hover:bg-emerald-500/25 hover:border-emerald-400"
+            >
+              + Deposit Virtual Cash
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAddTransactionOpen(true)}
+              className="rounded-xl border border-cyan-500/30 bg-cyan-500/15 px-5 py-2.5 text-xs font-mono font-bold text-cyan-300 shadow-[0_0_15px_rgba(0,240,255,0.2)] transition-all hover:bg-cyan-500/25 hover:border-cyan-400 hover:shadow-[0_0_20px_rgba(0,240,255,0.35)]"
+            >
+              + Record Transaction
+            </button>
+          </div>
         </div>
 
         {portfolio && (
@@ -100,10 +111,10 @@ export default function PortfolioDetailPage() {
               currency={portfolio.base_currency}
             />
 
-            {/* Glowing Candlestick and Spline Chart */}
-            <CyberMarketChart
-              title={`${portfolio.name} Performance Curve`}
-              symbol={`${portfolio.base_currency}-INDEX`}
+            {/* Genuine Portfolio Performance Curve & NAV Telemetry */}
+            <PortfolioPerformanceChart
+              portfolioId={portfolioId}
+              portfolioName={portfolio.name}
               currency={portfolio.base_currency}
             />
 
@@ -146,6 +157,15 @@ export default function PortfolioDetailPage() {
         isOpen={isAddTransactionOpen}
         onClose={() => setIsAddTransactionOpen(false)}
       />
+
+      {portfolio && (
+        <DepositCashDialog
+          portfolioId={portfolioId}
+          isOpen={isDepositCashOpen}
+          onClose={() => setIsDepositCashOpen(false)}
+          currency={portfolio.base_currency}
+        />
+      )}
     </main>
   );
 }

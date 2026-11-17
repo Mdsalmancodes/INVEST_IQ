@@ -73,3 +73,11 @@ export function usePortfolioRisk(portfolioId: string | undefined) {
     enabled: portfolioId !== undefined && portfolioId.length > 0,
   });
 }
+
+export function usePortfolioSummary(portfolioId: string | undefined) {
+  return useQuery({
+    queryKey: ["portfolios", "summary", portfolioId] as const,
+    queryFn: () => portfolioApi.getSummary(portfolioId as string),
+    enabled: portfolioId !== undefined && portfolioId.length > 0,
+  });
+}

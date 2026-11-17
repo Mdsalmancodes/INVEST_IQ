@@ -38,6 +38,10 @@ class InsufficientHoldingQuantityError(PortfolioDomainError):
     quantity below zero — Document 3 §3.4 rule #1's aggregate invariant."""
 
 
+class InsufficientCashError(PortfolioDomainError):
+    """Raised when a buy transaction or withdrawal exceeds available cash balance."""
+
+
 class InvalidTransactionError(PortfolioDomainError):
     """Raised for a structurally invalid transaction (e.g. a `split`
     transaction with no split_ratio, or a `transfer` referencing a

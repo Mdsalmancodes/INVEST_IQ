@@ -11,6 +11,7 @@ endpoints, since alerts are private per-user resources.
 
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
 from decimal import Decimal
 from typing import Annotated
 
@@ -87,12 +88,12 @@ def _raise_domain_exception_as_http(exc: Exception) -> None:
     raise exc
 
 
-def _alert_to_response(alert: Alert) -> AlertResponse:
+def _alert_to_response(alert: Alert, symbol: str | None = None) -> AlertResponse:
     return AlertResponse(
         id=str(alert.id),
         user_id=alert.user_id,
         instrument_id=str(alert.instrument_id),
-        symbol=None,
+        symbol=symbol,
         condition_type=alert.condition_type,
         threshold=str(alert.threshold),
         is_recurring=alert.is_recurring,
@@ -123,9 +124,7 @@ async def create_alert(
     except (AlertDomainError, MarketDataDomainError) as exc:
         _raise_domain_exception_as_http(exc)
         raise
-    response = _alert_to_response(alert)
-    response.symbol = body.symbol.upper()
-    return response
+    return _alert_to_response(alert, symbol=body.symbol.upper())
 
 
 @router.post("/evaluate")
@@ -225,6 +224,7 @@ async def list_alerts(
     sort_direction: Annotated[SortDirection, Query()] = "desc",
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+    session: Annotated[AsyncSession, Depends(get_db_session)] = None,  # type: ignore[assignment]
 ) -> AlertListResponse:
     result = await use_case.execute(
         ListAlertsQuery(
@@ -236,8 +236,23 @@ async def list_alerts(
             page_size=page_size,
         )
     )
+    symbol_map: dict[str, str] = {}
+    if session is not None and result.items:
+        try:
+            instrument_repo = SqlAlchemyInstrumentRepository(session)
+            for a in result.items:
+                if str(a.instrument_id.value) not in symbol_map:
+                    inst = await instrument_repo.get_by_id(a.instrument_id)
+                    if inst is not None:
+                        symbol_map[str(a.instrument_id.value)] = inst.symbol
+        except Exception:
+            pass
+
     return AlertListResponse(
-        items=[_alert_to_response(a) for a in result.items],
+        items=[
+            _alert_to_response(a, symbol=symbol_map.get(str(a.instrument_id.value)))
+            for a in result.items
+        ],
         total_count=result.total_count,
         page=result.page,
         page_size=result.page_size,
@@ -249,13 +264,25 @@ async def get_alert(
     alert_id: str,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     use_case: Annotated[GetAlertUseCase, Depends(get_get_alert_use_case)],
+    session: Annotated[AsyncSession, Depends(get_db_session)] = None,  # type: ignore[assignment]
 ) -> AlertResponse:
     try:
         alert = await use_case.execute(AlertId.from_string(alert_id), str(current_user.user_id))
     except AlertDomainError as exc:
         _raise_domain_exception_as_http(exc)
         raise
-    return _alert_to_response(alert)
+
+    symbol: str | None = None
+    if session is not None:
+        try:
+            instrument_repo = SqlAlchemyInstrumentRepository(session)
+            inst = await instrument_repo.get_by_id(alert.instrument_id)
+            if inst is not None:
+                symbol = inst.symbol
+        except Exception:
+            pass
+
+    return _alert_to_response(alert, symbol=symbol)
 
 
 @router.patch("/{alert_id}", response_model=AlertResponse)
@@ -264,6 +291,7 @@ async def update_alert(
     body: UpdateAlertRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
     use_case: Annotated[UpdateAlertUseCase, Depends(get_update_alert_use_case)],
+    session: Annotated[AsyncSession, Depends(get_db_session)] = None,  # type: ignore[assignment]
 ) -> AlertResponse:
     condition_type: ConditionTypeLiteral | None = body.condition_type
     try:
@@ -281,7 +309,18 @@ async def update_alert(
     except AlertDomainError as exc:
         _raise_domain_exception_as_http(exc)
         raise
-    return _alert_to_response(alert)
+
+    symbol: str | None = None
+    if session is not None:
+        try:
+            instrument_repo = SqlAlchemyInstrumentRepository(session)
+            inst = await instrument_repo.get_by_id(alert.instrument_id)
+            if inst is not None:
+                symbol = inst.symbol
+        except Exception:
+            pass
+
+    return _alert_to_response(alert, symbol=symbol)
 
 
 @router.delete("/{alert_id}", status_code=status.HTTP_204_NO_CONTENT, response_model=None)

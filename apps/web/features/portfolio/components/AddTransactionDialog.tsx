@@ -14,6 +14,7 @@ import { ApiError } from "../../../lib/auth-api";
 import { marketDataApi } from "../../../lib/market-data-api";
 import { StockSearch } from "../../market-data/components/StockSearch";
 import { useAddTransaction } from "../hooks/useTransactions";
+import { usePortfolioSummary } from "../hooks/usePortfolios";
 
 
 export interface AddTransactionDialogProps {
@@ -50,6 +51,8 @@ export function AddTransactionDialog({ portfolioId, isOpen, onClose }: AddTransa
     name: string;
   } | null>(null);
   const addTransaction = useAddTransaction(portfolioId);
+  const { data: summary } = usePortfolioSummary(portfolioId);
+  const availableCash = summary?.cash_balance ? Number.parseFloat(summary.cash_balance) : 0;
   const {
     register,
     handleSubmit,
@@ -63,6 +66,13 @@ export function AddTransactionDialog({ portfolioId, isOpen, onClose }: AddTransa
   });
 
   const selectedType = watch("type");
+  const enteredQty = Number.parseFloat(watch("quantity") || "0") || 0;
+  const enteredPrice = Number.parseFloat(watch("price") || "0") || 0;
+  const enteredFees = Number.parseFloat(watch("fees") || "0") || 0;
+  const totalCost = enteredQty * enteredPrice + enteredFees;
+  const hasSummary = summary !== undefined;
+  const isBuy = selectedType === "buy";
+  const isInsufficientCash = isBuy && hasSummary && totalCost > availableCash;
 
   if (!isOpen) return null;
 
@@ -75,6 +85,14 @@ export function AddTransactionDialog({ portfolioId, isOpen, onClose }: AddTransa
       if (inst) {
         setSelectedStock({ id: inst.id, symbol: inst.symbol, name: inst.name });
         setValue("instrumentId", inst.id, { shouldValidate: true, shouldDirty: true });
+        try {
+          const q = await marketDataApi.getCurrentPrice(inst.symbol);
+          if (q?.price) {
+            setValue("price", String(Number.parseFloat(q.price).toFixed(2)), { shouldValidate: true });
+          }
+        } catch {
+          // best effort
+        }
       } else {
         const fallbackId = selObj?.id ? selObj.id : sym;
         setSelectedStock({ id: fallbackId, symbol: sym, name: sym });
@@ -191,20 +209,45 @@ export function AddTransactionDialog({ portfolioId, isOpen, onClose }: AddTransa
                   </div>
                 )}
 
+                {/* Accessible input for form validation and testing while keeping UI clean */}
                 <input
                   id="instrumentId"
                   type="text"
-                  placeholder="Or enter Instrument ID manually"
-                  className="mt-1 h-9 rounded-md border border-primary-100 bg-surface px-3 text-xs text-text-primary"
-                  aria-invalid={errors.instrumentId ? "true" : "false"}
+                  className="sr-only"
+                  tabIndex={-1}
                   {...register("instrumentId")}
                 />
 
                 {errors.instrumentId && (
                   <p role="alert" className="text-sm text-danger">
-                    {errors.instrumentId.message}
+                    Please search and select a stock above.
                   </p>
                 )}
+              </div>
+            )}
+
+            {isBuy && (
+              <div className="flex flex-col gap-2 rounded-lg bg-cyan-950/20 border border-cyan-500/20 p-2.5 text-xs font-mono">
+                <div className="flex items-center justify-between">
+                  <span className="text-text-secondary">Available Cash:</span>
+                  <span className="font-bold text-cyan-300">
+                    ₹{availableCash.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                </div>
+                {totalCost > 0 && (
+                  <div className="flex items-center justify-between border-t border-cyan-500/10 pt-1.5">
+                    <span className="text-text-secondary">Estimated Total:</span>
+                    <span className={`font-bold ${isInsufficientCash ? "text-rose-400" : "text-emerald-400"}`}>
+                      ₹{totalCost.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {isInsufficientCash && (
+              <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-2.5 text-xs text-rose-300 font-mono">
+                ⚠️ Insufficient cash (₹{availableCash.toFixed(2)}) for buy order of ₹{totalCost.toFixed(2)}. Please deposit simulated funds first.
               </div>
             )}
 
@@ -317,8 +360,8 @@ export function AddTransactionDialog({ portfolioId, isOpen, onClose }: AddTransa
               <Button type="button" onClick={onClose} className="bg-transparent text-text-primary">
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Adding…" : "Add Transaction"}
+              <Button type="submit" disabled={isSubmitting || (isBuy && isInsufficientCash)}>
+                {isSubmitting ? "Adding…" : isBuy && isInsufficientCash ? "Insufficient Cash" : "Add Transaction"}
               </Button>
             </div>
           </form>

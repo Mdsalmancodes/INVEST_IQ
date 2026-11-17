@@ -146,7 +146,10 @@ export const marketDataApi = {
       `/api/v1/instruments/${symbol}/corporate-actions`
     ),
 
-  getMarketStatus: () => publicRequest<MarketStatusResponse>("/api/v1/market/status"),
+  getMarketStatus: (exchange = "NSE") =>
+    publicRequest<MarketStatusResponse>(
+      `/api/v1/market/status${buildQueryString({ exchange })}`
+    ),
 
   searchInstruments: (query: string, limit = 20) =>
     publicRequest<InstrumentSearchResponse>(
