@@ -1,23 +1,23 @@
 {
   "symbol": "RELIANCE.NS",
-  "timestamp": "2026-10-04T09:21:09.647588+00:00",
+  "timestamp": "2026-11-16T16:24:57.319890+00:00",
   "overall_health": "ALERT",
   "latest_market_bar": "2026-09-30T18:30:00+00:00",
-  "current_consensus_probability": 0.4677,
+  "current_consensus_probability": 0.4002,
   "current_verdict": "HOLD",
   "freshness": {
     "market_data_bar_time": "2026-09-30T18:30:00+00:00",
-    "market_data_age_days": 3.62,
+    "market_data_age_days": 46.91,
     "model_age_days": {
-      "lstm": 0.18,
-      "arima": 0.18,
-      "random_forest": 0.18,
-      "xgboost": 0.18
+      "lstm": 43.48,
+      "arima": 43.48,
+      "random_forest": 43.48,
+      "xgboost": 43.48
     },
     "freshness_status": "NORMAL",
     "missing_models": [],
     "missing_news_count": 0,
-    "max_allowed_staleness_days": 7
+    "max_allowed_staleness_days": 90
   },
   "calibration": [
     {
@@ -96,14 +96,14 @@
   "probability_distributions": [
     {
       "model_family": "lstm",
-      "mean": 0.47864918032786885,
-      "median": 0.48,
-      "std": 0.005099232438248442,
+      "mean": 0.4861495940959409,
+      "median": 0.4841,
+      "std": 0.005402220896089842,
       "min": 0.4594,
-      "max": 0.48,
-      "p5": 0.4594,
-      "p95": 0.48,
-      "sample_count": 61,
+      "max": 0.4943,
+      "p5": 0.48,
+      "p95": 0.4937,
+      "sample_count": 1355,
       "is_collapsed": false,
       "is_saturated": false,
       "status": "NORMAL",
@@ -111,14 +111,29 @@
     },
     {
       "model_family": "arima",
-      "mean": 0.47777868852459027,
-      "median": 0.4781,
-      "std": 0.0012129242207484195,
-      "min": 0.4732,
-      "max": 0.4781,
-      "p5": 0.4732,
-      "p95": 0.4781,
-      "sample_count": 61,
+      "mean": 0.1752137269372694,
+      "median": 0.0621,
+      "std": 0.21034714867447724,
+      "min": 0.0,
+      "max": 0.5455,
+      "p5": 0.0,
+      "p95": 0.5455,
+      "sample_count": 1355,
+      "is_collapsed": false,
+      "is_saturated": false,
+      "status": "NORMAL",
+      "notes": []
+    },
+    {
+      "model_family": "random_forest",
+      "mean": 0.4674642066420664,
+      "median": 0.4663,
+      "std": 0.0047514623130443245,
+      "min": 0.4298,
+      "max": 0.4732,
+      "p5": 0.4621,
+      "p95": 0.4728,
+      "sample_count": 1355,
       "is_collapsed": true,
       "is_saturated": false,
       "status": "WARNING",
@@ -127,30 +142,15 @@
       ]
     },
     {
-      "model_family": "random_forest",
-      "mean": 0.45998196721311474,
-      "median": 0.4621,
-      "std": 0.00799539843472935,
-      "min": 0.4298,
-      "max": 0.4621,
-      "p5": 0.4298,
-      "p95": 0.4621,
-      "sample_count": 61,
-      "is_collapsed": false,
-      "is_saturated": false,
-      "status": "NORMAL",
-      "notes": []
-    },
-    {
       "model_family": "xgboost",
-      "mean": 0.47400491803278677,
-      "median": 0.4611,
-      "std": 0.048714997274140456,
-      "min": 0.4611,
+      "mean": 0.4651235424354243,
+      "median": 0.4652,
+      "std": 0.011230194505526744,
+      "min": 0.4566,
       "max": 0.6579,
-      "p5": 0.4611,
-      "p95": 0.6579,
-      "sample_count": 61,
+      "p5": 0.4574,
+      "p95": 0.4701,
+      "sample_count": 1355,
       "is_collapsed": false,
       "is_saturated": false,
       "status": "NORMAL",
@@ -158,14 +158,14 @@
     },
     {
       "model_family": "consensus",
-      "mean": 0.47126721311475406,
-      "median": 0.4677,
-      "std": 0.013465934205859963,
-      "min": 0.4677,
+      "mean": 0.42653557195571956,
+      "median": 0.4089,
+      "std": 0.031130090394888024,
+      "min": 0.3971,
       "max": 0.5221,
-      "p5": 0.4677,
-      "p95": 0.5221,
-      "sample_count": 61,
+      "p5": 0.3978,
+      "p95": 0.4849,
+      "sample_count": 1355,
       "is_collapsed": false,
       "is_saturated": false,
       "status": "NORMAL",
@@ -186,17 +186,17 @@
     {
       "model_family": "xgboost",
       "metric_type": "PSI",
-      "statistic": 0.7889,
+      "statistic": 0.0262,
       "p_value": null,
       "threshold": 0.25,
-      "status": "ALERT",
+      "status": "NORMAL",
       "reference_window_desc": "Phase 14 Holdout 4 OOF Folds (2025-10-19 to 2026-09-29, 239 obs)",
       "notes": []
     },
     {
       "model_family": "lstm",
       "metric_type": "KS",
-      "statistic": 0.4728,
+      "statistic": 0.5191,
       "p_value": 0.0,
       "threshold": 0.05,
       "status": "ALERT",
@@ -206,7 +206,7 @@
     {
       "model_family": "arima",
       "metric_type": "KS",
-      "statistic": 0.6067,
+      "statistic": 0.7417,
       "p_value": 0.0,
       "threshold": 0.05,
       "status": "ALERT",
@@ -232,105 +232,103 @@
     },
     {
       "window": 60,
-      "buy_count": 2,
+      "buy_count": 0,
       "sell_count": 0,
-      "hold_count": 58,
+      "hold_count": 60,
       "total_count": 60,
-      "buy_pct": 0.03333333333333333,
+      "buy_pct": 0.0,
       "sell_pct": 0.0,
-      "hold_pct": 0.9666666666666667,
-      "abnormality_flag": false,
-      "status": "NORMAL",
-      "notes": []
+      "hold_pct": 1.0,
+      "abnormality_flag": true,
+      "status": "WARNING",
+      "notes": [
+        "Complete absence of BUY/SELL verdicts over window (100% HOLD)"
+      ]
     },
     {
       "window": 120,
-      "buy_count": 59,
+      "buy_count": 0,
       "sell_count": 0,
-      "hold_count": 61,
+      "hold_count": 120,
       "total_count": 120,
-      "buy_pct": 0.49166666666666664,
+      "buy_pct": 0.0,
       "sell_pct": 0.0,
-      "hold_pct": 0.5083333333333333,
-      "abnormality_flag": false,
-      "status": "NORMAL",
-      "notes": []
+      "hold_pct": 1.0,
+      "abnormality_flag": true,
+      "status": "WARNING",
+      "notes": [
+        "Complete absence of BUY/SELL verdicts over window (100% HOLD)"
+      ]
     }
   ],
   "predictive_performance": [
     {
       "window": 20,
-      "sample_count": 20,
-      "directional_accuracy": 0.35,
-      "buy_precision": 0.65,
+      "sample_count": 6,
+      "directional_accuracy": null,
+      "buy_precision": null,
       "sell_precision": null,
-      "avg_realized_return": -0.00181,
-      "avg_predicted_return": 0.113633,
-      "prediction_error_mae": 137.0973,
-      "prediction_error_rmse": 137.1338,
-      "status": "WARNING",
+      "avg_realized_return": null,
+      "avg_predicted_return": null,
+      "prediction_error_mae": null,
+      "prediction_error_rmse": null,
+      "status": "INSUFFICIENT_DATA",
       "notes": [
-        "Directional accuracy (35.0%) below 45% threshold"
+        "Sample size 6 < required 20"
       ]
     },
     {
       "window": 60,
-      "sample_count": 60,
-      "directional_accuracy": 0.7833,
-      "buy_precision": 0.2167,
+      "sample_count": 6,
+      "directional_accuracy": null,
+      "buy_precision": null,
       "sell_precision": null,
-      "avg_realized_return": -0.009287,
-      "avg_predicted_return": 0.107912,
-      "prediction_error_mae": 139.9725,
-      "prediction_error_rmse": 139.9991,
-      "status": "NORMAL",
-      "notes": []
+      "avg_realized_return": null,
+      "avg_predicted_return": null,
+      "prediction_error_mae": null,
+      "prediction_error_rmse": null,
+      "status": "INSUFFICIENT_DATA",
+      "notes": [
+        "Sample size 6 < required 30"
+      ]
     },
     {
       "window": 120,
-      "sample_count": 120,
-      "directional_accuracy": 0.8917,
-      "buy_precision": 0.1083,
+      "sample_count": 6,
+      "directional_accuracy": null,
+      "buy_precision": null,
       "sell_precision": null,
-      "avg_realized_return": -0.013015,
-      "avg_predicted_return": 0.101789,
-      "prediction_error_mae": 137.8312,
-      "prediction_error_rmse": 137.9639,
-      "status": "NORMAL",
-      "notes": []
+      "avg_realized_return": null,
+      "avg_predicted_return": null,
+      "prediction_error_mae": null,
+      "prediction_error_rmse": null,
+      "status": "INSUFFICIENT_DATA",
+      "notes": [
+        "Sample size 6 < required 60"
+      ]
     }
   ],
   "model_disagreement": {
-    "mean_pairwise_disagreement": 0.019,
-    "max_disagreement": 0.2281,
-    "consensus_distance": 0.0137,
-    "divergence_frequency": 0.0656,
-    "sample_count": 61,
+    "mean_pairwise_disagreement": 0.1645,
+    "max_disagreement": 0.4943,
+    "consensus_distance": 0.1037,
+    "divergence_frequency": 0.6908,
+    "sample_count": 1355,
     "status": "NORMAL"
   },
   "alerts": [
     {
-      "timestamp": "2026-10-04T09:21:09.647588+00:00",
+      "timestamp": "2026-11-16T16:24:57.319890+00:00",
       "symbol": "RELIANCE.NS",
-      "component": "arima",
+      "component": "random_forest",
       "metric_name": "probability_collapse",
-      "metric_value": 0.0012129242207484195,
+      "metric_value": 0.0047514623130443245,
       "threshold": 0.005,
       "severity": "WARNING",
-      "message": "arima probability collapse detected: std=0.00121 is below 0.005"
+      "message": "random_forest probability collapse detected: std=0.00475 is below 0.005"
     },
     {
-      "timestamp": "2026-10-04T09:21:09.647588+00:00",
-      "symbol": "RELIANCE.NS",
-      "component": "xgboost",
-      "metric_name": "drift_psi",
-      "metric_value": 0.7889,
-      "threshold": 0.25,
-      "severity": "ALERT",
-      "message": "XGB PSI drift (0.7889) exceeds ALERT threshold 0.25"
-    },
-    {
-      "timestamp": "2026-10-04T09:21:09.647588+00:00",
+      "timestamp": "2026-11-16T16:24:57.319890+00:00",
       "symbol": "RELIANCE.NS",
       "component": "lstm",
       "metric_name": "drift_ks",
@@ -340,7 +338,7 @@
       "message": "LSTM KS drift detected (p-value=0.0000 < 0.05)"
     },
     {
-      "timestamp": "2026-10-04T09:21:09.647588+00:00",
+      "timestamp": "2026-11-16T16:24:57.319890+00:00",
       "symbol": "RELIANCE.NS",
       "component": "arima",
       "metric_name": "drift_ks",
@@ -350,7 +348,7 @@
       "message": "ARIMA KS drift detected (p-value=0.0000 < 0.05)"
     },
     {
-      "timestamp": "2026-10-04T09:21:09.647588+00:00",
+      "timestamp": "2026-11-16T16:24:57.319890+00:00",
       "symbol": "RELIANCE.NS",
       "component": "decision_distribution",
       "metric_name": "decision_abnormality_w20",
@@ -360,14 +358,24 @@
       "message": "Abnormal decision distribution in rolling window 20: Complete absence of BUY/SELL verdicts over window (100% HOLD)"
     },
     {
-      "timestamp": "2026-10-04T09:21:09.647588+00:00",
+      "timestamp": "2026-11-16T16:24:57.319890+00:00",
       "symbol": "RELIANCE.NS",
-      "component": "predictive_performance",
-      "metric_name": "directional_accuracy_w20",
-      "metric_value": 0.35,
-      "threshold": 0.45,
+      "component": "decision_distribution",
+      "metric_name": "decision_abnormality_w60",
+      "metric_value": "HOLD:100.0%, BUY:0.0%, SELL:0.0%",
+      "threshold": "hold_pct > 0.95 or extreme concentration",
       "severity": "WARNING",
-      "message": "Predictive directional accuracy (35.0%) fell below random walk benchmark in window 20"
+      "message": "Abnormal decision distribution in rolling window 60: Complete absence of BUY/SELL verdicts over window (100% HOLD)"
+    },
+    {
+      "timestamp": "2026-11-16T16:24:57.319890+00:00",
+      "symbol": "RELIANCE.NS",
+      "component": "decision_distribution",
+      "metric_name": "decision_abnormality_w120",
+      "metric_value": "HOLD:100.0%, BUY:0.0%, SELL:0.0%",
+      "threshold": "hold_pct > 0.95 or extreme concentration",
+      "severity": "WARNING",
+      "message": "Abnormal decision distribution in rolling window 120: Complete absence of BUY/SELL verdicts over window (100% HOLD)"
     }
   ]
 }
