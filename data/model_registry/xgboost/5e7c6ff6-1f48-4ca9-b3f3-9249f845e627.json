@@ -1,0 +1,18 @@
+{
+  "artifact_location": "data/models/xgboost/TCS.NS/20261117T184725287972Z.pkl",
+  "family": "xgboost",
+  "id": "5e7c6ff6-1f48-4ca9-b3f3-9249f845e627",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "TCS.NS",
+  "trained_at": "2026-11-17T18:47:29.979696+00:00",
+  "training_data_range_end": "2026-11-16T18:30:00",
+  "training_data_range_start": "2025-10-13T18:30:00",
+  "validation_metrics": {
+    "accuracy": 0.6,
+    "directional_accuracy": 0.6,
+    "majority_baseline_accuracy": 0.6296,
+    "promoted": 1.0
+  },
+  "version_tag": "20261117T184725287972Z"
+}

@@ -3,7 +3,7 @@
   "family": "lstm",
   "id": "24caee5e-07e8-45ea-aec6-4de7a8900d81",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "INFY.NS",
   "trained_at": "2026-10-04T04:57:45.321470+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

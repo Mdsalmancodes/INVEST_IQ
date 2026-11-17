@@ -1,0 +1,16 @@
+{
+  "artifact_location": "data/models/lstm/RELIANCE.NS/20261117T144822490645Z.pt",
+  "family": "lstm",
+  "id": "b571e4c5-f07e-49c0-9875-7596306f8a34",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "RELIANCE.NS",
+  "trained_at": "2026-11-17T14:48:23.143488+00:00",
+  "training_data_range_end": "2026-11-16T18:30:00",
+  "training_data_range_start": "2025-10-13T18:30:00",
+  "validation_metrics": {
+    "mae": 14.546491130386944,
+    "rmse": 24.10297669835138
+  },
+  "version_tag": "20261117T144822490645Z"
+}

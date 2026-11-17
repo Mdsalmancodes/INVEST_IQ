@@ -49,7 +49,8 @@ class TestSentimentAnalysisUseCase:
             )
         )
 
-        # 1 article / target_volume(10) = 0.1 — honestly low confidence,
-        # matching SentimentScore.aggregate()'s documented formula.
-        assert result.aggregate_score.confidence.value == pytest.approx(0.1)
+        # Aggregate confidence reflects genuine mean FinBERT softmax output (not volume/10).
+        expected_mean_softmax = result.per_item_scores[0].confidence.value
+        assert result.aggregate_score.confidence.value == pytest.approx(expected_mean_softmax)
+        assert 0.5 < result.aggregate_score.confidence.value <= 1.0
         assert result.aggregate_score.article_count == 1

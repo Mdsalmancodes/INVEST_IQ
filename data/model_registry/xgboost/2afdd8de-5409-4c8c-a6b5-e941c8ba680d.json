@@ -3,7 +3,7 @@
   "family": "xgboost",
   "id": "2afdd8de-5409-4c8c-a6b5-e941c8ba680d",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "TCS.NS",
   "trained_at": "2026-10-04T04:57:33.922859+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

@@ -25,6 +25,10 @@ class ExplainabilityResponse(BaseModel):
     base_value: float
     method: str
     reasoning: str
+    explained_model: str | None = None
+    shap_base_value: float | None = None
+    output_scale: str | None = None
+    attribution_scope: str | None = None
 
 
 class HorizonPointResponse(BaseModel):
@@ -81,6 +85,15 @@ class RecommendationResponse(BaseModel):
     calibrated_probabilities: dict[str, float] = Field(default_factory=dict)
     advisory_warnings: list[str] = Field(default_factory=list)
     divergence_flag: bool = False
+    exclusion_reasons: dict[str, str] = Field(default_factory=dict)
+    active_price_models: list[str] = Field(default_factory=list)
+    expected_price_models_count: int = 4
+    ensemble_status: str = "full"
+    auxiliary_models: list[str] = Field(default_factory=list)
+    experimental_models: list[str] = Field(default_factory=list)
+    unexpected_exclusions: list[str] = Field(default_factory=list)
+    reference_price: float | None = None
+    risk_metrics: dict[str, Any] = Field(default_factory=dict)
 
 
 # --- Forecast ---
@@ -94,6 +107,11 @@ class ForecastResponse(BaseModel):
     symbol: str
     member_forecasts: list[MemberForecastResponse]
     excluded_models: list[str]
+    reference_price: float | None = None
+    market_data_cutoff: str | None = None
+    daily_volatility: float | None = None
+    interval_methodology: str | None = None
+    prophet_divergence_note: str | None = None
 
 
 # --- Sentiment Analysis ---
@@ -162,6 +180,15 @@ class PredictionRunResponse(BaseModel):
     data_quality: str
     created_at: str
     actual_price: float | None = None
+    reference_price: float | None = None
+    target_session_date: str | None = None
+    forecast_horizon_days: int = 1
+    market_data_cutoff: str | None = None
+    model_versions: dict[str, str] = Field(default_factory=dict)
+    absolute_error: float | None = None
+    percentage_error: float | None = None
+    direction_correct: bool | None = None
+    reconciliation_status: str = "pending"
 
 
 class PredictionHistoryResponse(BaseModel):
@@ -177,8 +204,10 @@ class ModelVersionResponse(BaseModel):
     version_tag: str
     trained_at: str
     status: str
-    
     artifact_location: str
+    training_data_range_start: str | None = None
+    training_data_range_end: str | None = None
+    validation_metrics: dict[str, float] = Field(default_factory=dict)
 
 
 class ModelFamilyStatusResponse(BaseModel):
@@ -191,6 +220,9 @@ class ModelFamilyStatusResponse(BaseModel):
 class ModelStatusResponse(BaseModel):
     families: list[ModelFamilyStatusResponse]
     symbol: str | None = None
+    last_evaluation_at: str | None = None
+    next_scheduled_evaluation: str | None = None
+    auto_training_enabled: bool = True
 
 
 # --- MLOps Lifecycle & Training Jobs ---

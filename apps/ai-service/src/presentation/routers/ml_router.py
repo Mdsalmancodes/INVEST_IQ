@@ -180,12 +180,13 @@ def _raise_domain_exception_as_http(
 
 def _explainability_to_response(
     explainability: ExplainabilityPayload,
+    shap_metadata: dict | None = None,
 ) -> ExplainabilityResponse:
     """
     Convert domain ExplainabilityPayload into
     the presentation/API response DTO.
     """
-
+    meta = shap_metadata or {}
     return ExplainabilityResponse(
         top_contributions=[
             FeatureContributionResponse(
@@ -200,6 +201,10 @@ def _explainability_to_response(
         ),
         method=explainability.method,
         reasoning=explainability.reasoning,
+        explained_model=meta.get("explained_model"),
+        shap_base_value=meta.get("shap_base_value"),
+        output_scale=meta.get("output_scale"),
+        attribution_scope=meta.get("attribution_scope"),
     )
 
 
@@ -252,6 +257,21 @@ def _decision_result_to_response(
         )
     )
 
+    contributing_list = [
+        _enum_value(model)
+        for model in rec.contributing_models
+    ]
+    price_consensus_order = ("xgboost", "random_forest", "lstm", "arima")
+    active_price_models = [
+        m for m in price_consensus_order if m in contributing_list
+    ]
+    auxiliary_models = [m for m in ("finbert",) if m in contributing_list]
+    experimental_models = ["prophet"]
+    unexpected_exclusions = [
+        m for m in price_consensus_order if m not in active_price_models
+    ]
+    ensemble_status = "full" if len(active_price_models) == 4 else "partial"
+
     return RecommendationResponse(
         symbol=rec.symbol,
         verdict=_enum_value(
@@ -269,12 +289,10 @@ def _decision_result_to_response(
         data_quality=_enum_value(
             rec.data_quality
         ),
-        contributing_models=[
-            _enum_value(model)
-            for model in rec.contributing_models
-        ],
+        contributing_models=contributing_list,
         explainability=_explainability_to_response(
-            rec.explainability
+            rec.explainability,
+            shap_metadata=getattr(result, "shap_metadata", None),
         ),
         member_signals=[
             MemberSignalResponse(
@@ -329,6 +347,15 @@ def _decision_result_to_response(
         },
         advisory_warnings=warnings_list,
         divergence_flag=div_flag,
+        exclusion_reasons=getattr(result, "exclusion_reasons", {}),
+        active_price_models=active_price_models,
+        expected_price_models_count=4,
+        ensemble_status=ensemble_status,
+        auxiliary_models=auxiliary_models,
+        experimental_models=experimental_models,
+        unexpected_exclusions=unexpected_exclusions,
+        reference_price=float(rec.explainability.base_value),
+        risk_metrics=getattr(result, "risk_metrics", {}),
     )
 
 
@@ -340,6 +367,15 @@ def _model_version_to_response(
     the public ModelVersionResponse DTO.
     """
 
+    start_dt = getattr(model_version, "training_data_range_start", None)
+    end_dt = getattr(model_version, "training_data_range_end", None)
+    raw_metrics = getattr(model_version, "validation_metrics", None) or {}
+    clean_metrics = {
+        str(k): float(v)
+        for k, v in raw_metrics.items()
+        if isinstance(v, (int, float))
+    }
+
     return ModelVersionResponse(
         id=str(
             model_version.id.value
@@ -350,6 +386,13 @@ def _model_version_to_response(
             model_version.status
         ),
         artifact_location=model_version.artifact_location,
+        training_data_range_start=(
+            start_dt.isoformat() if hasattr(start_dt, "isoformat") else None
+        ),
+        training_data_range_end=(
+            end_dt.isoformat() if hasattr(end_dt, "isoformat") else None
+        ),
+        validation_metrics=clean_metrics,
     )
 
 
@@ -665,6 +708,11 @@ async def get_forecast(
                 _enum_value(model)
                 for model in result.excluded_models
             ],
+            reference_price=getattr(result, "reference_price", None),
+            market_data_cutoff=getattr(result, "market_data_cutoff", None),
+            daily_volatility=getattr(result, "daily_volatility", None),
+            interval_methodology=getattr(result, "interval_methodology", None),
+            prophet_divergence_note=getattr(result, "prophet_divergence_note", None),
         )
 
         print(
@@ -1048,39 +1096,52 @@ async def get_prediction_history(
             limit=20,
         )
 
-        runs = await use_case.execute(
-            query
-        )
+        if hasattr(use_case, "execute_reconciled"):
+            reconciled = await use_case.execute_reconciled(query)
+            items = [
+                PredictionRunResponse(
+                    id=rec.id,
+                    symbol=rec.symbol,
+                    ensemble_price=rec.ensemble_price,
+                    ensemble_confidence=rec.ensemble_confidence,
+                    data_quality=rec.data_quality,
+                    created_at=rec.created_at,
+                    actual_price=rec.actual_price,
+                    reference_price=rec.reference_price,
+                    target_session_date=rec.target_session_date,
+                    forecast_horizon_days=rec.forecast_horizon_days,
+                    market_data_cutoff=rec.market_data_cutoff,
+                    model_versions=rec.model_versions,
+                    absolute_error=rec.absolute_error,
+                    percentage_error=rec.percentage_error,
+                    direction_correct=rec.direction_correct,
+                    reconciliation_status=rec.reconciliation_status,
+                )
+                for rec in reconciled
+            ]
+        else:
+            runs = await use_case.execute(query)
+            items = [
+                PredictionRunResponse(
+                    id=str(run.id.value),
+                    symbol=run.symbol,
+                    ensemble_price=float(run.ensemble_price),
+                    ensemble_confidence=float(run.ensemble_confidence.value),
+                    data_quality=_enum_value(run.data_quality),
+                    created_at=run.created_at.isoformat(),
+                    actual_price=(
+                        float(run.actual_price)
+                        if run.actual_price is not None
+                        else None
+                    ),
+                )
+                for run in runs
+            ]
 
         print(
             "📜 PREDICTION HISTORY RECORDS:",
-            len(runs),
+            len(items),
         )
-
-        items = [
-            PredictionRunResponse(
-                id=str(
-                    run.id.value
-                ),
-                symbol=run.symbol,
-                ensemble_price=float(
-                    run.ensemble_price
-                ),
-                ensemble_confidence=float(
-                    run.ensemble_confidence.value
-                ),
-                data_quality=_enum_value(
-                    run.data_quality
-                ),
-                created_at=run.created_at.isoformat(),
-                actual_price=(
-                    float(run.actual_price)
-                    if run.actual_price is not None
-                    else None
-                ),
-            )
-            for run in runs
-        ]
 
         response = PredictionHistoryResponse(
             symbol=clean_symbol,
@@ -1169,9 +1230,15 @@ async def get_model_status(
             for status in statuses
         ]
 
+        from src.application.ml.lifecycle_service import get_lifecycle_schedule_state
+
+        sched_state = get_lifecycle_schedule_state()
         response = ModelStatusResponse(
             families=families,
             symbol=symbol,
+            last_evaluation_at=sched_state.get("last_evaluation_at"),
+            next_scheduled_evaluation=sched_state.get("next_scheduled_evaluation"),
+            auto_training_enabled=bool(sched_state.get("auto_training_enabled", True)),
         )
 
         return response

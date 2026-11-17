@@ -3,7 +3,7 @@
   "family": "random_forest",
   "id": "797c0232-5c28-45d2-8316-afd9ff271b8f",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "ICICIBANK.NS",
   "trained_at": "2026-10-04T04:58:08.608019+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

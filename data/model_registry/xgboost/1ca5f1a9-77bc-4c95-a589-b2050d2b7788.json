@@ -3,7 +3,7 @@
   "family": "xgboost",
   "id": "1ca5f1a9-77bc-4c95-a589-b2050d2b7788",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "HDFCBANK.NS",
   "trained_at": "2026-10-04T04:57:53.945034+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

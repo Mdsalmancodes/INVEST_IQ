@@ -11,6 +11,7 @@ import email.utils
 import hashlib
 import logging
 import re
+import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -23,6 +24,30 @@ from src.infrastructure.market_data.providers.finnhub_provider import FinnhubPro
 logger = logging.getLogger(__name__)
 
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
+
+COMPANY_NAME_MAP: dict[str, str] = {
+    "RELIANCE.NS": "Reliance Industries",
+    "RELIANCE.BO": "Reliance Industries",
+    "RELIANCE": "Reliance Industries",
+    "TCS.NS": "Tata Consultancy Services",
+    "TCS.BO": "Tata Consultancy Services",
+    "TCS": "Tata Consultancy Services",
+    "INFY.NS": "Infosys",
+    "INFY.BO": "Infosys",
+    "INFY": "Infosys",
+    "HDFCBANK.NS": "HDFC Bank",
+    "HDFCBANK.BO": "HDFC Bank",
+    "HDFCBANK": "HDFC Bank",
+    "ICICIBANK.NS": "ICICI Bank",
+    "ICICIBANK.BO": "ICICI Bank",
+    "ICICIBANK": "ICICI Bank",
+    "AAPL": "Apple",
+    "MSFT": "Microsoft",
+    "GOOGL": "Alphabet Google",
+    "AMZN": "Amazon",
+    "NVDA": "Nvidia",
+    "TSLA": "Tesla",
+}
 
 
 def _clean_text(raw: str) -> str:
@@ -110,9 +135,21 @@ class NewsService:
             url = f"https://finance.yahoo.com/rss/headline?s={clean_symbol}"
             articles = await self._fetch_yahoo_rss(url, limit=limit, default_symbol=clean_symbol)
 
+        # 3. Fallback to Google News RSS
+        if not articles:
+            articles = await self._fetch_google_news_rss(clean_symbol, limit=limit)
+
         result = tuple(self._deduplicate(articles)[:limit])
         self._set_cache(cache_key, result)
         return result
+
+    async def _fetch_google_news_rss(
+        self, symbol: str, limit: int = 15
+    ) -> list[NewsArticle]:
+        company_name = COMPANY_NAME_MAP.get(symbol, symbol.split(".")[0])
+        query = urllib.parse.quote_plus(f"{company_name} stock")
+        url = f"https://news.google.com/rss/search?q={query}&hl=en-IN&gl=IN&ceid=IN:en"
+        return await self._fetch_yahoo_rss(url, limit=limit, default_symbol=symbol)
 
     def _parse_finnhub_article(
         self, item: dict[str, Any], default_symbol: str | None = None

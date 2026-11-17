@@ -935,25 +935,11 @@ class RandomForestModel:
             )
 
         # --------------------------------------------------------------------
-        # UNEXPECTED FEATURES
+        # FEATURE ALIGNMENT & EXTRA FEATURE DROPPING
         # --------------------------------------------------------------------
 
-        unexpected = [
-            column
-            for column in actual
-            if column not in expected
-        ]
-
-        if unexpected:
-            raise ValueError(
-                "Random Forest inference received unexpected "
-                f"feature columns: {unexpected}"
-            )
-
-        # --------------------------------------------------------------------
-        # EXACT TRAINING ORDER
-        # --------------------------------------------------------------------
-
+        # Discard any extra features not in expected schema and align to
+        # exact training order. Missing features are strictly rejected above.
         aligned = features.loc[
             :,
             expected,

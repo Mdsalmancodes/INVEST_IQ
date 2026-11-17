@@ -1,0 +1,18 @@
+{
+  "artifact_location": "data/models/xgboost/INFY.NS/20261117T185300527779Z.pkl",
+  "family": "xgboost",
+  "id": "40339e4e-e664-445c-a794-e83807ace472",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "INFY.NS",
+  "trained_at": "2026-11-17T18:53:06.267177+00:00",
+  "training_data_range_end": "2026-11-16T18:30:00",
+  "training_data_range_start": "2025-10-13T18:30:00",
+  "validation_metrics": {
+    "accuracy": 0.5333333333333333,
+    "directional_accuracy": 0.5333333333333333,
+    "majority_baseline_accuracy": 0.5926,
+    "promoted": 1.0
+  },
+  "version_tag": "20261117T185300527779Z"
+}

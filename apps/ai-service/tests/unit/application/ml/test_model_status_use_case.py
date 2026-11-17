@@ -200,15 +200,23 @@ class TestModelStatusUseCase:
 
         statuses = await use_case.execute()
 
+        trainable_statuses = [s for s in statuses if s.family != "finbert"]
+        finbert_status = next(s for s in statuses if s.family == "finbert")
+
         assert all(
             status.active_version is None
-            for status in statuses
+            for status in trainable_statuses
         )
 
         assert all(
             status.version_count == 0
-            for status in statuses
+            for status in trainable_statuses
         )
+
+        # FinBERT is pretrained NLP and always active without training
+        assert finbert_status.active_version is not None
+        assert finbert_status.active_version.version_tag == "ProsusAI/finbert-pretrained"
+        assert finbert_status.version_count == 1
 
     async def test_reports_the_active_version_when_trained(
         self,

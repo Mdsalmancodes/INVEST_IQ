@@ -263,8 +263,6 @@ class SentimentScore:
                 "Cannot aggregate an empty tuple of SentimentScore"
             )
 
-        target_volume = 10
-
         label_weights = {
             "positive": 1.0,
             "neutral": 0.0,
@@ -279,25 +277,25 @@ class SentimentScore:
 
         net_score = weighted_sum / len(scores)
 
-        if net_score > 0.15:
+        if net_score > 0.05:
             aggregate_label: SentimentLabel = "positive"
 
-        elif net_score < -0.15:
+        elif net_score < -0.05:
             aggregate_label = "negative"
 
         else:
             aggregate_label = "neutral"
 
-        volume_confidence = min(
-            1.0,
-            len(scores) / target_volume,
-        )
+        # Genuine mean FinBERT softmax confidence across analyzed articles
+        mean_softmax_confidence = sum(
+            score.confidence.value for score in scores
+        ) / len(scores)
 
         return cls.create(
             symbol=symbol,
             label=aggregate_label,
             confidence=Confidence(
-                round(volume_confidence, 4)
+                round(max(0.0, min(1.0, mean_softmax_confidence)), 4)
             ),
             article_count=len(scores),
         )

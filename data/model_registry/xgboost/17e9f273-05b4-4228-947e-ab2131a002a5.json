@@ -3,7 +3,7 @@
   "family": "xgboost",
   "id": "17e9f273-05b4-4228-947e-ab2131a002a5",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "RELIANCE.NS",
   "trained_at": "2026-10-04T04:57:21.095305+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

@@ -39,6 +39,23 @@ export interface ExplainabilityResponse {
   base_value: number;
   method: string;
   reasoning: string;
+  explained_model?: string | null;
+  shap_base_value?: number | null;
+  output_scale?: string | null;
+  attribution_scope?: string | null;
+}
+
+export interface RiskMetricsResponse {
+  annualized_volatility_pct: number;
+  max_drawdown_pct: number;
+  var_95_parametric_pct: number;
+  var_95_historical_pct: number;
+  model_disagreement: number;
+  risk_gating_status: "passed" | "caution" | "elevated" | string;
+  calculation_window_bars: number;
+  window_start: string;
+  window_end: string;
+  data_cutoff: string;
 }
 
 export interface HorizonPointResponse {
@@ -82,6 +99,15 @@ export interface RecommendationResponse {
   calibrated_probabilities?: Record<string, number>;
   advisory_warnings?: string[];
   divergence_flag?: boolean;
+  exclusion_reasons?: Record<string, string>;
+  active_price_models?: string[];
+  expected_price_models_count?: number;
+  ensemble_status?: "full" | "partial" | string;
+  auxiliary_models?: string[];
+  experimental_models?: string[];
+  unexpected_exclusions?: string[];
+  reference_price?: number | null;
+  risk_metrics?: RiskMetricsResponse;
 }
 
 export interface PredictPayload {
@@ -94,6 +120,11 @@ export interface ForecastResponse {
   symbol: string;
   member_forecasts: MemberForecastResponse[];
   excluded_models: string[];
+  reference_price?: number | null;
+  market_data_cutoff?: string | null;
+  daily_volatility?: number | null;
+  interval_methodology?: string | null;
+  prophet_divergence_note?: string | null;
 }
 
 export interface SentimentAnalysisPayload {
@@ -147,6 +178,15 @@ export interface PredictionRunResponse {
   data_quality: string;
   created_at: string;
   actual_price: number | null;
+  reference_price?: number | null;
+  target_session_date?: string | null;
+  forecast_horizon_days?: number;
+  market_data_cutoff?: string | null;
+  model_versions?: Record<string, string>;
+  absolute_error?: number | null;
+  percentage_error?: number | null;
+  direction_correct?: boolean | null;
+  reconciliation_status?: "reconciled" | "pending" | "unavailable" | string;
 }
 
 export interface PredictionHistoryResponse {
@@ -161,6 +201,8 @@ export interface ModelVersionResponse {
   status: string;
   validation_metrics: Record<string, number>;
   artifact_location: string;
+  training_data_range_start?: string | null;
+  training_data_range_end?: string | null;
 }
 
 export interface BacktestPoint {
@@ -169,6 +211,17 @@ export interface BacktestPoint {
   benchmark_value: number;
   cash: number;
   position_units: number;
+}
+
+export interface BacktestStrategyComparison {
+  strategy: string;
+  label: string;
+  cumulative_return_pct: number;
+  sharpe_ratio: number;
+  max_drawdown_pct: number;
+  win_rate_pct: number;
+  total_trades: number;
+  deployment_mode: string;
 }
 
 export interface BacktestResponse {
@@ -187,6 +240,18 @@ export interface BacktestResponse {
   losing_trades: number;
   turnover_pct: number;
   equity_curve: BacktestPoint[];
+  strategy_id?: string;
+  strategy_name?: string;
+  deployment_mode?: string;
+  evaluation_start?: string;
+  evaluation_end?: string;
+  evaluation_bars?: number;
+  execution_timing?: string;
+  friction_model?: string;
+  benchmark_max_drawdown_pct?: number;
+  backtest_model_lineage?: string;
+  model_versions?: Record<string, string>;
+  strategy_comparisons?: BacktestStrategyComparison[];
 }
 
 export interface ModelFamilyStatusResponse {
@@ -199,6 +264,9 @@ export interface ModelFamilyStatusResponse {
 export interface ModelStatusResponse {
   families: ModelFamilyStatusResponse[];
   symbol?: string | null;
+  last_evaluation_at?: string | null;
+  next_scheduled_evaluation?: string | null;
+  auto_training_enabled?: boolean;
 }
 
 export interface TrainingJob {

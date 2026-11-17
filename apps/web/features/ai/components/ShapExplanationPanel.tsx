@@ -49,6 +49,18 @@ export function ShapExplanationPanel({
   );
 
   const cleanVerdict = verdict.toUpperCase();
+  const effectiveBaseValue =
+    explainability.shap_base_value !== undefined && explainability.shap_base_value !== null
+      ? explainability.shap_base_value
+      : explainability.base_value;
+  const explainedModelLabel = explainability.explained_model
+    ? `${explainability.explained_model.toUpperCase()} TreeSHAP`
+    : "TreeSHAP Classifier";
+  const outputScaleLabel =
+    explainability.output_scale || "TreeSHAP margin / feature attribution";
+  const scopeNote =
+    explainability.attribution_scope ||
+    "TreeSHAP explains the individual named tree classifier only; it is not an exact additive attribution of the 4-model hybrid ensemble.";
 
   return (
     <div className="rounded-2xl border border-cyan-500/20 bg-[#071824]/90 p-5 sm:p-6 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.7)] flex flex-col justify-between h-full">
@@ -64,7 +76,7 @@ export function ShapExplanationPanel({
                 Why this recommendation?
               </h3>
               <p className="text-[11px] font-mono text-[#91AFC0]">
-                TreeSHAP Feature Attribution & Decision Reasoning
+                {explainedModelLabel} · {outputScaleLabel}
               </p>
             </div>
           </div>
@@ -165,29 +177,40 @@ export function ShapExplanationPanel({
         {showAdvanced && (
           <div className="mt-2 rounded-xl border border-cyan-500/20 bg-[#020B12] p-3 text-[11px] font-mono text-[#91AFC0] space-y-2 animate-in fade-in">
             <div className="flex items-center justify-between">
+              <span>Explained Model:</span>
+              <span className="text-cyan-300 font-bold">{explainedModelLabel}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span>Output Scale:</span>
+              <span className="text-[#F3F8FC]">{outputScaleLabel}</span>
+            </div>
+            <div className="flex items-center justify-between">
               <span>Attribution Method:</span>
               <span className="text-cyan-300">{explainability.method}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span>Expected Baseline Value ($E[f(x)]$):</span>
+              <span>TreeSHAP Expected Base Value E[f(x)]:</span>
               <span className="text-[#F3F8FC] font-bold">
-                {explainability.base_value.toFixed(3)}
+                {effectiveBaseValue.toFixed(3)}
               </span>
             </div>
-            <div className="flex items-center justify-between">
-              <span>Model Output Decomposition:</span>
-              <span className="text-emerald-400">Additive Feature Space</span>
-            </div>
-            <p className="text-[10px] text-[#91AFC0]/80 pt-1 border-t border-cyan-500/10">
-              TreeSHAP calculates exact Shapley values in polynomial time for the tree-based
-              ensemble (XGBoost + Random Forest), explaining deviation from baseline expectation.
+            <p className="text-[10px] text-[#91AFC0]/80 pt-1 border-t border-cyan-500/10 leading-relaxed">
+              {scopeNote}
             </p>
           </div>
         )}
 
-        <div className="mt-2 flex items-center justify-between text-[10px] font-mono text-[#91AFC0]">
-          <span>Method: {explainability.method}</span>
-          <span>Base value: {explainability.base_value.toFixed(3)}</span>
+        <p className="mt-2 text-[10px] font-mono text-amber-300/80 leading-snug">
+          Scope: {scopeNote}
+        </p>
+
+        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-[#91AFC0]">
+          <span>
+            Model: {explainedModelLabel} · Method: {explainability.method}
+          </span>
+          <span>
+            SHAP Base value: {effectiveBaseValue.toFixed(3)} ({outputScaleLabel})
+          </span>
         </div>
       </div>
     </div>

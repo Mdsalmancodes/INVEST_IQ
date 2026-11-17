@@ -130,9 +130,24 @@ export function AiConsensusPanel({ symbol }: AiConsensusPanelProps) {
     };
   });
 
-  const contributingCount = data?.contributing_models?.length ?? 4;
-  const excludedList = data?.excluded_models ?? [];
-  const isPartial = data?.data_quality === "partialEnsemble" || excludedList.length > 0;
+  const contributingSet = new Set(
+    (data?.contributing_models ?? []).map((m) => m.toLowerCase())
+  );
+  const activePriceModels =
+    data?.active_price_models && data.active_price_models.length > 0
+      ? data.active_price_models
+      : consensusFamilies.filter((fam) => contributingSet.has(fam));
+  const expectedPriceCount = data?.expected_price_models_count ?? 4;
+  const activePriceCount = activePriceModels.length;
+  const unexpectedExclusions =
+    data?.unexpected_exclusions ??
+    consensusFamilies.filter((fam) => !activePriceModels.includes(fam));
+  const finbertActive =
+    (data?.auxiliary_models ?? []).includes("finbert") || contributingSet.has("finbert");
+  const isPartial =
+    data?.ensemble_status === "partial" ||
+    activePriceCount < expectedPriceCount ||
+    unexpectedExclusions.length > 0;
 
   return (
     <div
@@ -162,32 +177,52 @@ export function AiConsensusPanel({ symbol }: AiConsensusPanelProps) {
 
         {/* Executive Verdict Metrics Card */}
         <div className="mt-4 rounded-xl border border-cyan-500/20 bg-[#020B12]/80 p-4">
-          <div className="flex items-baseline justify-between mb-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-3">
             <div>
               <span className="text-[10px] font-mono uppercase text-[#91AFC0]">
-                Decision Confidence
+                Upward Probability
               </span>
-              <div className="flex items-baseline gap-2 mt-0.5">
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="text-2xl font-black font-mono text-[#F3F8FC]">
+                  {data?.consensus_probability !== undefined
+                    ? `${(data.consensus_probability * 100).toFixed(1)}%`
+                    : "50.0%"}
+                </span>
+                <span className="text-[10px] font-mono text-cyan-400">
+                  {data?.delta !== undefined
+                    ? `(${data.delta >= 0 ? "+" : ""}${(data.delta * 100).toFixed(1)}%)`
+                    : ""}
+                </span>
+              </div>
+              <p className="text-[9px] font-mono text-[#91AFC0]/70">P(Upward Consensus)</p>
+            </div>
+
+            <div>
+              <span className="text-[10px] font-mono uppercase text-[#91AFC0]">
+                Decision Conviction
+              </span>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
                 <span className="text-2xl font-black font-mono text-[#F3F8FC]">
                   {Math.round((data?.confidence ?? 0.65) * 100)}%
                 </span>
-                <span className="text-xs font-mono text-cyan-400">Calibrated Probability</span>
               </div>
+              <p className="text-[9px] font-mono text-[#91AFC0]/70">Distance from neutral</p>
             </div>
 
-            <div className="text-right">
+            <div className="col-span-2 sm:col-span-1 text-left sm:text-right">
               <span className="text-[10px] font-mono uppercase text-[#91AFC0]">
-                Forecasted Target
+                1D Price Target
               </span>
               <div className="text-lg font-black font-mono text-[#F3F8FC] mt-0.5">
                 {data?.price_forecast
                   ? formatCurrency(data.price_forecast, currency)
                   : "—"}
               </div>
+              <p className="text-[9px] font-mono text-[#91AFC0]/70">Consensus next-day</p>
             </div>
           </div>
 
-          {/* Calibrated Confidence Bar */}
+          {/* Calibrated Probability Bar (0% to 100% with 50% midpoint) */}
           <div className="relative h-2 w-full overflow-hidden rounded-full bg-cyan-950/60 border border-cyan-500/20 mt-2">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
@@ -197,12 +232,16 @@ export function AiConsensusPanel({ symbol }: AiConsensusPanelProps) {
                   ? "bg-[#FF4867] shadow-[0_0_8px_#FF4867]"
                   : "bg-[#FFBF47] shadow-[0_0_8px_#FFBF47]"
               }`}
-              style={{ width: `${Math.round((data?.confidence ?? 0.65) * 100)}%` }}
+              style={{
+                width: `${Math.round((data?.consensus_probability ?? data?.confidence ?? 0.5) * 100)}%`,
+              }}
             />
           </div>
 
           <div className="mt-2.5 flex items-center justify-between text-[10px] font-mono text-[#91AFC0]">
-            <span>Active Models: {contributingCount}/4</span>
+            <span>
+              Active Price Models: {activePriceCount}/{expectedPriceCount}
+            </span>
             {isPartial ? (
               <span className="flex items-center gap-1 text-amber-400">
                 <AlertTriangle className="h-3 w-3" />
@@ -211,7 +250,7 @@ export function AiConsensusPanel({ symbol }: AiConsensusPanelProps) {
             ) : (
               <span className="flex items-center gap-1 text-emerald-400">
                 <ShieldCheck className="h-3 w-3" />
-                <span>Full Ensemble Validated</span>
+                <span>Full Ensemble</span>
               </span>
             )}
           </div>
@@ -283,18 +322,26 @@ export function AiConsensusPanel({ symbol }: AiConsensusPanelProps) {
         </div>
       </div>
 
-      {/* Footer Notes on Excluded / Specialized Models */}
-      <div className="mt-4 border-t border-cyan-500/15 pt-3">
+      {/* Footer Notes on Architectural Roles & Unexpected Exclusions */}
+      <div className="mt-4 border-t border-cyan-500/15 pt-3 space-y-1.5">
+        <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+          <span className="rounded bg-cyan-950/60 px-2 py-0.5 border border-cyan-500/20 text-cyan-300">
+            Auxiliary NLP: FinBERT ({finbertActive ? "Active" : "Standby"})
+          </span>
+          <span className="rounded bg-slate-900/60 px-2 py-0.5 border border-slate-600/30 text-[#91AFC0]">
+            Experimental Forecast: Prophet (Isolated)
+          </span>
+        </div>
         <div className="flex items-start gap-1.5 text-[10px] font-mono text-[#91AFC0]">
           <Info className="h-3.5 w-3.5 text-cyan-400 shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            Prophet and FinBERT are evaluated in dedicated Time-Series Forecasting & NLP Sentiment
-            panels. Weights are strictly verified: XGBoost (35%), RF (30%), LSTM (20%), ARIMA (15%).
+            Directional price consensus strictly counts XGBoost (35%), Random Forest (30%), LSTM (20%),
+            and ARIMA (15%). FinBERT provides auxiliary news sentiment; Prophet runs independently.
           </p>
         </div>
-        {excludedList.length > 0 && (
+        {unexpectedExclusions.length > 0 && (
           <p className="mt-1 text-[10px] font-mono text-amber-400">
-            Excluded from current consensus: {excludedList.join(", ")}
+            Unavailable price models: {unexpectedExclusions.join(", ")}
           </p>
         )}
       </div>

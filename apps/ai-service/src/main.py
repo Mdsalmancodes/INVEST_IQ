@@ -77,6 +77,7 @@ async def lifespan(
 
     # Initialize MLOps background worker and run startup model health audit
     worker = None
+    lifecycle = None
     http_client = None
     try:
         import httpx
@@ -111,9 +112,11 @@ async def lifespan(
             registry=registry_repo,
             queue=queue,
             max_staleness_days=settings.ml_max_model_staleness_days,
+            market_data_repository=market_repo,
+            evaluation_interval_hours=6,
         )
-        # Run startup check in background so server opens port immediately
-        asyncio.create_task(lifecycle.run_startup_audit())
+        # Start periodic scheduled evaluation in background (runs startup check immediately, then every 6h)
+        await lifecycle.start_scheduler()
 
     except Exception as exc:
         logger.error("service.startup | mlops_initialization_error: %s", exc, exc_info=True)
@@ -121,6 +124,8 @@ async def lifespan(
     yield
 
     logger.info("service.shutdown | stopping worker")
+    if lifecycle:
+        await lifecycle.stop_scheduler()
     if worker:
         await worker.stop()
     if http_client:

@@ -1,0 +1,18 @@
+{
+  "artifact_location": "data/models/xgboost/HDFCBANK.NS/20261117T185143740618Z.pkl",
+  "family": "xgboost",
+  "id": "44a6f4b7-4560-40e0-b2b3-d42e5d3d09ac",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "HDFCBANK.NS",
+  "trained_at": "2026-11-17T18:51:45.899119+00:00",
+  "training_data_range_end": "2026-11-16T18:30:00",
+  "training_data_range_start": "2025-10-13T18:30:00",
+  "validation_metrics": {
+    "accuracy": 0.6666666666666666,
+    "directional_accuracy": 0.6666666666666666,
+    "majority_baseline_accuracy": 0.5185,
+    "promoted": 1.0
+  },
+  "version_tag": "20261117T185143740618Z"
+}

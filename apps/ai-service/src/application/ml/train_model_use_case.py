@@ -493,6 +493,85 @@ class TrainModelUseCase:
         )
 
         # --------------------------------------------------------------------
+        # BASELINE & CHAMPION-VS-CHALLENGER VALIDATION GATE
+        # --------------------------------------------------------------------
+
+        close_vals = ohlcv["close"].to_numpy(dtype=float)
+        if len(close_vals) >= 15:
+            val_slice = close_vals[int(len(close_vals) * 0.8) :]
+            if len(val_slice) >= 2:
+                if command.family in ("lstm", "arima", "prophet"):
+                    persistence_rmse = float(
+                        ((val_slice[1:] - val_slice[:-1]) ** 2).mean() ** 0.5
+                    )
+                    validation_metrics["persistence_baseline_rmse"] = round(
+                        persistence_rmse, 4
+                    )
+                elif command.family in ("random_forest", "xgboost"):
+                    up_ratio = float((val_slice[1:] > val_slice[:-1]).mean())
+                    majority_acc = max(up_ratio, 1.0 - up_ratio)
+                    validation_metrics["majority_baseline_accuracy"] = round(
+                        majority_acc, 4
+                    )
+
+        promote_to_active = True
+        try:
+            existing_champion = await (
+                self._model_registry_repository.get_active_for_family_and_symbol(
+                    family=command.family,
+                    symbol=symbol,
+                )
+            )
+            if existing_champion is not None:
+                champ_end = existing_champion.training_data_range_end
+                cand_end = training_end
+                if champ_end.tzinfo is not None:
+                    champ_end = champ_end.replace(tzinfo=None)
+                if cand_end.tzinfo is not None:
+                    cand_end = cand_end.replace(tzinfo=None)
+                days_newer = (cand_end - champ_end).days
+
+                if command.family in ("lstm", "arima", "prophet"):
+                    cand_rmse = validation_metrics.get("rmse")
+                    champ_rmse = existing_champion.validation_metrics.get("rmse")
+                    if (
+                        cand_rmse is not None
+                        and champ_rmse is not None
+                        and champ_rmse > 0
+                        and cand_rmse > champ_rmse * 1.15
+                        and days_newer < 14
+                    ):
+                        promote_to_active = False
+                        print(
+                            f"⚠️ CHALLENGER GATE: Retaining champion (RMSE={champ_rmse:.4f}) "
+                            f"over degraded challenger (RMSE={cand_rmse:.4f})."
+                        )
+                elif command.family in ("random_forest", "xgboost"):
+                    cand_acc = validation_metrics.get("accuracy")
+                    champ_acc = existing_champion.validation_metrics.get("accuracy")
+                    maj_base = validation_metrics.get("majority_baseline_accuracy")
+                    fails_baseline = (
+                        cand_acc is not None
+                        and maj_base is not None
+                        and cand_acc < maj_base
+                    )
+                    degrades_champion = (
+                        cand_acc is not None
+                        and champ_acc is not None
+                        and cand_acc < champ_acc - 0.05
+                    )
+                    if fails_baseline or (degrades_champion and days_newer < 14):
+                        promote_to_active = False
+                        print(
+                            f"⚠️ CHALLENGER GATE: Retaining champion (acc={champ_acc}) "
+                            f"over inferior challenger (acc={cand_acc}, majority_baseline={maj_base})."
+                        )
+        except Exception as gate_exc:
+            print(f"ℹ️ Champion comparison skipped: {gate_exc}")
+
+        validation_metrics["promoted"] = 1.0 if promote_to_active else 0.0
+
+        # --------------------------------------------------------------------
         # CREATE MODEL VERSION
         # --------------------------------------------------------------------
 
@@ -515,6 +594,8 @@ class TrainModelUseCase:
                 ),
             )
         )
+        if not promote_to_active:
+            model_version.status = "candidate"
 
         # --------------------------------------------------------------------
         # REGISTER MODEL VERSION

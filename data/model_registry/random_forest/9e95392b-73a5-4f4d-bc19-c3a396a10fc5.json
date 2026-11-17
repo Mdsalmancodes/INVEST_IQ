@@ -1,0 +1,18 @@
+{
+  "artifact_location": "data/models/random_forest/INFY.NS/20261117T185248918539Z.pkl",
+  "family": "random_forest",
+  "id": "9e95392b-73a5-4f4d-bc19-c3a396a10fc5",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "INFY.NS",
+  "trained_at": "2026-11-17T18:52:57.856559+00:00",
+  "training_data_range_end": "2026-11-16T18:30:00",
+  "training_data_range_start": "2025-10-13T18:30:00",
+  "validation_metrics": {
+    "accuracy": 0.4,
+    "directional_accuracy": 0.4,
+    "majority_baseline_accuracy": 0.5926,
+    "promoted": 1.0
+  },
+  "version_tag": "20261117T185248918539Z"
+}

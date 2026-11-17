@@ -3,7 +3,7 @@
   "family": "random_forest",
   "id": "1482035b-5620-444a-9ab5-bbd00166ffaa",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "HDFCBANK.NS",
   "trained_at": "2026-10-04T04:57:53.679630+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

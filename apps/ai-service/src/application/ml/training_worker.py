@@ -253,3 +253,4 @@ class TrainingWorker:
 
         finally:
             await self._queue.release_lock(symbol, family)
+

@@ -54,7 +54,7 @@ describe("PredictionHistory", () => {
       expect(screen.getByText("$191.50")).toBeInTheDocument();
     });
     expect(screen.getByText("82%")).toBeInTheDocument();
-    expect(screen.getByText("—")).toBeInTheDocument();
+    expect(screen.getAllByText("—").length).toBeGreaterThan(0);
   });
 
   it("shows an error state when the request fails", async () => {

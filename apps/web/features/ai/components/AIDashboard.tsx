@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { useForecast, useRecommendation } from "../hooks/useAi";
+import { useNewsSentiment } from "../../market-data/hooks/useMarketData";
 import { AIHeroSection } from "./AIHeroSection";
 import { StockOverviewKpis } from "./StockOverviewKpis";
 import { AiMarketTerminalChart } from "./AiMarketTerminalChart";
@@ -39,15 +40,16 @@ export interface AIDashboardProps {
 export function AIDashboard({ initialSymbol = "RELIANCE.NS" }: AIDashboardProps) {
   const [activeSymbol, setActiveSymbol] = useState(initialSymbol || "RELIANCE.NS");
 
-  const { data: forecastData } = useForecast(activeSymbol);
-  const { data: recommendationData } = useRecommendation(activeSymbol);
+  const { data: forecastData, isLoading: isForecastLoading } = useForecast(activeSymbol);
+  const { data: recommendationData, isLoading: isRecLoading } = useRecommendation(activeSymbol);
+  const { data: newsSentimentData } = useNewsSentiment(activeSymbol);
 
   const priceDeltaPct =
     recommendationData && recommendationData.price_forecast_7d && recommendationData.price_forecast
       ? ((recommendationData.price_forecast_7d - recommendationData.price_forecast) /
           recommendationData.price_forecast) *
         100
-      : 1.25;
+      : 0;
 
   return (
     <div className="flex flex-col gap-6 w-full text-[#F3F8FC]">
@@ -86,20 +88,11 @@ export function AIDashboard({ initialSymbol = "RELIANCE.NS" }: AIDashboardProps)
               verdict={recommendationData.verdict}
             />
           ) : (
-            <ShapExplanationPanel
-              explainability={{
-                top_contributions: [
-                  { name: "rsi_14", value: 0.32, direction: "positive" },
-                  { name: "macd_histogram", value: 0.24, direction: "positive" },
-                  { name: "close_sma_50_ratio", value: 0.18, direction: "positive" },
-                  { name: "volatility_30d", value: -0.12, direction: "negative" },
-                ],
-                base_value: 0.1,
-                method: "shap_tree_explainer",
-                reasoning: `Technical momentum and moving average spreads for ${activeSymbol} indicate a balanced risk regime with moderate upward continuation probability.`,
-              }}
-              verdict={recommendationData?.verdict ?? "HOLD"}
-            />
+            <div className="flex h-full min-h-[360px] items-center justify-center rounded-2xl border border-cyan-500/20 bg-[#071824]/90 p-6 animate-pulse">
+              <span className="font-mono text-xs text-[#91AFC0]">
+                Computing TreeSHAP feature attributions for {activeSymbol}…
+              </span>
+            </div>
           )}
         </div>
       </section>
@@ -109,7 +102,23 @@ export function AIDashboard({ initialSymbol = "RELIANCE.NS" }: AIDashboardProps)
         <div className="lg:col-span-7 flex flex-col">
           <ForecastChart
             memberForecasts={forecastData?.member_forecasts ?? []}
-            excludedModels={forecastData?.excluded_models ?? []}
+            excludedModels={recommendationData?.excluded_models ?? forecastData?.excluded_models ?? []}
+            exclusionReasons={recommendationData?.exclusion_reasons}
+            referencePrice={
+              forecastData?.reference_price ??
+              recommendationData?.reference_price ??
+              recommendationData?.explainability?.base_value
+            }
+            ensembleForecast={{
+              d1: recommendationData?.price_forecast,
+              d7: recommendationData?.price_forecast_7d,
+              d30: recommendationData?.price_forecast_30d,
+            }}
+            symbol={activeSymbol}
+            isLoading={isForecastLoading || isRecLoading}
+            intervalMethodology={forecastData?.interval_methodology}
+            prophetDivergenceNote={forecastData?.prophet_divergence_note}
+            marketDataCutoff={forecastData?.market_data_cutoff}
           />
         </div>
         <div className="lg:col-span-5 flex flex-col">
@@ -119,7 +128,11 @@ export function AIDashboard({ initialSymbol = "RELIANCE.NS" }: AIDashboardProps)
 
       {/* ROW 6: Quantitative Risk Analysis (Full Width) */}
       <section className="w-full">
-        <RiskAnalysisCard symbol={activeSymbol} />
+        <RiskAnalysisCard
+          symbol={activeSymbol}
+          riskMetrics={recommendationData?.risk_metrics}
+          isLoading={isRecLoading}
+        />
       </section>
 
       {/* ROW 7: Left (6/12) Key AI Synthesized Insights + Right (6/12) Backtest Performance */}
@@ -128,8 +141,12 @@ export function AIDashboard({ initialSymbol = "RELIANCE.NS" }: AIDashboardProps)
           <KeyInsightsCard
             symbol={activeSymbol}
             verdict={recommendationData?.verdict ?? "HOLD"}
-            confidence={recommendationData?.confidence ?? 0.65}
-            sentimentScore={recommendationData?.sentiment_score ?? 0.15}
+            confidence={recommendationData?.confidence ?? 0}
+            sentimentScore={
+              newsSentimentData && newsSentimentData.articles_analyzed_count > 0
+                ? newsSentimentData.sentiment_score
+                : recommendationData?.sentiment_score ?? 0
+            }
             priceForecastDeltaPct={priceDeltaPct}
           />
         </div>

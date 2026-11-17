@@ -20,6 +20,7 @@ vi.mock("lightweight-charts", () => ({
     timeScale: () => ({ fitContent: fitContentMock }),
   })),
   LineSeries: "LineSeries",
+  LineStyle: { Solid: 0, Dotted: 1, Dashed: 2 },
   ColorType: { Solid: "solid" },
 }));
 
@@ -49,20 +50,25 @@ const memberForecasts: MemberForecastResponse[] = [
 describe("ForecastChart", () => {
   it("shows an empty state when there are no member forecasts", () => {
     render(<ForecastChart memberForecasts={[]} />);
-    expect(screen.getByText(/no forecasting models were available/i)).toBeInTheDocument();
+    expect(screen.getByText(/no active forecasting models available/i)).toBeInTheDocument();
   });
 
-  it("adds one line series per model family and feeds it data", () => {
+  it("adds line series for each model family plus 95% confidence bounds and feeds data", () => {
+    addSeriesMock.mockClear();
+    setDataMock.mockClear();
+    fitContentMock.mockClear();
     render(<ForecastChart memberForecasts={memberForecasts} />);
 
-    expect(addSeriesMock).toHaveBeenCalledTimes(2);
-    expect(setDataMock).toHaveBeenCalledTimes(2);
+    // 2 model families (LSTM + ARIMA) + 2 uncertainty bound lines (upper + lower)
+    expect(addSeriesMock).toHaveBeenCalledTimes(4);
+    expect(setDataMock).toHaveBeenCalledTimes(4);
     expect(fitContentMock).toHaveBeenCalled();
   });
 
-  it("renders a legend entry with confidence for each model family", () => {
+  it("renders legend entries and multi-horizon matrix for each model family", () => {
     render(<ForecastChart memberForecasts={memberForecasts} />);
-    expect(screen.getByText(/LSTM \(72%\)/)).toBeInTheDocument();
-    expect(screen.getByText(/ARIMA \(65%\)/)).toBeInTheDocument();
+    expect(screen.getAllByText(/LSTM/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/ARIMA/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Multi-Horizon Price Matrix/i)).toBeInTheDocument();
   });
 });

@@ -1,0 +1,18 @@
+{
+  "artifact_location": "data/models/lstm/ICICIBANK.NS/20261117T185147714234Z.pt",
+  "family": "lstm",
+  "id": "833a1948-b32f-4bba-b6ed-1d2d67a677dd",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "ICICIBANK.NS",
+  "trained_at": "2026-11-17T18:51:52.189840+00:00",
+  "training_data_range_end": "2026-11-16T18:30:00",
+  "training_data_range_start": "2025-10-13T18:30:00",
+  "validation_metrics": {
+    "mae": 15.28560789709508,
+    "persistence_baseline_rmse": 21.3445,
+    "promoted": 1.0,
+    "rmse": 21.14172238504467
+  },
+  "version_tag": "20261117T185147714234Z"
+}

@@ -3,7 +3,7 @@
   "family": "lstm",
   "id": "4f96c934-6227-48f5-8895-ab11b6d76bf6",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "HDFCBANK.NS",
   "trained_at": "2026-10-04T04:57:55.469701+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

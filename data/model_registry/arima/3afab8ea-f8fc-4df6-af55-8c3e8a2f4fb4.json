@@ -3,7 +3,7 @@
   "family": "arima",
   "id": "3afab8ea-f8fc-4df6-af55-8c3e8a2f4fb4",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "TCS.NS",
   "trained_at": "2026-10-04T04:57:34.487256+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

@@ -35,6 +35,24 @@ class FileSystemPredictionRunRepository:
     async def save(self, prediction_run: PredictionRun) -> None:
         self._root.mkdir(parents=True, exist_ok=True)
         path = self._root / f"{prediction_run.symbol}.jsonl"
+
+        # Prevent duplicate operational polling writes within the same trading session
+        if not getattr(prediction_run, "is_test", False) and path.exists():
+            try:
+                lines = [l for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+                if lines:
+                    last_run = json.loads(lines[-1])
+                    if not last_run.get("is_test", False):
+                        last_date = last_run.get("created_at", "")[:10]
+                        curr_date = prediction_run.created_at.isoformat()[:10]
+                        last_price = float(last_run.get("ensemble_price", 0.0))
+                        curr_price = float(prediction_run.ensemble_price)
+                        # If same day and price hasn't materially shifted, skip redundant poll save
+                        if last_date == curr_date and abs(last_price - curr_price) < 0.05:
+                            return
+            except Exception:
+                pass
+
         with path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(_to_json_dict(prediction_run)) + "\n")
 
@@ -50,15 +68,36 @@ class FileSystemPredictionRunRepository:
                     return _from_json_dict(data)
         return None
 
-    async def list_for_symbol(self, symbol: str, limit: int = 20) -> tuple[PredictionRun, ...]:
+    async def list_for_symbol(
+        self, symbol: str, limit: int = 20, include_test: bool = False
+    ) -> tuple[PredictionRun, ...]:
         path = self._root / f"{symbol.upper()}.jsonl"
         if not path.exists():
             return ()
         lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-        # Most-recent-first, matching how a caller displaying "prediction
-        # history" would want the latest run shown first.
-        recent_lines = list(reversed(lines))[:limit]
-        return tuple(_from_json_dict(json.loads(line)) for line in recent_lines)
+        
+        # Deduplicate by calendar date and exclude test runs from operational view
+        results: list[PredictionRun] = []
+        seen_dates: set[str] = set()
+        
+        for line in reversed(lines):
+            try:
+                data = json.loads(line)
+                if data.get("is_test", False) and not include_test:
+                    continue
+                
+                date_str = data.get("created_at", "")[:10]
+                if date_str in seen_dates:
+                    continue
+                
+                seen_dates.add(date_str)
+                results.append(_from_json_dict(data))
+                if len(results) >= limit:
+                    break
+            except Exception:
+                continue
+                
+        return tuple(results)
 
 
 def _to_json_dict(prediction_run: PredictionRun) -> dict[str, Any]:

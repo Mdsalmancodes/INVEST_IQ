@@ -1,0 +1,18 @@
+{
+  "artifact_location": "data/models/lstm/TCS.NS/20261117T184736649188Z.pt",
+  "family": "lstm",
+  "id": "6609003a-a68a-4256-b76d-5f59ce3efbef",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "TCS.NS",
+  "trained_at": "2026-11-17T18:47:38.311793+00:00",
+  "training_data_range_end": "2026-11-16T18:30:00",
+  "training_data_range_start": "2025-10-13T18:30:00",
+  "validation_metrics": {
+    "mae": 29.154951973061987,
+    "persistence_baseline_rmse": 40.8526,
+    "promoted": 1.0,
+    "rmse": 41.112116485231354
+  },
+  "version_tag": "20261117T184736649188Z"
+}

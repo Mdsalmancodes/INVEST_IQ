@@ -3,7 +3,7 @@
   "family": "random_forest",
   "id": "6c53620e-5df0-400c-9a4f-2a5fca6ea923",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "INFY.NS",
   "trained_at": "2026-10-04T04:57:43.667126+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

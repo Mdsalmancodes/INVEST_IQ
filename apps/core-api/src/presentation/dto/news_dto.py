@@ -29,17 +29,24 @@ class ArticleSentimentDto(BaseModel):
     confidence: float
     source: str
     published_at: str
+    url: str | None = None
 
 
 class NewsSentimentResponse(BaseModel):
     symbol: str
     sentiment_score: float  # -1.0 to 1.0 scale
-    verdict: str  # Bullish, Bearish, Neutral
+    verdict: str  # Bullish, Bearish, Neutral, No Coverage
     confidence: float
     articles_analyzed_count: int
     time_period: str
     articles: list[ArticleSentimentDto]
+    evaluated_at: str | None = None
+    aggregation_methodology: str = (
+        "Confidence-weighted signed mean of FinBERT softmax outputs: "
+        "sum(sign(label_i) * p_softmax_i) / N; Confidence = mean(p_softmax_i). "
+        "Thresholds: > +0.05 Bullish, < -0.05 Bearish, otherwise Neutral."
+    )
     sentiment_scale: str = (
         "Scores range from -1.0 (extremely bearish) to +1.0 (extremely bullish). "
-        "Confidence is normalized from 0.0 to 1.0 using the FinBERT financial NLP model."
+        "Confidence reflects the mean FinBERT softmax probability across analyzed articles."
     )

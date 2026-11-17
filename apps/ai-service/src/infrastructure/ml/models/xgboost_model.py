@@ -625,12 +625,6 @@ class XgboostModel:
             if column not in actual
         ]
 
-        unexpected = [
-            column
-            for column in actual
-            if column not in expected
-        ]
-
         if missing:
 
             raise ValueError(
@@ -638,14 +632,8 @@ class XgboostModel:
                 f"feature columns: {missing}"
             )
 
-        if unexpected:
-
-            raise ValueError(
-                "XGBoost inference received unexpected "
-                f"feature columns: {unexpected}"
-            )
-
-        # Always use the exact training feature order.
+        # Discard any extra features not in expected schema and align to
+        # exact training order. Missing features are strictly rejected above.
         aligned = features.loc[
             :,
             expected,

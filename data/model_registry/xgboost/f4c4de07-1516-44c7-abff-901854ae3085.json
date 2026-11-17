@@ -1,0 +1,18 @@
+{
+  "artifact_location": "data/models/xgboost/ICICIBANK.NS/20261117T185202571265Z.pkl",
+  "family": "xgboost",
+  "id": "f4c4de07-1516-44c7-abff-901854ae3085",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "ICICIBANK.NS",
+  "trained_at": "2026-11-17T18:52:04.735602+00:00",
+  "training_data_range_end": "2026-11-16T18:30:00",
+  "training_data_range_start": "2025-10-13T18:30:00",
+  "validation_metrics": {
+    "accuracy": 0.4,
+    "directional_accuracy": 0.4,
+    "majority_baseline_accuracy": 0.5185,
+    "promoted": 1.0
+  },
+  "version_tag": "20261117T185202571265Z"
+}

@@ -1,0 +1,18 @@
+{
+  "artifact_location": "data/models/lstm/INFY.NS/20261117T184741892848Z.pt",
+  "family": "lstm",
+  "id": "78bc38f8-13ef-4634-be1d-898026c45451",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "INFY.NS",
+  "trained_at": "2026-11-17T18:47:42.760821+00:00",
+  "training_data_range_end": "2026-11-16T18:30:00",
+  "training_data_range_start": "2025-10-13T18:30:00",
+  "validation_metrics": {
+    "mae": 17.639542245114328,
+    "persistence_baseline_rmse": 22.372,
+    "promoted": 1.0,
+    "rmse": 22.61388477750649
+  },
+  "version_tag": "20261117T184741892848Z"
+}

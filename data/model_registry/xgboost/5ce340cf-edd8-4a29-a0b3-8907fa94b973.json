@@ -1,0 +1,18 @@
+{
+  "artifact_location": "data/models/xgboost/RELIANCE.NS/20261117T185217323913Z.pkl",
+  "family": "xgboost",
+  "id": "5ce340cf-edd8-4a29-a0b3-8907fa94b973",
+  "rollout_percentage": 100,
+  "status": "archived",
+  "symbol": "RELIANCE.NS",
+  "trained_at": "2026-11-17T18:52:24.784507+00:00",
+  "training_data_range_end": "2026-11-16T18:30:00",
+  "training_data_range_start": "2025-10-13T18:30:00",
+  "validation_metrics": {
+    "accuracy": 0.1875,
+    "directional_accuracy": 0.1875,
+    "majority_baseline_accuracy": 0.5273,
+    "promoted": 1.0
+  },
+  "version_tag": "20261117T185217323913Z"
+}

@@ -3,7 +3,7 @@
   "family": "arima",
   "id": "9cff44de-dade-4e61-942c-5b2fd7099746",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "RELIANCE.NS",
   "trained_at": "2026-10-04T04:57:21.619753+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

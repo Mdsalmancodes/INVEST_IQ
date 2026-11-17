@@ -3,7 +3,7 @@
   "family": "arima",
   "id": "7d95a4d5-1a2c-4321-aedb-c1fde6a9d0d8",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "INFY.NS",
   "trained_at": "2026-10-04T04:57:44.304716+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

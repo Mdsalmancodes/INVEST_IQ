@@ -18,6 +18,8 @@ export interface CurrentPriceResponse {
   daily_change?: string | null;
   daily_change_pct?: string | null;
   currency?: string;
+  timestamp?: string | null;
+  quoted_at?: string | null;
 }
 
 export interface PricePointResponse {
@@ -108,6 +110,7 @@ export interface ArticleSentimentItem {
   confidence: number;
   source: string;
   published_at: string;
+  url?: string | null;
 }
 
 export interface NewsSentimentResponse {
@@ -118,6 +121,8 @@ export interface NewsSentimentResponse {
   articles_analyzed_count: number;
   time_period: string;
   articles: ArticleSentimentItem[];
+  evaluated_at?: string | null;
+  aggregation_methodology?: string;
   sentiment_scale: string;
 }
 

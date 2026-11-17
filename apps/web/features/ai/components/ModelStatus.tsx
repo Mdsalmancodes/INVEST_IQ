@@ -420,7 +420,7 @@ export function ModelStatus({ symbol }: { symbol?: string }) {
   return (
     <div className="flex flex-col gap-3">
       <Card className="flex flex-col gap-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-primary-100 pb-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-primary-100 pb-2">
           <div>
             <h3 className="text-sm font-semibold text-text-primary">Model Status</h3>
             <p className="text-xs text-text-secondary">
@@ -428,54 +428,85 @@ export function ModelStatus({ symbol }: { symbol?: string }) {
               {activeStock ? ` for ${activeStock}` : ""}.
             </p>
           </div>
-          <span className="self-start rounded bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success border border-success/20">
-            Live Production Registry
-          </span>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {data.next_scheduled_evaluation && (
+              <span className="rounded bg-cyan-950/60 px-2 py-0.5 text-[10px] font-mono text-cyan-300 border border-cyan-500/30">
+                Next Auto-Eval:{" "}
+                {new Date(data.next_scheduled_evaluation).toLocaleString("en-IN", {
+                  day: "2-digit",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            )}
+            <span className="rounded bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success border border-success/20">
+              Live Production Registry
+            </span>
+          </div>
         </div>
 
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {data.families.map((family) => (
-            <li
-              key={family.family}
-              className="flex flex-col gap-1 rounded-md border border-primary-100 p-3 text-sm bg-surface/50"
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-medium text-text-primary">
-                  {FAMILY_LABELS[family.family] ?? family.family}
-                </span>
-                <span
-                  className={`text-xs ${
-                    family.active_version ? "text-success" : "text-text-secondary"
-                  }`}
-                >
-                  {family.active_version ? "Active" : "Not trained"}
-                </span>
-              </div>
-              {family.active_version && (
-                <>
-                  <p className="text-xs text-text-secondary font-mono">
-                    Version: {family.active_version.version_tag}
-                  </p>
-                  <p className="text-xs text-text-secondary">
-                    Trained: {new Date(family.active_version.trained_at).toLocaleDateString()}
-                  </p>
-                  {family.active_version.validation_metrics &&
-                    Object.keys(family.active_version.validation_metrics).length > 0 && (
-                      <div className="mt-1 border-t border-primary-100/60 pt-1 text-[11px] font-mono text-text-secondary">
-                        <span className="font-semibold text-text-primary">Metrics: </span>
-                        {Object.entries(family.active_version.validation_metrics)
-                          .slice(0, 3)
-                          .map(([k, v]) => `${k}: ${typeof v === "number" ? v.toFixed(3) : v}`)
-                          .join(", ")}
-                      </div>
+          {data.families.map((family) => {
+            const isFinbert = family.family === "finbert";
+            const cutoffEnd = family.active_version?.training_data_range_end;
+            const cutoffStart = family.active_version?.training_data_range_start;
+            return (
+              <li
+                key={family.family}
+                className="flex flex-col gap-1 rounded-md border border-primary-100 p-3 text-sm bg-surface/50"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-text-primary">
+                    {FAMILY_LABELS[family.family] ?? family.family}
+                  </span>
+                  <span
+                    className={`text-xs ${
+                      family.active_version ? "text-success" : "text-text-secondary"
+                    }`}
+                  >
+                    {isFinbert && family.active_version
+                      ? "Pretrained · Active"
+                      : family.active_version
+                      ? "Active"
+                      : "Not trained"}
+                  </span>
+                </div>
+                {family.active_version && (
+                  <>
+                    <p className="text-xs text-text-secondary font-mono truncate">
+                      Version: {family.active_version.version_tag}
+                    </p>
+                    <p className="text-xs text-text-secondary">
+                      {isFinbert ? "Model Release" : "Trained"}:{" "}
+                      {new Date(family.active_version.trained_at).toLocaleDateString()}
+                    </p>
+                    {cutoffEnd && (
+                      <p className="text-[11px] font-mono text-cyan-400/90">
+                        Data Cutoff:{" "}
+                        {cutoffStart ? `${cutoffStart.slice(0, 10)} → ` : ""}
+                        {cutoffEnd.slice(0, 10)}
+                      </p>
                     )}
-                </>
-              )}
-              <p className="text-xs text-text-secondary mt-auto pt-1">
-                {family.version_count} version(s) total
-              </p>
-            </li>
-          ))}
+                    {family.active_version.validation_metrics &&
+                      Object.keys(family.active_version.validation_metrics).length > 0 && (
+                        <div className="mt-1 border-t border-primary-100/60 pt-1 text-[11px] font-mono text-text-secondary">
+                          <span className="font-semibold text-text-primary">Metrics: </span>
+                          {Object.entries(family.active_version.validation_metrics)
+                            .filter(([k]) => k !== "status" && k !== "promoted")
+                            .slice(0, 4)
+                            .map(([k, v]) => `${k}: ${typeof v === "number" ? v.toFixed(3) : v}`)
+                            .join(", ")}
+                        </div>
+                      )}
+                  </>
+                )}
+                <p className="text-xs text-text-secondary mt-auto pt-1">
+                  {family.version_count} version(s) total
+                </p>
+              </li>
+            );
+          })}
         </ul>
 
         {/* Uncertainty & Operational Limitations Notice */}

@@ -3,7 +3,7 @@
   "family": "lstm",
   "id": "f09d759a-7980-4ee1-bd04-c10c47968e6c",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "RELIANCE.NS",
   "trained_at": "2026-10-04T04:57:26.083547+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

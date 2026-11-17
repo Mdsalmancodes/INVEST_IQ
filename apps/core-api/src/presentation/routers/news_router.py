@@ -9,6 +9,7 @@ Features:
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
@@ -99,6 +100,7 @@ async def get_news_sentiment(
 ) -> NewsSentimentResponse:
     """Analyze sentiment for recent company news using FinBERT."""
     clean_symbol = symbol.strip().upper()
+    now_iso = datetime.now(UTC).isoformat()
     articles = await service.get_company_news(clean_symbol, limit=10)
 
     if not articles:
@@ -108,12 +110,13 @@ async def get_news_sentiment(
             verdict="No Coverage",
             confidence=0.0,
             articles_analyzed_count=0,
-            time_period="Past 7 days",
+            time_period="Recent verified feed",
             articles=[],
+            evaluated_at=now_iso,
         )
 
-    # Build input texts for FinBERT NLP pipeline
-    texts = [f"{a.headline}. {a.summary}".strip() for a in articles]
+    # Use clean headline texts (identical to ai-service DecisionEngine FinBERT input)
+    texts = [a.headline.strip() for a in articles if a.headline.strip()]
 
     try:
         ai_resp = await ai_client.analyze_sentiment({"symbol": clean_symbol, "texts": texts})
@@ -122,42 +125,62 @@ async def get_news_sentiment(
         logger.warning("FinBERT sentiment call failed for %s: %s", clean_symbol, exc)
         body = {}
 
-    aggregate_label = str(body.get("aggregate_label", "neutral")).lower()
-    aggregate_confidence = float(body.get("aggregate_confidence", 0.5))
     per_item_scores = body.get("per_item_scores", [])
+    if not per_item_scores:
+        return NewsSentimentResponse(
+            symbol=clean_symbol,
+            sentiment_score=0.0,
+            verdict="Model Unavailable",
+            confidence=0.0,
+            articles_analyzed_count=0,
+            time_period="Recent verified feed",
+            articles=[],
+            evaluated_at=now_iso,
+        )
 
-    # Map aggregate label & confidence to normalized score (-1.0 to 1.0) and verdict
-    if aggregate_label == "positive":
-        verdict = "Bullish"
-        sentiment_score = round(max(0.1, aggregate_confidence), 2)
-    elif aggregate_label == "negative":
-        verdict = "Bearish"
-        sentiment_score = -round(max(0.1, aggregate_confidence), 2)
-    else:
-        verdict = "Neutral"
-        sentiment_score = 0.0
-
+    label_weights = {"positive": 1.0, "neutral": 0.0, "negative": -1.0}
     article_sentiments: list[ArticleSentimentDto] = []
+    signed_sum = 0.0
+    conf_sum = 0.0
+
     for idx, article in enumerate(articles):
-        item_score = per_item_scores[idx] if idx < len(per_item_scores) else {}
-        sentiment_label = str(item_score.get("label", aggregate_label)).lower()
-        confidence = float(item_score.get("confidence", aggregate_confidence))
+        if idx >= len(per_item_scores):
+            break
+        item_score = per_item_scores[idx]
+        sentiment_label = str(item_score.get("label", "neutral")).lower()
+        item_conf = float(item_score.get("confidence", 0.0))
+        weight = label_weights.get(sentiment_label, 0.0)
+        signed_sum += weight * item_conf
+        conf_sum += item_conf
         article_sentiments.append(
             ArticleSentimentDto(
                 headline=article.headline,
                 sentiment=sentiment_label,
-                confidence=round(confidence, 4),
+                confidence=round(item_conf, 4),
                 source=article.source,
                 published_at=article.published_at.isoformat(),
+                url=article.url,
             )
         )
+
+    n_analyzed = len(article_sentiments)
+    sentiment_score = round(signed_sum / n_analyzed, 4) if n_analyzed > 0 else 0.0
+    mean_softmax_confidence = round(conf_sum / n_analyzed, 4) if n_analyzed > 0 else 0.0
+
+    if sentiment_score > 0.05:
+        verdict = "Bullish"
+    elif sentiment_score < -0.05:
+        verdict = "Bearish"
+    else:
+        verdict = "Neutral"
 
     return NewsSentimentResponse(
         symbol=clean_symbol,
         sentiment_score=sentiment_score,
         verdict=verdict,
-        confidence=round(aggregate_confidence, 4),
-        articles_analyzed_count=len(articles),
-        time_period="Past 7 days",
+        confidence=mean_softmax_confidence,
+        articles_analyzed_count=n_analyzed,
+        time_period="Recent verified feed",
         articles=article_sentiments,
+        evaluated_at=now_iso,
     )

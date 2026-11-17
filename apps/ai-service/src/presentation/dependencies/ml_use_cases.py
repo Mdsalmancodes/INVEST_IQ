@@ -461,16 +461,22 @@ def get_forecast_use_case(
         MarketDataRepositoryPort,
         Depends(get_market_data_repository),
     ],
+    model_loader: Annotated[
+        ModelLoader,
+        Depends(get_model_loader),
+    ],
 ) -> ForecastUseCase:
     """
     Provide the dedicated forecast comparison use case.
 
     ForecastUseCase retrieves real historical market data from core-api
-    and performs its dedicated LSTM / ARIMA / Prophet forecast workflow.
+    and runs inference-only using active registered models via ModelLoader
+    (never retraining models on GET requests / page refreshes).
     """
 
     return ForecastUseCase(
         market_data_repository=market_data_repository,
+        model_loader=model_loader,
     )
 
 
@@ -581,13 +587,18 @@ def get_prediction_history_use_case(
         FileSystemPredictionRunRepository,
         Depends(get_prediction_run_repository),
     ],
+    market_data_repository: Annotated[
+        MarketDataRepositoryPort,
+        Depends(get_market_data_repository),
+    ],
 ) -> PredictionHistoryUseCase:
     """
-    Provide prediction-history operations.
+    Provide prediction-history operations with genuine OHLCV reconciliation.
     """
 
     return PredictionHistoryUseCase(
         prediction_run_repository=prediction_run_repository,
+        market_data_repository=market_data_repository,
     )
 
 

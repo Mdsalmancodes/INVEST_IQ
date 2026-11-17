@@ -30,6 +30,7 @@ vi.mock("lightweight-charts", () => ({
     timeScale: () => ({ fitContent: vi.fn() }),
   })),
   LineSeries: "LineSeries",
+  LineStyle: { Solid: 0, Dotted: 1, Dashed: 2 },
   ColorType: { Solid: "solid" },
 }));
 

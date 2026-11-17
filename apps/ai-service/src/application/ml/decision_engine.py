@@ -226,6 +226,12 @@ class DecisionEngineResult:
 
     divergence_flag: bool = False
 
+    exclusion_reasons: dict[str, str] = field(default_factory=dict)
+
+    shap_metadata: dict[str, Any] = field(default_factory=dict)
+
+    risk_metrics: dict[str, Any] = field(default_factory=dict)
+
 
 # ============================================================================
 # DECISION ENGINE
@@ -521,6 +527,9 @@ class DecisionEngine:
         forecasts: list[Forecast] = []
 
         excluded: list[ModelFamily] = []
+        exclusion_reasons: dict[str, str] = {}
+        rf_shap_result: tuple[list[FeatureContribution], float | None] = ([], None)
+        xgb_shap_result: tuple[list[FeatureContribution], float | None] = ([], None)
 
         contributions: list[
             FeatureContribution
@@ -552,6 +561,7 @@ class DecisionEngine:
             )
 
             excluded.append("lstm")
+            exclusion_reasons["lstm"] = "No active model version loaded"
 
         elif not LstmModel.has_sufficient_history(
             n_rows
@@ -565,6 +575,7 @@ class DecisionEngine:
             )
 
             excluded.append("lstm")
+            exclusion_reasons["lstm"] = f"Insufficient history ({n_rows} rows, requires {LSTM_MIN_DAYS})"
 
         else:
 
@@ -665,6 +676,7 @@ class DecisionEngine:
                 )
 
                 excluded.append("lstm")
+                exclusion_reasons["lstm"] = f"Inference failed ({type(exc).__name__}: {exc})"
 
         # ====================================================================
         # ARIMA
@@ -681,6 +693,7 @@ class DecisionEngine:
             )
 
             excluded.append("arima")
+            exclusion_reasons["arima"] = "No active model version loaded"
 
         elif not ArimaModel.has_sufficient_history(
             n_rows
@@ -694,6 +707,7 @@ class DecisionEngine:
             )
 
             excluded.append("arima")
+            exclusion_reasons["arima"] = f"Insufficient history ({n_rows} rows, requires {ARIMA_MIN_DAYS})"
 
         else:
 
@@ -784,6 +798,7 @@ class DecisionEngine:
                 )
 
                 excluded.append("arima")
+                exclusion_reasons["arima"] = f"Inference failed ({type(exc).__name__}: {exc})"
 
         # ====================================================================
         # TWO-MODEL ENSEMBLE PRICE FORECAST (Phase 7C)
@@ -881,6 +896,7 @@ class DecisionEngine:
             "(Phase 7 robust 2-model ensemble architecture)"
         )
         excluded.append("prophet")
+        exclusion_reasons["prophet"] = "Excluded from directional price consensus by architecture (Phase 7 isolated)"
 
         # ====================================================================
         # RANDOM FOREST
@@ -897,6 +913,7 @@ class DecisionEngine:
             )
 
             excluded.append("random_forest")
+            exclusion_reasons["random_forest"] = "No active model version loaded"
 
         elif not RandomForestModel.has_sufficient_history(
             n_rows
@@ -910,6 +927,7 @@ class DecisionEngine:
             )
 
             excluded.append("random_forest")
+            exclusion_reasons["random_forest"] = f"Insufficient history ({n_rows} rows, requires {RF_MIN_DAYS})"
 
         else:
 
@@ -922,12 +940,18 @@ class DecisionEngine:
                 p_rf_raw: float | None = None
                 p_rf_cal: float | None = None
 
+                rf_features = last_row
+                if hasattr(self._random_forest, "feature_names") and self._random_forest.feature_names:
+                    expected_cols = [c for c in self._random_forest.feature_names if c in last_row.columns]
+                    if len(expected_cols) == len(self._random_forest.feature_names):
+                        rf_features = last_row[expected_cols]
+
                 if hasattr(self._random_forest, "predict_calibrated_movement"):
                     try:
                         cal_res = (
                             self._random_forest
                             .predict_calibrated_movement(
-                                last_row
+                                rf_features
                             )
                         )
                         if (
@@ -946,7 +970,7 @@ class DecisionEngine:
                     probability_array = (
                         self._random_forest
                         .predict_movement(
-                            last_row
+                            rf_features
                         )
                     )
                     if len(probability_array) == 0:
@@ -978,11 +1002,9 @@ class DecisionEngine:
                     )
                 )
 
-                contributions.extend(
-                    _shap_contributions(
-                        self._random_forest,
-                        last_row,
-                    )
+                rf_shap_result = _shap_explain_model(
+                    self._random_forest,
+                    last_row,
                 )
 
                 print(
@@ -1002,6 +1024,7 @@ class DecisionEngine:
                 excluded.append(
                     "random_forest"
                 )
+                exclusion_reasons["random_forest"] = f"Inference failed ({type(exc).__name__}: {exc})"
 
         # ====================================================================
         # XGBOOST
@@ -1018,6 +1041,7 @@ class DecisionEngine:
             )
 
             excluded.append("xgboost")
+            exclusion_reasons["xgboost"] = "No active model version loaded"
 
         elif not XgboostModel.has_sufficient_history(
             n_rows
@@ -1031,6 +1055,7 @@ class DecisionEngine:
             )
 
             excluded.append("xgboost")
+            exclusion_reasons["xgboost"] = f"Insufficient history ({n_rows} rows, requires {XGB_MIN_DAYS})"
 
         else:
 
@@ -1041,12 +1066,18 @@ class DecisionEngine:
                 p_xgb_raw: float | None = None
                 p_xgb_cal: float | None = None
 
+                xgb_features = last_row
+                if hasattr(self._xgboost, "feature_names") and self._xgboost.feature_names:
+                    expected_cols = [c for c in self._xgboost.feature_names if c in last_row.columns]
+                    if len(expected_cols) == len(self._xgboost.feature_names):
+                        xgb_features = last_row[expected_cols]
+
                 if hasattr(self._xgboost, "predict_calibrated_movement"):
                     try:
                         cal_res = (
                             self._xgboost
                             .predict_calibrated_movement(
-                                last_row
+                                xgb_features
                             )
                         )
                         if (
@@ -1068,7 +1099,7 @@ class DecisionEngine:
                     ) = (
                         self._xgboost
                         .predict_buy_sell_probabilities(
-                            last_row
+                            xgb_features
                         )
                     )
                     if (
@@ -1103,11 +1134,9 @@ class DecisionEngine:
                     )
                 )
 
-                contributions.extend(
-                    _shap_contributions(
-                        self._xgboost,
-                        last_row,
-                    )
+                xgb_shap_result = _shap_explain_model(
+                    self._xgboost,
+                    last_row,
                 )
 
                 print(
@@ -1125,6 +1154,7 @@ class DecisionEngine:
                 )
 
                 excluded.append("xgboost")
+                exclusion_reasons["xgboost"] = f"Inference failed ({type(exc).__name__}: {exc})"
 
         # ====================================================================
         # FINBERT
@@ -1143,6 +1173,7 @@ class DecisionEngine:
             )
 
             excluded.append("finbert")
+            exclusion_reasons["finbert"] = "Pretrained FinBERT model not initialized"
 
         elif not news_texts:
 
@@ -1152,6 +1183,7 @@ class DecisionEngine:
             )
 
             excluded.append("finbert")
+            exclusion_reasons["finbert"] = "No recent news coverage available for sentiment scoring"
 
         else:
 
@@ -1262,6 +1294,7 @@ class DecisionEngine:
                 )
 
                 excluded.append("finbert")
+                exclusion_reasons["finbert"] = f"NLP sentiment analysis failed ({type(exc).__name__}: {exc})"
 
         # ====================================================================
         # REMOVE DUPLICATE EXCLUSIONS
@@ -1289,6 +1322,8 @@ class DecisionEngine:
             for model in excluded
             if model not in active_models
         ]
+        for active in active_models:
+            exclusion_reasons.pop(active, None)
 
         # ====================================================================
         # NO MODEL FALLBACK
@@ -1457,23 +1492,63 @@ class DecisionEngine:
         )
 
         # ====================================================================
-        # EXPLAINABILITY
+        # EXPLAINABILITY (Single Named Tree Explainer — Never Mix Scales)
         # ====================================================================
 
-        contributions.sort(
+        if xgb_shap_result[0]:
+            selected_contributions = list(xgb_shap_result[0])
+            explained_model_name = "xgboost"
+            shap_base_val = xgb_shap_result[1]
+            shap_output_scale = "log-odds (XGBoost TreeSHAP margin)"
+        elif rf_shap_result[0]:
+            selected_contributions = list(rf_shap_result[0])
+            explained_model_name = "random_forest"
+            shap_base_val = rf_shap_result[1]
+            shap_output_scale = "class-1 probability (Random Forest TreeSHAP)"
+        else:
+            selected_contributions = list(contributions)
+            explained_model_name = "unavailable"
+            shap_base_val = None
+            shap_output_scale = "unavailable"
+
+        selected_contributions.sort(
             key=lambda contribution: abs(
                 contribution.value
             ),
             reverse=True,
         )
 
+        shap_metadata: dict[str, Any] = {
+            "explained_model": explained_model_name,
+            "shap_base_value": (
+                round(float(shap_base_val), 4)
+                if shap_base_val is not None and math.isfinite(float(shap_base_val))
+                else None
+            ),
+            "output_scale": shap_output_scale,
+            "attribution_scope": (
+                f"TreeSHAP explains the individual {explained_model_name.upper()} tree classifier only "
+                f"({shap_output_scale}). It is not an exact additive attribution of the 4-model hybrid ensemble."
+                if explained_model_name != "unavailable"
+                else "TreeSHAP attribution unavailable for this run."
+            ),
+        }
+
+        risk_metrics = _compute_risk_metrics(
+            ohlcv=ohlcv,
+            calibrated_probabilities=calibrated_probs_dict,
+            symbol=symbol,
+        )
+
         explainability = ExplainabilityPayload(
             top_contributions=tuple(
-                contributions[:8]
+                selected_contributions[:8]
             ),
             base_value=current_price,
             method=(
-                "calibrated_probability_consensus"
+                "shap_tree_explainer"
+                if explained_model_name != "unavailable"
+                else "calibrated_probability_consensus"
             ),
             reasoning=_build_reasoning(
                 verdict=verdict,
@@ -1481,6 +1556,7 @@ class DecisionEngine:
                 excluded=excluded,
                 consensus_probability=consensus_prob,
                 delta=delta,
+                exclusion_reasons=exclusion_reasons,
             ),
         )
 
@@ -1614,6 +1690,9 @@ class DecisionEngine:
             },
             advisory_warnings=tuple(advisory_warnings),
             divergence_flag=divergence_flag,
+            exclusion_reasons=exclusion_reasons,
+            shap_metadata=shap_metadata,
+            risk_metrics=risk_metrics,
         )
 
 
@@ -1865,33 +1944,106 @@ def _clamp_probability(
 # ============================================================================
 
 
-def _shap_contributions(
+def _shap_explain_model(
     model: object,
     feature_row: pd.DataFrame,
-) -> list[FeatureContribution]:
-
+) -> tuple[list[FeatureContribution], float | None]:
+    """Run genuine ShapExplainerService on one named tree model and return (contributions, base_value)."""
     try:
-
-        service = ShapExplainerService(
-            model
+        aligned_row = feature_row
+        expected_names = getattr(model, "feature_names", None) or getattr(
+            model, "_feature_names", None
         )
+        if expected_names:
+            valid_cols = [c for c in expected_names if c in feature_row.columns]
+            if len(valid_cols) == len(expected_names):
+                aligned_row = feature_row[valid_cols]
 
-        payload = service.explain(
-            feature_row
-        )
-
-        return list(
-            payload.top_contributions
-        )
-
+        service = ShapExplainerService(model)
+        payload = service.explain(aligned_row)
+        return list(payload.top_contributions), float(payload.base_value)
     except Exception as exc:
-
         print(
             "⚠️ SHAP unavailable:",
             f"{type(exc).__name__}: {exc}",
         )
+        return [], None
 
-        return []
+
+def _shap_contributions(
+    model: object,
+    feature_row: pd.DataFrame,
+) -> list[FeatureContribution]:
+    contribs, _ = _shap_explain_model(model, feature_row)
+    return contribs
+
+
+def _compute_risk_metrics(
+    *,
+    ohlcv: pd.DataFrame,
+    calibrated_probabilities: dict[str, float],
+    symbol: str,
+) -> dict[str, Any]:
+    """Compute genuine quantitative risk metrics from trailing OHLCV bars and model votes."""
+    closes = pd.to_numeric(ohlcv["close"], errors="coerce").dropna()
+    window = closes.tail(252)
+    n_bars = int(len(window))
+    if n_bars < 5:
+        return {}
+
+    daily_returns = window.pct_change().dropna()
+    daily_std = float(daily_returns.std(ddof=1)) if len(daily_returns) > 1 else 0.0
+    daily_mean = float(daily_returns.mean()) if len(daily_returns) > 0 else 0.0
+
+    ann_vol_pct = round(daily_std * math.sqrt(252) * 100.0, 2)
+    rolling_max = window.cummax()
+    drawdowns = (window - rolling_max) / rolling_max
+    max_dd_pct = round(float(drawdowns.min()) * 100.0, 2) if not drawdowns.empty else 0.0
+
+    # 1-day 95% Parametric VaR (positive loss magnitude in %)
+    var_95_param = round(max(0.0, (1.64485 * daily_std - daily_mean) * 100.0), 2)
+    # 1-day 95% Historical VaR (5th percentile loss magnitude in %)
+    var_95_hist = (
+        round(max(0.0, float(-np.percentile(daily_returns.to_numpy(dtype=float), 5)) * 100.0), 2)
+        if len(daily_returns) >= 5
+        else var_95_param
+    )
+
+    prob_vals = [float(v) for v in calibrated_probabilities.values() if math.isfinite(float(v))]
+    model_disagreement = round(float(np.std(prob_vals)), 4) if len(prob_vals) >= 2 else 0.0
+
+    if ann_vol_pct >= 30.0:
+        gating_status = "elevated"
+    elif ann_vol_pct >= 22.0 or model_disagreement >= 0.18:
+        gating_status = "caution"
+    else:
+        gating_status = "passed"
+
+    idx = window.index
+    def _fmt_date(ts: Any) -> str:
+        try:
+            t = pd.Timestamp(ts)
+            if symbol.upper().endswith((".NS", ".BO")) and t.tzinfo is not None:
+                t = t.tz_convert("Asia/Kolkata")
+            return t.strftime("%Y-%m-%d")
+        except Exception:
+            return str(ts)[:10]
+
+    window_start = _fmt_date(idx[0]) if len(idx) > 0 else ""
+    window_end = _fmt_date(idx[-1]) if len(idx) > 0 else ""
+
+    return {
+        "annualized_volatility_pct": ann_vol_pct,
+        "max_drawdown_pct": max_dd_pct,
+        "var_95_parametric_pct": var_95_param,
+        "var_95_historical_pct": var_95_hist,
+        "model_disagreement": model_disagreement,
+        "risk_gating_status": gating_status,
+        "calculation_window_bars": n_bars,
+        "window_start": window_start,
+        "window_end": window_end,
+        "data_cutoff": window_end,
+    }
 
 
 # ============================================================================
@@ -2077,17 +2229,17 @@ def _determine_data_quality(
     if n_rows < MINIMUM_DECISION_HISTORY_DAYS:
         return "insufficientHistory"
 
-    # All required production model families successfully participated.
-    # Phase 7: Prophet is excluded from the direct short-term signal/forecast path.
-    # The active production voting models are {random_forest, xgboost, lstm, arima, finbert}.
-    production_models = {
+    # All 4 intended directional price consensus models successfully participated.
+    # FinBERT is auxiliary sentiment analysis (not a price model).
+    # Prophet is an independent experimental forecast (Phase 7 isolated).
+    # Intentional architectural exclusions must never trigger Partial Ensemble.
+    price_consensus_models = {
         "random_forest",
         "xgboost",
         "lstm",
         "arima",
-        "finbert",
     }
-    if production_models.issubset(active_models):
+    if price_consensus_models.issubset(active_models):
         return "full"
 
     # At least one model executed, but some models were excluded.
@@ -2109,6 +2261,7 @@ def _build_reasoning(
     excluded: list[ModelFamily],
     consensus_probability: float | None = None,
     delta: float | None = None,
+    exclusion_reasons: dict[str, str] | None = None,
 ) -> str:
 
     if signals:
@@ -2151,10 +2304,19 @@ def _build_reasoning(
         )
 
     if excluded:
-
-        reasoning += (
-            " Excluded model families: "
-            f"{', '.join(excluded)}."
-        )
+        if exclusion_reasons:
+            reasons_parts = [
+                f"{model} ({exclusion_reasons[model]})" if model in exclusion_reasons else model
+                for model in excluded
+            ]
+            reasoning += (
+                " Excluded model families: "
+                f"{', '.join(reasons_parts)}."
+            )
+        else:
+            reasoning += (
+                " Excluded model families: "
+                f"{', '.join(excluded)}."
+            )
 
     return reasoning
