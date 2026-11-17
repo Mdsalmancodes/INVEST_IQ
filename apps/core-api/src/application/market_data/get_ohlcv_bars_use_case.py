@@ -67,7 +67,7 @@ class GetOhlcvBarsUseCase:
         # Case 1: No bars at all exist in the requested range
         if not existing_bars:
             try:
-                raw_bars = await self._provider_router.resolve_bars(symbol, interval, start, end)
+                raw_bars = await self._provider_router.resolve_bars(instrument.symbol, interval, start, end)
                 valid_bars = tuple(
                     bar for bar in raw_bars if self._validation_service.validate_bar(bar).is_valid
                 )
@@ -114,7 +114,7 @@ class GetOhlcvBarsUseCase:
             if missing_start <= end:
                 try:
                     inc_raw = await self._provider_router.resolve_bars(
-                        symbol, interval, missing_start, end
+                        instrument.symbol, interval, missing_start, end
                     )
                     if inc_raw:
                         valid_inc = tuple(
@@ -151,7 +151,7 @@ class GetOhlcvBarsUseCase:
             if start <= earlier_end:
                 try:
                     earlier_raw = await self._provider_router.resolve_bars(
-                        symbol, interval, start, earlier_end
+                        instrument.symbol, interval, start, earlier_end
                     )
                     if earlier_raw:
                         valid_earlier = tuple(

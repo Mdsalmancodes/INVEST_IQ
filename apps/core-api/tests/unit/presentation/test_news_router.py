@@ -110,3 +110,22 @@ async def test_get_news_sentiment(test_app: FastAPI) -> None:
         assert data["articles_analyzed_count"] == 1
         assert len(data["articles"]) == 1
         assert data["articles"][0]["sentiment"] == "positive"
+
+
+@pytest.mark.asyncio
+async def test_get_news_sentiment_no_articles(test_app: FastAPI) -> None:
+    class EmptyNewsService:
+        async def get_company_news(self, symbol: str, limit: int = 15) -> tuple[NewsArticle, ...]:
+            return ()
+
+    test_app.dependency_overrides[get_news_service] = lambda: EmptyNewsService()
+    async with AsyncClient(
+        transport=ASGITransport(app=test_app), base_url="http://test"
+    ) as client:
+        resp = await client.get("/api/v1/news/UNKNOWN/sentiment")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["symbol"] == "UNKNOWN"
+        assert data["verdict"] == "No Coverage"
+        assert data["articles_analyzed_count"] == 0
+        assert data["articles"] == []

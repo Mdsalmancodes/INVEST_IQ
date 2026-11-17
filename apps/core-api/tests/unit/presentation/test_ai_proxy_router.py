@@ -61,8 +61,8 @@ class FakeAiServiceClient:
         self.calls.append(("get_prediction_history", (symbol, limit)))
         return self.response
 
-    async def get_model_status(self) -> AiServiceResponse:
-        self.calls.append(("get_model_status", ()))
+    async def get_model_status(self, symbol: str | None = None) -> AiServiceResponse:
+        self.calls.append(("get_model_status", (symbol,)))
         return self.response
 
     async def get_metrics(self) -> AiServiceResponse:

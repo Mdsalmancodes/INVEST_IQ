@@ -1,13 +1,11 @@
 {
-  "artifact_location": "data/models/random_forest/TCS.NS/20261004T045712829097Z.pkl",
-  "family": "random_forest",
   "id": "87f13a85-59e6-4a9b-b36c-8ab49bd73020",
-  "rollout_percentage": 100,
-  "status": "active",
+  "family": "random_forest",
   "symbol": "TCS.NS",
+  "version_tag": "20261004T045712829097Z",
   "trained_at": "2026-10-04T04:57:33.738711+00:00",
-  "training_data_range_end": "2026-09-30T18:30:00",
   "training_data_range_start": "2024-01-07T18:30:00",
+  "training_data_range_end": "2026-09-30T18:30:00",
   "validation_metrics": {
     "acc": 0.5172413793103449,
     "brier": 0.2489187518734791,
@@ -16,5 +14,7 @@
     "mean_p": 0.485776101750862,
     "std_p": 0.014470681110481639
   },
-  "version_tag": "20261004T045712829097Z"
+  "status": "archived",
+  "artifact_location": "data/models/random_forest/TCS.NS/20261004T045712829097Z.pkl",
+  "rollout_percentage": 100
 }

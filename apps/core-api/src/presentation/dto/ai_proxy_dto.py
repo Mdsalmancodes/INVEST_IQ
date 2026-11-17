@@ -55,3 +55,16 @@ class MonteCarloRequest(BaseModel):
     num_runs: int = Field(..., description="Must be one of 100, 500, 1000, 5000")
     horizon_days: int = Field(default=252, ge=1, le=2520)
     lookback_days: int = Field(default=400, ge=30, le=2000)
+
+
+class EnqueueJobRequest(BaseModel):
+    symbol: str = Field(..., min_length=1, max_length=20)
+    family: str = Field(default="all")
+    lookback_days: int = Field(default=400, ge=30, le=2000)
+
+
+class RollbackRequest(BaseModel):
+    symbol: str = Field(..., min_length=1, max_length=20)
+    family: str = Field(..., min_length=1, max_length=20)
+    target_version_id: str | None = None
+

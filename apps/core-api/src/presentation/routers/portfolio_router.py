@@ -10,7 +10,7 @@ Document 3 §7.5's resource-level ownership enforcement.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Annotated
 
@@ -769,6 +769,7 @@ async def get_portfolio_analytics(
             for h in active_holdings
         ],
         "lookback_days": 400,
+        "cash": float(summary.cash_balance.amount),
     }
 
     try:
@@ -876,6 +877,7 @@ async def get_portfolio_recommendations(
             for h in active_holdings
         ],
         "lookback_days": 400,
+        "cash": float(summary.cash_balance.amount),
     }
 
     try:

@@ -12,6 +12,7 @@ FastAPI's dependency injection is used for application dependencies.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -74,11 +75,57 @@ async def lifespan(
         settings.environment,
     )
 
+    # Initialize MLOps background worker and run startup model health audit
+    worker = None
+    http_client = None
+    try:
+        import httpx
+        from src.application.ml.training_job_queue import TrainingJobQueue
+        from src.application.ml.training_worker import TrainingWorker
+        from src.application.ml.lifecycle_service import ModelLifecycleService
+        from src.infrastructure.http.market_data_repository import HttpMarketDataRepository
+        from src.infrastructure.ml.model_registry.file_system_model_registry_repository import (
+            FileSystemModelRegistryRepository,
+        )
+
+        http_client = httpx.AsyncClient(timeout=30.0)
+        market_repo = HttpMarketDataRepository(
+            base_url=settings.core_api_base_url,
+            client=http_client,
+        )
+        registry_repo = FileSystemModelRegistryRepository(
+            settings.ml_model_registry_storage_path
+        )
+        queue = TrainingJobQueue.get_instance()
+
+        worker = TrainingWorker(
+            queue=queue,
+            market_data_repository=market_repo,
+            model_registry_repository=registry_repo,
+            artifact_storage_root=str(settings.ml_artifact_storage_path),
+        )
+        await worker.start()
+        logger.info("service.startup | ml_training_worker_active")
+
+        lifecycle = ModelLifecycleService(
+            registry=registry_repo,
+            queue=queue,
+            max_staleness_days=settings.ml_max_model_staleness_days,
+        )
+        # Run startup check in background so server opens port immediately
+        asyncio.create_task(lifecycle.run_startup_audit())
+
+    except Exception as exc:
+        logger.error("service.startup | mlops_initialization_error: %s", exc, exc_info=True)
+
     yield
 
-    logger.info(
-        "service.shutdown"
-    )
+    logger.info("service.shutdown | stopping worker")
+    if worker:
+        await worker.stop()
+    if http_client:
+        await http_client.aclose()
+    logger.info("service.shutdown | completed")
 
 
 # ============================================================================

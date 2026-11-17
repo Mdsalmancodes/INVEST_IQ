@@ -191,6 +191,14 @@ def _result_to_response(result: PortfolioIntelligenceResult) -> PortfolioIntelli
             conditional_value_at_risk_95_pct=risk_metrics.conditional_value_at_risk_95_pct,
             expected_shortfall_95_pct=risk_metrics.expected_shortfall_95_pct,
             parametric_var_95_pct=risk_metrics.parametric_var_95_pct,
+            daily_volatility_pct=risk_metrics.daily_volatility_pct,
+            annualized_volatility_pct=risk_metrics.annualized_volatility_pct,
+            monetary_var_95=risk_metrics.monetary_var_95,
+            monetary_cvar_95=risk_metrics.monetary_cvar_95,
+            monetary_parametric_var_95=risk_metrics.monetary_parametric_var_95,
+            cash_weight_pct=risk_metrics.cash_weight_pct,
+            equity_weight_pct=risk_metrics.equity_weight_pct,
+            total_portfolio_value=risk_metrics.total_portfolio_value,
         ),
         ai_predictions=AiPortfolioPredictionsResponse(
             expected_return_pct=ai_predictions.expected_return_pct,
@@ -235,6 +243,7 @@ async def analyze_portfolio(
             holdings=_holdings_from_request(body.holdings),
             lookback_days=body.lookback_days,
             benchmark_symbol=body.benchmark_symbol,
+            cash=body.cash,
         )
     except (MlDomainError, MarketDataUnavailableError) as exc:
         _raise_domain_exception_as_http(exc)

@@ -7,6 +7,8 @@ invariant that every advisory response carries confidence + explainability
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 from src.domain.ml.value_objects import ModelFamily
@@ -183,10 +185,58 @@ class ModelFamilyStatusResponse(BaseModel):
     family: str
     active_version: ModelVersionResponse | None
     version_count: int
+    all_versions: list[ModelVersionResponse] = []
 
 
 class ModelStatusResponse(BaseModel):
     families: list[ModelFamilyStatusResponse]
+    symbol: str | None = None
+
+
+# --- MLOps Lifecycle & Training Jobs ---
+
+
+class EnqueueTrainingJobRequest(BaseModel):
+    symbol: str = Field(..., min_length=1, max_length=20)
+    family: str = Field(default="all")
+    lookback_days: int = Field(default=400, ge=30, le=2000)
+
+
+class TrainingJobResponse(BaseModel):
+    job_id: str
+    symbol: str
+    family: str
+    status: str
+    progress: int
+    message: str
+    created_at: str
+    updated_at: str
+    started_at: str | None = None
+    completed_at: str | None = None
+    triggered_by: str = "manual"
+    lookback_days: int = 400
+    cancelled: bool = False
+    error: str | None = None
+    model_version_id: str | None = None
+    metrics: dict[str, Any] = {}
+
+
+class TrainingJobListResponse(BaseModel):
+    jobs: list[TrainingJobResponse]
+
+
+class WorkerHeartbeatResponse(BaseModel):
+    status: str
+    alive: bool
+    worker_id: str | None = None
+    timestamp: str | None = None
+    message: str | None = None
+
+
+class RollbackModelRequest(BaseModel):
+    symbol: str = Field(..., min_length=1, max_length=20)
+    family: ModelFamily
+    target_version_id: str | None = None
 
 
 # --- Train / Retrain ---

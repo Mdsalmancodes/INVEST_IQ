@@ -90,7 +90,7 @@ class MockAiServiceClient:
     async def get_prediction_history(self, symbol: str, limit: int | None) -> AiServiceResponse:
         return AiServiceResponse(status_code=200, body={"symbol": symbol.upper(), "items": []})
 
-    async def get_model_status(self) -> AiServiceResponse:
+    async def get_model_status(self, symbol: str | None = None) -> AiServiceResponse:
         return AiServiceResponse(status_code=200, body=_MOCK_MODEL_STATUS)
 
     async def get_metrics(self) -> AiServiceResponse:
@@ -124,6 +124,45 @@ class MockAiServiceClient:
         return AiServiceResponse(
             status_code=404,
             body={"detail": "AI_SERVICE_MODE=mock — no model registry is available."},
+        )
+
+    async def promote_model(self, version_id: str) -> AiServiceResponse:
+        return AiServiceResponse(
+            status_code=200,
+            body={"id": version_id, "status": "active"},
+        )
+
+    async def rollback_model(self, payload: dict[str, Any]) -> AiServiceResponse:
+        return AiServiceResponse(
+            status_code=200,
+            body={"status": "active", "symbol": payload.get("symbol", "")},
+        )
+
+    async def enqueue_training_job(self, payload: dict[str, Any]) -> AiServiceResponse:
+        return AiServiceResponse(
+            status_code=202,
+            body={"job_id": "mock-job-123", "status": "queued", **payload},
+        )
+
+    async def list_training_jobs(self, symbol: str | None = None, limit: int = 50) -> AiServiceResponse:
+        return AiServiceResponse(status_code=200, body=[])
+
+    async def get_training_job(self, job_id: str) -> AiServiceResponse:
+        return AiServiceResponse(
+            status_code=200,
+            body={"job_id": job_id, "status": "completed", "progress": 100},
+        )
+
+    async def cancel_training_job(self, job_id: str) -> AiServiceResponse:
+        return AiServiceResponse(
+            status_code=200,
+            body={"job_id": job_id, "status": "cancelled", "cancelled": True},
+        )
+
+    async def get_worker_status(self) -> AiServiceResponse:
+        return AiServiceResponse(
+            status_code=200,
+            body={"status": "healthy", "alive": True, "worker_id": "mock-worker"},
         )
 
     # --- Phase 10 (AI Portfolio Intelligence) ---

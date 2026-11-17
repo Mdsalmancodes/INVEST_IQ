@@ -1069,6 +1069,84 @@ class FileSystemModelRegistryRepository:
         return repaired_count
 
     # ======================================================================
+    # LIST FOR SYMBOL AND FAMILY
+    # ======================================================================
+
+    async def list_for_symbol_and_family(
+        self,
+        symbol: str,
+        family: ModelFamily,
+    ) -> tuple[ModelVersion, ...]:
+        """Return all registered model versions for a specific symbol and family."""
+        normalized_symbol = self._normalize_symbol(symbol)
+        all_versions = await self.list_for_family(family)
+        return tuple(
+            v for v in all_versions
+            if self._normalize_symbol(v.symbol) == normalized_symbol
+        )
+
+    # ======================================================================
+    # PROMOTE MODEL (CHAMPION-CHALLENGER)
+    # ======================================================================
+
+    async def promote(
+        self,
+        model_version_id: ModelVersionId | str,
+    ) -> ModelVersion:
+        """Promote a candidate/archived model version to the active champion."""
+        version_id = (
+            model_version_id
+            if isinstance(model_version_id, ModelVersionId)
+            else ModelVersionId.from_string(str(model_version_id))
+        )
+        model_version = await self.get_by_id(version_id)
+        if not model_version:
+            raise ValueError(f"ModelVersion '{version_id}' not found in registry.")
+
+        # Archive any currently active model for this family + symbol
+        await self._archive_other_active_versions(
+            family=model_version.family,
+            symbol=model_version.symbol,
+            keep_model_version_id=str(model_version.id),
+        )
+
+        model_version.status = self.ACTIVE_STATUS
+        await self.save(model_version)
+        return model_version
+
+    # ======================================================================
+    # ROLLBACK MODEL
+    # ======================================================================
+
+    async def rollback(
+        self,
+        symbol: str,
+        family: ModelFamily,
+        target_version_id: ModelVersionId | str | None = None,
+    ) -> ModelVersion:
+        """Roll back active model to target version, or the most recent prior version."""
+        if target_version_id:
+            return await self.promote(target_version_id)
+
+        normalized_symbol = self._normalize_symbol(symbol)
+        all_versions = await self.list_for_family(family)
+        candidates = [
+            v for v in all_versions
+            if self._normalize_symbol(v.symbol) == normalized_symbol
+            and self._normalize_status(v.status) != self.ACTIVE_STATUS
+        ]
+
+        if not candidates:
+            raise ValueError(
+                f"No previous versions found for {symbol} ({family}) to rollback to."
+            )
+
+        candidates.sort(key=lambda v: v.trained_at, reverse=True)
+        newest_previous = candidates[0]
+        return await self.promote(newest_previous.id)
+
+
+    # ======================================================================
     # DELETE
     # ======================================================================
 

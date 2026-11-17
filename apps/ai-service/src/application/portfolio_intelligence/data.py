@@ -74,10 +74,12 @@ class PortfolioReturnsData:
     """The shared intermediate result every Phase 10 quantitative use
     case builds on: per-holding daily return series (for correlation/
     Sharpe/Sortino/optimization) plus each holding's portfolio weight
-    (current market value / total current market value)."""
+    (current market value / total portfolio value)."""
 
     holdings: tuple[HoldingReturns, ...]
     total_market_value: float
+    cash: float = 0.0
+    total_portfolio_value: float = 0.0
 
 
 async def fetch_holdings_returns(
@@ -85,29 +87,16 @@ async def fetch_holdings_returns(
     holdings: list[PortfolioHoldingInput],
     lookback_days: int = 400,
     bars_out: dict[str, tuple[OhlcvBar, ...]] | None = None,
+    cash: float = 0.0,
 ) -> PortfolioReturnsData:
     """Fetches OHLCV history for every holding via the EXISTING
     MarketDataRepository Protocol and computes each symbol's daily
-    percentage-return series from adjusted_close. A holding whose
-    market data cannot be fetched, or has fewer than 2 bars (not enough
-    to compute even a single return), is silently excluded from the
-    result — every Phase 10 use case built on this helper must therefore
-    treat a partial holdings set as the normal case, not an error,
-    mirroring `PortfolioCalculationService`'s own established
-    "holdings_missing_price" pattern (Phase 3, core-api) for the exact
-    same underlying reason: one holding's data gap must never corrupt
-    every other holding's own well-formed calculation.
-
-    `bars_out`, if supplied, is populated (keyed by uppercased symbol)
-    with the RAW OhlcvBar tuples fetched for each holding — added so
-    PortfolioIntelligenceUseCase can obtain the same raw bars
-    AiPortfolioEngineService.compute() needs (a full OHLCV history, not
-    just the derived daily-return Series this function returns) from
-    this SAME fetch, rather than fetching every holding's history twice.
-    Optional and defaulted to None so every existing caller (this
-    function's original signature) is unaffected.
+    percentage-return series from adjusted_close. Dilutes equity weights
+    by total portfolio value (holdings + cash) so cash exposure with 0% return
+    is correctly accounted for.
     """
-    total_market_value = sum(h.market_value for h in holdings)
+    total_equity_value = sum(h.market_value for h in holdings)
+    total_portfolio_value = total_equity_value + max(0.0, cash)
     end = date.today()
     start = end - timedelta(days=lookback_days)
 
@@ -126,7 +115,7 @@ async def fetch_holdings_returns(
         daily_returns = closes.pct_change().dropna()
         if daily_returns.empty:
             continue
-        weight = holding.market_value / total_market_value if total_market_value > 0 else 0.0
+        weight = (holding.market_value / total_portfolio_value) if total_portfolio_value > 0 else 0.0
         symbol = holding.symbol.upper()
         results.append(
             HoldingReturns(
@@ -139,7 +128,12 @@ async def fetch_holdings_returns(
         if bars_out is not None:
             bars_out[symbol] = bars
 
-    return PortfolioReturnsData(holdings=tuple(results), total_market_value=total_market_value)
+    return PortfolioReturnsData(
+        holdings=tuple(results),
+        total_market_value=total_equity_value,
+        cash=max(0.0, cash),
+        total_portfolio_value=total_portfolio_value,
+    )
 
 
 async def fetch_benchmark_returns(

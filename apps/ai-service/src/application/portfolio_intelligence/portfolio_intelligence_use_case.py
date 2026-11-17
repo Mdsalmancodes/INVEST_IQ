@@ -233,6 +233,7 @@ class PortfolioIntelligenceUseCase:
         holdings: list[PortfolioHoldingInput],
         lookback_days: int = 400,
         benchmark_symbol: str | None = None,
+        cash: float = 0.0,
     ) -> PortfolioIntelligenceResult:
         """
         Execute the complete Phase 10 portfolio-intelligence pipeline.
@@ -271,6 +272,7 @@ class PortfolioIntelligenceUseCase:
             holdings,
             lookback_days,
             bars_out=bars_by_symbol,
+            cash=cash,
         )
 
         # ------------------------------------------------------------------

@@ -32,10 +32,12 @@ from src.presentation.dependencies.ai_proxy_use_cases import get_ai_service_clie
 from src.presentation.dependencies.auth import CurrentUser, get_current_user
 from src.presentation.dependencies.rbac import require_role
 from src.presentation.dto.ai_proxy_dto import (
+    EnqueueJobRequest,
     MonteCarloRequest,
     PortfolioIntelligenceRequest,
     PortfolioRecommendationRequest,
     PredictRequest,
+    RollbackRequest,
     SentimentAnalysisRequest,
     TrainModelRequest,
 )
@@ -181,11 +183,12 @@ async def get_model_status(
     response: Response,
     current_user: Annotated[CurrentUser, Depends(require_role(_ADMIN_ROLES))],
     client: Annotated[AiServiceClient, Depends(get_ai_service_client)],
+    symbol: Annotated[str | None, Query()] = None,
 ) -> dict[str, object]:
     """Admin-only per the founder's explicit 'View Model Registry'
     requirement — a Basic/Premium user has no legitimate need to see
     which model versions are trained/active."""
-    result = await client.get_model_status()
+    result = await client.get_model_status(symbol=symbol)
     return _forward(response, result)
 
 
@@ -241,4 +244,111 @@ async def delete_model(
         resource_id=model_version_id,
         metadata={"status_code": result.status_code},
     )
+    return _forward(response, result)
+
+
+@router.post("/models/{model_version_id}/promote")
+async def promote_model(
+    model_version_id: str,
+    response: Response,
+    current_user: Annotated[CurrentUser, Depends(require_role(_ADMIN_ROLES))],
+    client: Annotated[AiServiceClient, Depends(get_ai_service_client)],
+    audit_logger: Annotated[AuditLogger, Depends(get_audit_logger)],
+) -> dict[str, object]:
+    result = await client.promote_model(model_version_id)
+    await audit_logger.record(
+        action="ai.model.promote",
+        user_id=current_user.user_id,
+        resource_type="model_version",
+        resource_id=model_version_id,
+        metadata={"status_code": result.status_code},
+    )
+    return _forward(response, result)
+
+
+@router.post("/models/rollback")
+async def rollback_model(
+    body: RollbackRequest,
+    response: Response,
+    current_user: Annotated[CurrentUser, Depends(require_role(_ADMIN_ROLES))],
+    client: Annotated[AiServiceClient, Depends(get_ai_service_client)],
+    audit_logger: Annotated[AuditLogger, Depends(get_audit_logger)],
+) -> dict[str, object]:
+    result = await client.rollback_model(body.model_dump())
+    await audit_logger.record(
+        action="ai.model.rollback",
+        user_id=current_user.user_id,
+        resource_type="model_version",
+        metadata={"body": body.model_dump(), "status_code": result.status_code},
+    )
+    return _forward(response, result)
+
+
+@router.post("/jobs")
+async def enqueue_training_job(
+    body: EnqueueJobRequest,
+    response: Response,
+    current_user: Annotated[CurrentUser, Depends(require_role(_ADMIN_ROLES))],
+    client: Annotated[AiServiceClient, Depends(get_ai_service_client)],
+    audit_logger: Annotated[AuditLogger, Depends(get_audit_logger)],
+) -> dict[str, object]:
+    result = await client.enqueue_training_job(body.model_dump())
+    await audit_logger.record(
+        action="ai.job.enqueue",
+        user_id=current_user.user_id,
+        resource_type="training_job",
+        metadata={"body": body.model_dump(), "status_code": result.status_code},
+    )
+    return _forward(response, result)
+
+
+@router.get("/jobs")
+async def list_training_jobs(
+    response: Response,
+    current_user: Annotated[CurrentUser, Depends(require_role(_ADMIN_ROLES))],
+    client: Annotated[AiServiceClient, Depends(get_ai_service_client)],
+    symbol: Annotated[str | None, Query()] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> dict[str, object]:
+    result = await client.list_training_jobs(symbol=symbol, limit=limit)
+    return _forward(response, result)
+
+
+@router.get("/jobs/{job_id}")
+async def get_training_job(
+    job_id: str,
+    response: Response,
+    current_user: Annotated[CurrentUser, Depends(require_role(_ADMIN_ROLES))],
+    client: Annotated[AiServiceClient, Depends(get_ai_service_client)],
+) -> dict[str, object]:
+    result = await client.get_training_job(job_id)
+    return _forward(response, result)
+
+
+@router.post("/jobs/{job_id}/cancel")
+async def cancel_training_job(
+    job_id: str,
+    response: Response,
+    current_user: Annotated[CurrentUser, Depends(require_role(_ADMIN_ROLES))],
+    client: Annotated[AiServiceClient, Depends(get_ai_service_client)],
+    audit_logger: Annotated[AuditLogger, Depends(get_audit_logger)],
+) -> dict[str, object]:
+    result = await client.cancel_training_job(job_id)
+    await audit_logger.record(
+        action="ai.job.cancel",
+        user_id=current_user.user_id,
+        resource_type="training_job",
+        resource_id=job_id,
+        metadata={"status_code": result.status_code},
+    )
+    return _forward(response, result)
+
+
+@router.get("/worker/status")
+async def get_worker_status(
+    response: Response,
+    current_user: Annotated[CurrentUser, Depends(require_role(_ADMIN_ROLES))],
+    client: Annotated[AiServiceClient, Depends(get_ai_service_client)],
+) -> dict[str, object]:
+    result = await client.get_worker_status()
     return _forward(response, result)

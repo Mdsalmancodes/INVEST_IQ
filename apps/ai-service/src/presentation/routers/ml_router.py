@@ -79,6 +79,7 @@ from src.infrastructure.http.market_data_repository import (
 from src.presentation.dependencies.ml_use_cases import (
     get_delete_model_use_case,
     get_forecast_use_case,
+    get_model_registry_repository,
     get_model_status_use_case,
     get_portfolio_recommendation_use_case,
     get_predict_use_case,
@@ -88,11 +89,15 @@ from src.presentation.dependencies.ml_use_cases import (
     get_train_model_use_case,
 )
 
+from src.application.ml.training_job_queue import TrainingJobQueue
+from src.domain.ml.repositories import ModelRegistryRepository
+
 # ============================================================================
 # DTOs
 # ============================================================================
 
 from src.presentation.dto.ml_dto import (
+    EnqueueTrainingJobRequest,
     ExplainabilityResponse,
     FeatureContributionResponse,
     ForecastResponse,
@@ -109,11 +114,15 @@ from src.presentation.dto.ml_dto import (
     PredictionHistoryResponse,
     PredictionRunResponse,
     RecommendationResponse,
+    RollbackModelRequest,
     SentimentAnalysisRequest,
     SentimentAnalysisResponse,
     SentimentItemResponse,
+    TrainingJobListResponse,
+    TrainingJobResponse,
     TrainModelRequest,
     TrainModelResponse,
+    WorkerHeartbeatResponse,
 )
 
 # ============================================================================
@@ -1128,17 +1137,14 @@ async def get_model_status(
         ModelStatusUseCase,
         Depends(get_model_status_use_case),
     ],
+    symbol: Annotated[
+        str | None,
+        Query(description="Filter model status by stock symbol"),
+    ] = None,
 ) -> ModelStatusResponse:
 
     try:
-        print(
-            "=============================================================="
-        )
-        print(
-            "📊 MODEL STATUS REQUEST"
-        )
-
-        statuses = await use_case.execute()
+        statuses = await use_case.execute(symbol=symbol)
 
         families = [
             ModelFamilyStatusResponse(
@@ -1155,21 +1161,17 @@ async def get_model_status(
                 version_count=int(
                     status.version_count
                 ),
+                all_versions=[
+                    _model_version_to_response(v)
+                    for v in getattr(status, "all_versions", ())
+                ],
             )
             for status in statuses
         ]
 
         response = ModelStatusResponse(
             families=families,
-        )
-
-        print(
-            "📊 MODEL STATUS RESPONSE:",
-            response,
-        )
-
-        print(
-            "=============================================================="
+            symbol=symbol,
         )
 
         return response
@@ -1446,6 +1448,161 @@ async def delete_model(
     except MlDomainError as exc:
         _raise_domain_exception_as_http(exc)
         raise
+
+
+# ============================================================================
+# CHAMPION-CHALLENGER REGISTRY (PROMOTE & ROLLBACK)
+# ============================================================================
+
+
+@router.post(
+    "/models/{version_id}/promote",
+    response_model=ModelVersionResponse,
+)
+async def promote_model_version(
+    version_id: str,
+    registry: Annotated[
+        ModelRegistryRepository,
+        Depends(get_model_registry_repository),
+    ],
+) -> ModelVersionResponse:
+    """Promote a candidate or archived model version to active champion."""
+    try:
+        promoted = await registry.promote(version_id)
+        return _model_version_to_response(promoted)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Promotion failed: {exc}",
+        )
+
+
+@router.post(
+    "/models/rollback",
+    response_model=ModelVersionResponse,
+)
+async def rollback_model_version(
+    body: RollbackModelRequest,
+    registry: Annotated[
+        ModelRegistryRepository,
+        Depends(get_model_registry_repository),
+    ],
+) -> ModelVersionResponse:
+    """Rollback active model for symbol and family to previous version."""
+    try:
+        rolled_back = await registry.rollback(
+            symbol=body.symbol,
+            family=body.family,
+            target_version_id=body.target_version_id,
+        )
+        return _model_version_to_response(rolled_back)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Rollback failed: {exc}",
+        )
+
+
+# ============================================================================
+# MLOps BACKGROUND TRAINING JOB QUEUE
+# ============================================================================
+
+
+@router.post(
+    "/jobs",
+    response_model=TrainingJobResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def enqueue_training_job(
+    body: EnqueueTrainingJobRequest,
+) -> TrainingJobResponse:
+    """Enqueue a background model training job."""
+    queue = TrainingJobQueue.get_instance()
+    job = await queue.enqueue_job(
+        symbol=body.symbol,
+        family=body.family,
+        triggered_by="admin_center",
+        lookback_days=body.lookback_days,
+    )
+    return TrainingJobResponse(**job)
+
+
+@router.get(
+    "/jobs",
+    response_model=TrainingJobListResponse,
+)
+async def list_training_jobs(
+    symbol: Annotated[
+        str | None,
+        Query(description="Filter jobs by stock symbol"),
+    ] = None,
+    limit: Annotated[
+        int,
+        Query(ge=1, le=200, description="Max jobs to return"),
+    ] = 50,
+) -> TrainingJobListResponse:
+    """List recent training jobs ordered by creation timestamp."""
+    queue = TrainingJobQueue.get_instance()
+    jobs = await queue.list_jobs(symbol=symbol, limit=limit)
+    return TrainingJobListResponse(jobs=[TrainingJobResponse(**j) for j in jobs])
+
+
+@router.get(
+    "/jobs/{job_id}",
+    response_model=TrainingJobResponse,
+)
+async def get_training_job(
+    job_id: str,
+) -> TrainingJobResponse:
+    """Fetch real-time training job status, progress, and metrics."""
+    queue = TrainingJobQueue.get_instance()
+    job = await queue.get_job(job_id)
+    if not job:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Job {job_id} not found",
+        )
+    return TrainingJobResponse(**job)
+
+
+@router.post(
+    "/jobs/{job_id}/cancel",
+    response_model=TrainingJobResponse,
+)
+async def cancel_training_job(
+    job_id: str,
+) -> TrainingJobResponse:
+    """Cancel an active or queued background training job."""
+    queue = TrainingJobQueue.get_instance()
+    try:
+        updated = await queue.cancel_job(job_id)
+        return TrainingJobResponse(**updated)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        )
+
+
+@router.get(
+    "/worker/status",
+    response_model=WorkerHeartbeatResponse,
+)
+async def get_worker_status() -> WorkerHeartbeatResponse:
+    """Return worker heartbeat status and liveness badge."""
+    queue = TrainingJobQueue.get_instance()
+    hb = await queue.get_heartbeat()
+    return WorkerHeartbeatResponse(**hb)
 
 
 # ============================================================================

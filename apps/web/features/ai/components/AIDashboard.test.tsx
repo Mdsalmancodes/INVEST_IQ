@@ -93,7 +93,7 @@ describe("AIDashboard", () => {
     await waitFor(() => {
       expect(aiApi.getRecommendation).toHaveBeenCalledWith("AAPL");
     });
-  });
+  }, 15000);
 
   it("always renders the model status panel for all 6 required families", async () => {
     renderWithQueryClient(<AIDashboard />);

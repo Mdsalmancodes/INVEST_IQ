@@ -3,7 +3,7 @@
   "family": "random_forest",
   "id": "d544eda2-7ccb-46c9-993a-00fbab1c9682",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "RELIANCE.NS",
   "trained_at": "2026-10-04T04:57:20.749658+00:00",
   "training_data_range_end": "2026-09-30T18:30:00",

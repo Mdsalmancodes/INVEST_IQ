@@ -24,6 +24,7 @@ class PortfolioIntelligenceRequest(BaseModel):
     holdings: list[PortfolioIntelligenceHoldingRequest] = Field(..., min_length=1)
     lookback_days: int = Field(default=400, ge=30, le=2000)
     benchmark_symbol: str | None = Field(default=None, max_length=20)
+    cash: float = Field(default=0.0, ge=0.0)
 
 
 # --- Analytics ---
@@ -89,6 +90,14 @@ class RiskMetricsResponse(BaseModel):
     conditional_value_at_risk_95_pct: float | None
     expected_shortfall_95_pct: float | None
     parametric_var_95_pct: float | None = None
+    daily_volatility_pct: float | None = None
+    annualized_volatility_pct: float | None = None
+    monetary_var_95: float | None = None
+    monetary_cvar_95: float | None = None
+    monetary_parametric_var_95: float | None = None
+    cash_weight_pct: float | None = None
+    equity_weight_pct: float | None = None
+    total_portfolio_value: float | None = None
 
 
 # --- AI Portfolio Engine predictions ---

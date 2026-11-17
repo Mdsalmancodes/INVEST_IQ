@@ -216,7 +216,11 @@ export function InstrumentDetails({ symbol }: InstrumentDetailsProps) {
           )}
 
           {chartMode === "tradingview" && (
-            <TradingViewWidget symbol={symbol} height={520} />
+            <TradingViewWidget
+              symbol={symbol}
+              height={520}
+              onFallbackToNative={() => setChartMode("candlestick")}
+            />
           )}
         </div>
       )}

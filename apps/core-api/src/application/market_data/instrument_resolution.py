@@ -16,6 +16,18 @@ async def get_instrument_by_symbol_or_raise(
 ) -> Instrument:
     normalized_symbol = symbol.strip().upper()
     instrument = await instrument_repository.get_by_symbol(normalized_symbol)
+    if instrument is None and "." not in normalized_symbol:
+        candidate = await instrument_repository.get_by_symbol(f"{normalized_symbol}.NS")
+        if candidate is not None:
+            return candidate
+    if (
+        instrument is not None
+        and getattr(instrument, "exchange", None) == "NSE"
+        and not instrument.symbol.endswith(".NS")
+    ):
+        candidate = await instrument_repository.get_by_symbol(f"{instrument.symbol}.NS")
+        if candidate is not None:
+            return candidate
     if instrument is None:
         raise InstrumentNotFoundError(f"No instrument found for symbol {symbol!r}")
     return instrument

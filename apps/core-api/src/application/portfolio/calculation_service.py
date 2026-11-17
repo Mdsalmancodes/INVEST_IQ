@@ -193,10 +193,14 @@ class PortfolioCalculationService:
         cash_balance = await self._compute_cash_balance(portfolio)
         total_portfolio_value = current_value + cash_balance
 
-        profit_loss = current_value - total_investment
+        # Total investment profit = Unrealized Gain + Realized Gain + Dividend Income
+        profit_loss = unrealized_gain + realized_gain + dividend_income
+        net_deposits = await self._compute_net_deposits(portfolio)
+        return_basis = net_deposits if net_deposits > Decimal("0") else total_investment.amount
+
         profit_loss_pct = (
-            (profit_loss.amount / total_investment.amount) * Decimal("100")
-            if total_investment.amount != Decimal("0")
+            (profit_loss.amount / return_basis) * Decimal("100")
+            if return_basis != Decimal("0")
             else Decimal("0")
         )
 
@@ -230,6 +234,18 @@ class PortfolioCalculationService:
             total_portfolio_value=total_portfolio_value,
             sector_allocation=tuple(sector_allocations),
         )
+
+    async def _compute_net_deposits(self, portfolio: Portfolio) -> Decimal:
+        transactions = await self._transaction_repository.list_all_for_portfolio_unpaginated(
+            portfolio.id
+        )
+        net_deposits = Decimal("0")
+        for tx in transactions:
+            if tx.type == TransactionType.DEPOSIT and tx.cash_amount is not None:
+                net_deposits += tx.cash_amount.amount
+            elif tx.type == TransactionType.WITHDRAWAL and tx.cash_amount is not None:
+                net_deposits -= tx.cash_amount.amount
+        return net_deposits
 
     async def _compute_cash_balance(self, portfolio: Portfolio) -> Money:
         transactions = await self._transaction_repository.list_all_for_portfolio_unpaginated(

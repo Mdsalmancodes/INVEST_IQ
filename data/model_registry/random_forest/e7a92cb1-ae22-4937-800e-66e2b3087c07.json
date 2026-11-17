@@ -1,0 +1,16 @@
+{
+  "id": "e7a92cb1-ae22-4937-800e-66e2b3087c07",
+  "family": "random_forest",
+  "symbol": "TCS.NS",
+  "version_tag": "20261117T132933446318Z",
+  "trained_at": "2026-11-17T13:29:36.116087+00:00",
+  "training_data_range_start": "2026-08-09T18:30:00",
+  "training_data_range_end": "2026-11-16T18:30:00",
+  "validation_metrics": {
+    "accuracy": 0.75,
+    "directional_accuracy": 0.75
+  },
+  "status": "active",
+  "artifact_location": "data/models/random_forest/TCS.NS/20261117T132933446318Z.pkl",
+  "rollout_percentage": 100
+}

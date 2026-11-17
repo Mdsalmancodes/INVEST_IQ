@@ -22,8 +22,10 @@ export const aiKeys = {
   forecast: (symbol: string, lookbackDays?: number) =>
     ["ai", "forecast", symbol, lookbackDays] as const,
   history: (symbol: string, limit?: number) => ["ai", "history", symbol, limit] as const,
-  modelStatus: () => ["ai", "model-status"] as const,
+  modelStatus: (symbol?: string) => ["ai", "model-status", symbol ?? "all"] as const,
   backtest: (symbol: string, strategy?: string) => ["ai", "backtest", symbol, strategy] as const,
+  workerStatus: () => ["ai", "worker-status"] as const,
+  trainingJobs: (symbol?: string) => ["ai", "training-jobs", symbol ?? "all"] as const,
 };
 
 /** Buy/Sell/Hold Recommendation — GET variant, matching the backend's
@@ -76,15 +78,70 @@ export function usePredictionHistory(symbol: string | undefined, limit?: number)
   });
 }
 
-export function useModelStatus() {
+export function useModelStatus(symbol?: string) {
   return useQuery({
-    queryKey: aiKeys.modelStatus(),
-    queryFn: () => aiApi.getModelStatus(),
-    // Model versions change infrequently (only after a train/retrain
-    // call) — a 60s staleTime avoids needlessly re-fetching on every
-    // dashboard remount while still catching a recent retrain reasonably
-    // soon, matching useMarketStatus's staleTime convention.
-    staleTime: 60_000,
+    queryKey: aiKeys.modelStatus(symbol),
+    queryFn: () => aiApi.getModelStatus(symbol),
+    staleTime: 30_000,
+  });
+}
+
+export function useWorkerStatus() {
+  return useQuery({
+    queryKey: aiKeys.workerStatus(),
+    queryFn: () => aiApi.getWorkerStatus(),
+    refetchInterval: 5_000,
+  });
+}
+
+export function useTrainingJobs(symbol?: string) {
+  return useQuery({
+    queryKey: aiKeys.trainingJobs(symbol),
+    queryFn: () => aiApi.listJobs(symbol),
+    refetchInterval: 3_000,
+  });
+}
+
+export function useEnqueueJob() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { symbol: string; family?: string; lookback_days?: number }) =>
+      aiApi.enqueueJob(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["ai", "training-jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["ai", "model-status"] });
+    },
+  });
+}
+
+export function useCancelJob() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (jobId: string) => aiApi.cancelJob(jobId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["ai", "training-jobs"] });
+    },
+  });
+}
+
+export function usePromoteModel() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (versionId: string) => aiApi.promoteModel(versionId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["ai", "model-status"] });
+    },
+  });
+}
+
+export function useRollbackModel() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { symbol: string; family: string; target_version_id?: string }) =>
+      aiApi.rollbackModel(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["ai", "model-status"] });
+    },
   });
 }
 

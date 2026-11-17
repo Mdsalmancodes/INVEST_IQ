@@ -63,16 +63,16 @@ class CashMovementRequest(BaseModel):
 class TransactionResponse(BaseModel):
     id: str
     portfolio_id: str
-    instrument_id: str | None
+    instrument_id: str | None = None
     symbol: str | None = None
     name: str | None = None
     type: str
-    quantity: str | None
-    price: str | None
+    quantity: str | None = None
+    price: str | None = None
     fees: str
-    split_ratio: float | None
-    related_portfolio_id: str | None
-    cash_amount: str | None
+    split_ratio: float | None = None
+    related_portfolio_id: str | None = None
+    cash_amount: str | None = None
     executed_at: str
     created_at: str
     realized_gain: str | None = None

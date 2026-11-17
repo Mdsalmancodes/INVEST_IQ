@@ -30,20 +30,43 @@ class ModelFamilyStatus:
     family: ModelFamily
     active_version: ModelVersion | None
     version_count: int
+    all_versions: tuple[ModelVersion, ...] = ()
 
 
 class ModelStatusUseCase:
     def __init__(self, model_registry_repository: ModelRegistryRepository) -> None:
         self._model_registry_repository = model_registry_repository
 
-    async def execute(self) -> tuple[ModelFamilyStatus, ...]:
+    async def execute(self, symbol: str | None = None) -> tuple[ModelFamilyStatus, ...]:
         statuses = []
+        normalized_symbol = symbol.upper().strip() if symbol else None
+
         for family in ALL_MODEL_FAMILIES:
-            active = await self._model_registry_repository.get_active_for_family(family)
-            all_versions = await self._model_registry_repository.list_for_family(family)
-            statuses.append(
-                ModelFamilyStatus(
-                    family=family, active_version=active, version_count=len(all_versions)
+            if normalized_symbol:
+                active = await self._model_registry_repository.get_active_for_family_and_symbol(
+                    family=family, symbol=normalized_symbol
                 )
-            )
+                all_raw = await self._model_registry_repository.list_for_family(family)
+                filtered_versions = tuple(
+                    v for v in all_raw if v.symbol.upper().strip() == normalized_symbol
+                )
+                statuses.append(
+                    ModelFamilyStatus(
+                        family=family,
+                        active_version=active,
+                        version_count=len(filtered_versions),
+                        all_versions=filtered_versions,
+                    )
+                )
+            else:
+                active = await self._model_registry_repository.get_active_for_family(family)
+                all_versions = await self._model_registry_repository.list_for_family(family)
+                statuses.append(
+                    ModelFamilyStatus(
+                        family=family,
+                        active_version=active,
+                        version_count=len(all_versions),
+                        all_versions=tuple(all_versions),
+                    )
+                )
         return tuple(statuses)

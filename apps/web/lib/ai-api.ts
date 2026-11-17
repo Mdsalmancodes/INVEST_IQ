@@ -193,10 +193,43 @@ export interface ModelFamilyStatusResponse {
   family: string;
   active_version: ModelVersionResponse | null;
   version_count: number;
+  all_versions?: ModelVersionResponse[];
 }
 
 export interface ModelStatusResponse {
   families: ModelFamilyStatusResponse[];
+  symbol?: string | null;
+}
+
+export interface TrainingJob {
+  job_id: string;
+  symbol: string;
+  family: string;
+  status: "queued" | "running" | "validating" | "completed" | "failed" | "cancelled" | string;
+  progress: number;
+  message: string;
+  created_at: string;
+  updated_at: string;
+  started_at?: string | null;
+  completed_at?: string | null;
+  triggered_by?: string;
+  lookback_days?: number;
+  cancelled?: boolean;
+  error?: string | null;
+  model_version_id?: string | null;
+  metrics?: Record<string, unknown>;
+}
+
+export interface TrainingJobListResponse {
+  jobs: TrainingJob[];
+}
+
+export interface WorkerHeartbeatResponse {
+  status: string;
+  alive: boolean;
+  worker_id?: string | null;
+  timestamp?: string | null;
+  message?: string | null;
 }
 
 export interface TrainModelPayload {
@@ -246,7 +279,42 @@ export const aiApi = {
   // gates these 4 server-side; a non-admin caller still gets a 403 from
   // core-api even if this client method is invoked directly) ---
 
-  getModelStatus: () => authorizedRequest<ModelStatusResponse>("/api/v1/ai/models/status"),
+  getModelStatus: (symbol?: string) =>
+    authorizedRequest<ModelStatusResponse>(
+      `/api/v1/ai/models/status${buildQueryString({ symbol })}`
+    ),
+
+  promoteModel: (versionId: string) =>
+    authorizedRequest<ModelVersionResponse>(`/api/v1/ai/models/${versionId}/promote`, {
+      method: "POST",
+    }),
+
+  rollbackModel: (payload: { symbol: string; family: string; target_version_id?: string }) =>
+    authorizedRequest<ModelVersionResponse>("/api/v1/ai/models/rollback", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  enqueueJob: (payload: { symbol: string; family?: string; lookback_days?: number }) =>
+    authorizedRequest<TrainingJob>("/api/v1/ai/jobs", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listJobs: (symbol?: string, limit?: number) =>
+    authorizedRequest<TrainingJobListResponse>(
+      `/api/v1/ai/jobs${buildQueryString({ symbol, limit })}`
+    ),
+
+  getJob: (jobId: string) => authorizedRequest<TrainingJob>(`/api/v1/ai/jobs/${jobId}`),
+
+  cancelJob: (jobId: string) =>
+    authorizedRequest<TrainingJob>(`/api/v1/ai/jobs/${jobId}/cancel`, {
+      method: "POST",
+    }),
+
+  getWorkerStatus: () =>
+    authorizedRequest<WorkerHeartbeatResponse>("/api/v1/ai/worker/status"),
 
   trainModel: (payload: TrainModelPayload) =>
     authorizedRequest<TrainModelResponse>("/api/v1/ai/models/train", {

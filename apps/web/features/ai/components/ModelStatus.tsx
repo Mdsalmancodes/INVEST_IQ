@@ -4,7 +4,18 @@ import { Card } from "@investiq/ui";
 import { useState } from "react";
 
 import { ADMIN_ROLES, RequireRole } from "../../auth/components/RequireRole";
-import { useDeleteModel, useModelStatus, useRetrainModel, useTrainModel } from "../hooks/useAi";
+import {
+  useCancelJob,
+  useDeleteModel,
+  useEnqueueJob,
+  useModelStatus,
+  usePromoteModel,
+  useRetrainModel,
+  useRollbackModel,
+  useTrainingJobs,
+  useTrainModel,
+  useWorkerStatus,
+} from "../hooks/useAi";
 
 const FAMILY_LABELS: Record<string, string> = {
   lstm: "LSTM",
@@ -15,29 +26,44 @@ const FAMILY_LABELS: Record<string, string> = {
   finbert: "FinBERT",
 };
 
-/** Families FinBERT excluded — it is always pretrained-only, never trainable (matches ModelStatus's own existing "Not trained" display note). */
+/** Families FinBERT excluded — it is always pretrained-only, never trainable. */
 const TRAINABLE_FAMILIES = ["lstm", "arima", "prophet", "random_forest", "xgboost"];
 
-/**
- * ModelAdminPanel — Phase 8 admin-only model registry management
- * (train/retrain/delete). Gated by RequireRole(ADMIN_ROLES) — a
- * Basic/Premium user never sees this panel at all. This is genuinely
- * new UI (no train/retrain/delete controls existed in the frontend
- * before Phase 8 — confirmed via investigation prior to this task); the
- * real authorization boundary is core-api's require_role dependency on
- * the underlying /api/v1/ai/models/{status,train,retrain,{id}} routes
- * (src/presentation/routers/ai_proxy_router.py) — this component hiding
- * itself from non-admins is a UX convenience on top of that, not a
- * substitute for it.
- */
-function ModelAdminPanel() {
+const CORE_STOCK_PRESETS = [
+  "RELIANCE.NS",
+  "TCS.NS",
+  "INFY.NS",
+  "HDFCBANK.NS",
+  "ICICIBANK.NS",
+];
+
+function ModelAdminPanel({
+  selectedStock,
+  onSelectStock,
+}: {
+  selectedStock?: string;
+  onSelectStock?: (sym: string) => void;
+}) {
   const [family, setFamily] = useState(TRAINABLE_FAMILIES[0] ?? "lstm");
-  const [symbol, setSymbol] = useState("");
+  const [symbol, setSymbol] = useState(selectedStock ?? "");
+  const [lookbackDays, setLookbackDays] = useState(400);
+
   const trainModel = useTrainModel();
   const retrainModel = useRetrainModel();
   const deleteModel = useDeleteModel();
+  const enqueueJob = useEnqueueJob();
+  const cancelJob = useCancelJob();
+  const rollbackModel = useRollbackModel();
+  const promoteModel = usePromoteModel();
 
-  const isBusy = trainModel.isPending || retrainModel.isPending || deleteModel.isPending;
+  const { data: workerStatus } = useWorkerStatus();
+  const { data: jobsData } = useTrainingJobs(symbol.trim() || undefined);
+
+  const isBusy =
+    trainModel.isPending ||
+    retrainModel.isPending ||
+    deleteModel.isPending ||
+    enqueueJob.isPending;
   const canSubmit = symbol.trim().length > 0 && !isBusy;
 
   const handleTrain = () => {
@@ -50,17 +76,87 @@ function ModelAdminPanel() {
     retrainModel.mutate({ family, symbol: symbol.trim().toUpperCase() });
   };
 
-  const lastError = trainModel.error ?? retrainModel.error ?? deleteModel.error;
+  const handleEnqueueBackground = () => {
+    if (!canSubmit) return;
+    enqueueJob.mutate({
+      symbol: symbol.trim().toUpperCase(),
+      family,
+      lookback_days: lookbackDays,
+    });
+  };
+
+  const lastError =
+    trainModel.error ??
+    retrainModel.error ??
+    deleteModel.error ??
+    enqueueJob.error ??
+    rollbackModel.error ??
+    promoteModel.error;
 
   return (
-    <Card className="flex flex-col gap-3 border-primary/30">
-      <h3 className="text-sm font-semibold text-text-primary">Model Administration</h3>
-      <p className="text-xs text-text-secondary">
-        Admin-only: train or retrain a model family for a specific symbol, or delete a model
-        version from the registry using its id.
-      </p>
+    <Card className="flex flex-col gap-4 border-cyan-500/30 bg-[#07131D]/90 shadow-xl">
+      {/* Header & Worker Heartbeat */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#122B3F] pb-3">
+        <div>
+          <h3 className="text-sm font-semibold text-text-primary">Model Administration</h3>
+          <p className="text-xs text-text-secondary">
+            Admin-only: champion-challenger registry operations, durable background training jobs, and worker telemetry.
+          </p>
+        </div>
 
-      <div className="flex flex-wrap items-end gap-2">
+        {/* Worker Heartbeat Badge */}
+        <div className="flex items-center gap-2 self-start sm:self-auto rounded-full bg-[#0B1E2D] px-3 py-1 border border-[#16384F]">
+          <span
+            className={`inline-block h-2.5 w-2.5 rounded-full ${
+              workerStatus?.alive
+                ? "bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]"
+                : "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)]"
+            }`}
+          />
+          <span className="text-xs font-mono font-medium text-text-primary">
+            Worker:{" "}
+            {workerStatus?.alive ? (
+              <span className="text-emerald-400 font-semibold">ONLINE</span>
+            ) : (
+              <span className="text-rose-400">OFFLINE</span>
+            )}
+          </span>
+          {workerStatus?.worker_id && (
+            <span className="text-[10px] text-text-secondary border-l border-[#1E435E] pl-2 font-mono">
+              {workerStatus.worker_id}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Preset Equities & Controls */}
+      <div className="flex flex-col gap-2">
+        <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+          Core Universe Quick Select
+        </label>
+        <div className="flex flex-wrap gap-1.5">
+          {CORE_STOCK_PRESETS.map((stock) => (
+            <button
+              key={stock}
+              type="button"
+              onClick={() => {
+                setSymbol(stock);
+                onSelectStock?.(stock);
+              }}
+              className={`rounded px-2.5 py-1 text-xs font-mono transition-colors ${
+                symbol === stock
+                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
+                  : "bg-[#0A1824] text-text-secondary hover:text-text-primary border border-transparent hover:border-[#1E435E]"
+              }`}
+            >
+              {stock}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Training Dispatch Controls */}
+      <div className="flex flex-wrap items-end gap-2.5 pt-1">
         <div className="flex flex-col gap-1">
           <label htmlFor="admin-family-select" className="text-xs font-medium text-text-primary">
             Family
@@ -69,8 +165,9 @@ function ModelAdminPanel() {
             id="admin-family-select"
             value={family}
             onChange={(event) => setFamily(event.target.value)}
-            className="h-9 rounded-md border border-primary-100 bg-surface px-2 text-sm text-text-primary"
+            className="h-9 rounded-md border border-[#16384F] bg-[#0A1824] px-2.5 text-sm text-text-primary focus:border-cyan-500 focus:outline-none"
           >
+            <option value="all">All Trainable (Ensemble)</option>
             {TRAINABLE_FAMILIES.map((familyOption) => (
               <option key={familyOption} value={familyOption}>
                 {FAMILY_LABELS[familyOption] ?? familyOption}
@@ -88,39 +185,159 @@ function ModelAdminPanel() {
             type="text"
             value={symbol}
             onChange={(event) => setSymbol(event.target.value)}
-            placeholder="e.g. AAPL"
-            className="h-9 rounded-md border border-primary-100 bg-surface px-2 text-sm text-text-primary"
+            placeholder="e.g. RELIANCE.NS"
+            className="h-9 w-40 rounded-md border border-[#16384F] bg-[#0A1824] px-2.5 text-sm text-text-primary focus:border-cyan-500 focus:outline-none font-mono"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="admin-lookback-input" className="text-xs font-medium text-text-primary">
+            Lookback (Days)
+          </label>
+          <input
+            id="admin-lookback-input"
+            type="number"
+            value={lookbackDays}
+            onChange={(e) => setLookbackDays(Number(e.target.value))}
+            min={30}
+            max={2000}
+            className="h-9 w-24 rounded-md border border-[#16384F] bg-[#0A1824] px-2.5 text-sm text-text-primary focus:border-cyan-500 focus:outline-none font-mono"
           />
         </div>
 
         <button
           type="button"
+          onClick={handleEnqueueBackground}
+          disabled={!canSubmit}
+          className="h-9 rounded-md bg-cyan-600 hover:bg-cyan-500 px-3.5 text-sm font-semibold text-white transition-colors disabled:opacity-50 shadow-md shadow-cyan-900/40"
+        >
+          {enqueueJob.isPending ? "Queuing…" : "Enqueue Background Job"}
+        </button>
+
+        <button
+          type="button"
           onClick={handleTrain}
           disabled={!canSubmit}
-          className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-white disabled:opacity-50"
+          className="h-9 rounded-md bg-primary hover:bg-primary-600 px-3 text-sm font-medium text-white disabled:opacity-50"
         >
           {trainModel.isPending ? "Training…" : "Train"}
         </button>
+
         <button
           type="button"
           onClick={handleRetrain}
           disabled={!canSubmit}
-          className="h-9 rounded-md border border-primary px-3 text-sm font-medium text-primary disabled:opacity-50"
+          className="h-9 rounded-md border border-primary px-3 text-sm font-medium text-primary hover:bg-primary/10 disabled:opacity-50"
         >
           {retrainModel.isPending ? "Retraining…" : "Retrain"}
         </button>
+
+        {symbol.trim().length > 0 && (
+          <button
+            type="button"
+            onClick={() =>
+              rollbackModel.mutate({
+                symbol: symbol.trim().toUpperCase(),
+                family: family === "all" ? "random_forest" : family,
+              })
+            }
+            disabled={isBusy}
+            className="h-9 rounded-md border border-amber-500/50 hover:bg-amber-500/10 px-3 text-sm font-medium text-amber-400 transition-colors disabled:opacity-50"
+            title="Rollback active model to the previous champion"
+          >
+            {rollbackModel.isPending ? "Rolling back…" : "Rollback Model"}
+          </button>
+        )}
       </div>
+
+      {/* Real-time Background Training Jobs Monitor */}
+      {jobsData && jobsData.jobs.length > 0 && (
+        <div className="flex flex-col gap-2 rounded-md border border-[#16384F] bg-[#0A1824]/60 p-3 mt-1">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-text-primary flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-cyan-400" />
+              Active & Recent Background Jobs ({jobsData.jobs.length})
+            </span>
+            <span className="text-[11px] font-mono text-text-secondary">Durable Redis Queue</span>
+          </div>
+
+          <div className="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1">
+            {jobsData.jobs.slice(0, 5).map((job) => (
+              <div
+                key={job.job_id}
+                className="flex flex-col gap-1.5 rounded border border-[#1A3A52] bg-[#081520] p-2.5 text-xs"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-semibold text-text-primary">
+                      {job.symbol}
+                    </span>
+                    <span className="rounded bg-[#122A3E] px-1.5 py-0.5 text-[10px] uppercase text-cyan-300 font-mono">
+                      {job.family}
+                    </span>
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                        job.status === "completed"
+                          ? "bg-emerald-950 text-emerald-400 border border-emerald-800"
+                          : job.status === "running" || job.status === "validating"
+                          ? "bg-cyan-950 text-cyan-400 border border-cyan-800 animate-pulse"
+                          : job.status === "failed"
+                          ? "bg-rose-950 text-rose-400 border border-rose-800"
+                          : "bg-amber-950 text-amber-400 border border-amber-800"
+                      }`}
+                    >
+                      {job.status}
+                    </span>
+                  </div>
+
+                  {(job.status === "queued" || job.status === "running") && (
+                    <button
+                      type="button"
+                      onClick={() => cancelJob.mutate(job.job_id)}
+                      className="rounded border border-rose-500/40 px-2 py-0.5 text-[10px] text-rose-400 hover:bg-rose-500/10"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+
+                {/* Progress bar */}
+                {(job.status === "running" || job.status === "validating") && (
+                  <div className="w-full bg-[#122838] rounded-full h-1.5 overflow-hidden">
+                    <div
+                      className="bg-cyan-400 h-1.5 rounded-full transition-all duration-300"
+                      style={{ width: `${Math.max(job.progress, 5)}%` }}
+                    />
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between text-[11px] text-text-secondary">
+                  <span className="truncate pr-2">{job.message}</span>
+                  <span className="font-mono shrink-0">
+                    {job.progress}% | {new Date(job.created_at).toLocaleTimeString()}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <DeleteModelForm isBusy={isBusy} onDelete={(id) => deleteModel.mutate(id)} />
 
       {lastError && (
-        <p role="alert" className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger border border-danger/20">
           {lastError instanceof Error ? lastError.message : "The request failed."}
         </p>
       )}
-      {(trainModel.isSuccess || retrainModel.isSuccess || deleteModel.isSuccess) && (
-        <p role="status" className="rounded-md bg-success/10 px-3 py-2 text-sm text-success">
-          Model registry updated.
+      {(trainModel.isSuccess ||
+        retrainModel.isSuccess ||
+        deleteModel.isSuccess ||
+        enqueueJob.isSuccess ||
+        rollbackModel.isSuccess ||
+        promoteModel.isSuccess) && (
+        <p role="status" className="rounded-md bg-success/10 px-3 py-2 text-sm text-success border border-success/20">
+          Model registry updated successfully.
         </p>
       )}
     </Card>
@@ -137,7 +354,7 @@ function DeleteModelForm({
   const [modelVersionId, setModelVersionId] = useState("");
 
   return (
-    <div className="flex flex-wrap items-end gap-2 border-t border-primary-100 pt-3">
+    <div className="flex flex-wrap items-end gap-2 border-t border-[#122B3F] pt-3">
       <div className="flex flex-col gap-1">
         <label htmlFor="admin-delete-id-input" className="text-xs font-medium text-text-primary">
           Model version id (to delete)
@@ -148,7 +365,7 @@ function DeleteModelForm({
           value={modelVersionId}
           onChange={(event) => setModelVersionId(event.target.value)}
           placeholder="UUID"
-          className="h-9 w-72 rounded-md border border-primary-100 bg-surface px-2 text-sm text-text-primary"
+          className="h-9 w-72 rounded-md border border-[#16384F] bg-[#0A1824] px-2 text-sm text-text-primary font-mono focus:border-danger focus:outline-none"
         />
       </div>
       <button
@@ -157,7 +374,7 @@ function DeleteModelForm({
           if (modelVersionId.trim().length > 0) onDelete(modelVersionId.trim());
         }}
         disabled={isBusy || modelVersionId.trim().length === 0}
-        className="h-9 rounded-md border border-danger px-3 text-sm font-medium text-danger disabled:opacity-50"
+        className="h-9 rounded-md border border-danger px-3 text-sm font-medium text-danger hover:bg-danger/10 disabled:opacity-50"
       >
         Delete
       </button>
@@ -168,12 +385,12 @@ function DeleteModelForm({
 /**
  * ModelStatus — the "Model Status" panel showing all 6 required model
  * families (Document 4 §10.8's ModelVersion lifecycle), each family's
- * active version tag/training date/validation metrics if one exists, or
- * "Not yet trained" otherwise (FinBERT is always pretrained-only — never
- * shows a trained version since it is not trainable this phase).
+ * active version tag/training date/validation metrics if one exists.
  */
-export function ModelStatus() {
-  const { data, isLoading, isError, error } = useModelStatus();
+export function ModelStatus({ symbol }: { symbol?: string }) {
+  const [activeStock, setActiveStock] = useState<string | undefined>(symbol);
+  const { data, isLoading, isError, error } = useModelStatus(activeStock);
+  const promoteModel = usePromoteModel();
 
   if (isLoading) {
     return (
@@ -207,7 +424,8 @@ export function ModelStatus() {
           <div>
             <h3 className="text-sm font-semibold text-text-primary">Model Status</h3>
             <p className="text-xs text-text-secondary">
-              Active operational production models registered in the model registry.
+              Active operational production models registered in the model registry
+              {activeStock ? ` for ${activeStock}` : ""}.
             </p>
           </div>
           <span className="self-start rounded bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success border border-success/20">
@@ -290,7 +508,10 @@ export function ModelStatus() {
       </Card>
 
       <RequireRole allowedRoles={ADMIN_ROLES}>
-        <ModelAdminPanel />
+        <ModelAdminPanel
+          selectedStock={activeStock}
+          onSelectStock={(sym) => setActiveStock(sym)}
+        />
       </RequireRole>
     </div>
   );

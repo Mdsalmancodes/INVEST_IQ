@@ -50,12 +50,16 @@ class GetCurrentPriceUseCase:
         self._cache = cache
 
     async def execute(self, symbol: str) -> CurrentPriceResult:
-        await get_instrument_by_symbol_or_raise(self._instrument_repository, symbol)
+        instrument = await get_instrument_by_symbol_or_raise(self._instrument_repository, symbol)
+        lookup_symbol = instrument.symbol
 
-        cached = await self._cache.get_quote(symbol)
+        cached = (await self._cache.get_quote(symbol)) or (
+            await self._cache.get_quote(lookup_symbol) if lookup_symbol != symbol else None
+        )
+        currency = instrument.currency or (cached.currency if cached else "INR")
         if cached is not None:
             return CurrentPriceResult(
-                symbol=cached.symbol,
+                symbol=symbol,
                 price=cached.price,
                 previous_close=cached.previous_close,
                 source=cached.source,
@@ -66,14 +70,14 @@ class GetCurrentPriceUseCase:
                 volume=cached.volume,
                 daily_change=cached.daily_change,
                 daily_change_pct=cached.daily_change_pct,
-                currency=cached.currency,
+                currency=currency,
             )
 
         try:
-            quote = await self._provider_router.resolve_quote(symbol)
+            quote = await self._provider_router.resolve_quote(lookup_symbol)
             await self._cache.set_quote(quote)
             return CurrentPriceResult(
-                symbol=quote.symbol,
+                symbol=symbol,
                 price=quote.price,
                 previous_close=quote.previous_close,
                 source=quote.source,
@@ -84,15 +88,12 @@ class GetCurrentPriceUseCase:
                 volume=quote.volume,
                 daily_change=quote.daily_change,
                 daily_change_pct=quote.daily_change_pct,
-                currency=quote.currency,
+                currency=instrument.currency or quote.currency,
             )
         except Exception:  # noqa: BLE001 - deliberately broad: any provider
             # failure (including AllProvidersFailedError) falls back to the
             # last closed bar rather than propagating, since a stale-but-
             # real price beats no price for a dashboard/portfolio-value view.
-            instrument = await get_instrument_by_symbol_or_raise(
-                self._instrument_repository, symbol
-            )
             latest_bar = await self._ohlcv_bar_repository.get_latest_closed_bar(
                 instrument.id, Interval.ONE_DAY
             )

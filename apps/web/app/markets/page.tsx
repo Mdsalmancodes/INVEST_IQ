@@ -169,7 +169,7 @@ export default function MarketsPage() {
                 <button
                   key={stock.symbol}
                   type="button"
-                  onClick={() => router.push(`/markets/${stock.symbol}`)}
+                  onClick={() => router.push(`/markets/${stock.canonicalSymbol || stock.symbol}`)}
                   className="group rounded-2xl border border-slate-200/90 dark:border-cyan-500/20 bg-white dark:bg-[#071824]/90 p-4 text-left shadow-sm backdrop-blur-xl transition-all hover:border-cyan-500/50 hover:shadow-md cursor-pointer"
                 >
                   <div className="flex items-center justify-between mb-2">

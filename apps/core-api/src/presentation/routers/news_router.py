@@ -105,7 +105,7 @@ async def get_news_sentiment(
         return NewsSentimentResponse(
             symbol=clean_symbol,
             sentiment_score=0.0,
-            verdict="Neutral",
+            verdict="No Coverage",
             confidence=0.0,
             articles_analyzed_count=0,
             time_period="Past 7 days",

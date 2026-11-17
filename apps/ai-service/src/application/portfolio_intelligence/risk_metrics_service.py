@@ -69,6 +69,14 @@ class RiskMetrics:
     conditional_value_at_risk_95_pct: float | None
     expected_shortfall_95_pct: float | None
     parametric_var_95_pct: float | None = None
+    daily_volatility_pct: float | None = None
+    annualized_volatility_pct: float | None = None
+    monetary_var_95: float | None = None
+    monetary_cvar_95: float | None = None
+    monetary_parametric_var_95: float | None = None
+    cash_weight_pct: float | None = None
+    equity_weight_pct: float | None = None
+    total_portfolio_value: float | None = None
 
 
 class RiskMetricsService:
@@ -84,6 +92,8 @@ class RiskMetricsService:
     ) -> RiskMetrics:
         portfolio_returns = weighted_portfolio_returns(data)
 
+        daily_std = float(portfolio_returns.std()) if not portfolio_returns.empty else 0.0
+        daily_volatility_pct = daily_std * 100.0
         standard_deviation_pct = annualized_volatility_pct(portfolio_returns)
         drawdown_series, max_drawdown_pct = _compute_drawdown(portfolio_returns)
 
@@ -103,6 +113,18 @@ class RiskMetricsService:
         var_95, cvar_95, es_95 = _historical_var_cvar_es(portfolio_returns, confidence=0.95)
         param_var_95 = _parametric_var_95(portfolio_returns, confidence=0.95)
 
+        tot_val = (
+            data.total_portfolio_value
+            if data.total_portfolio_value > 0
+            else data.total_market_value
+        )
+        monetary_var_95 = (var_95 / 100.0) * tot_val if var_95 is not None else None
+        monetary_cvar_95 = (cvar_95 / 100.0) * tot_val if cvar_95 is not None else None
+        monetary_param_var = (param_var_95 / 100.0) * tot_val if param_var_95 is not None else None
+
+        cash_weight_pct = (data.cash / tot_val * 100.0) if tot_val > 0 else 0.0
+        equity_weight_pct = (data.total_market_value / tot_val * 100.0) if tot_val > 0 else 100.0
+
         return RiskMetrics(
             sharpe_ratio=sharpe_ratio,
             sortino_ratio=sortino_ratio,
@@ -116,6 +138,14 @@ class RiskMetricsService:
             conditional_value_at_risk_95_pct=cvar_95,
             expected_shortfall_95_pct=es_95,
             parametric_var_95_pct=param_var_95,
+            daily_volatility_pct=daily_volatility_pct,
+            annualized_volatility_pct=standard_deviation_pct,
+            monetary_var_95=monetary_var_95,
+            monetary_cvar_95=monetary_cvar_95,
+            monetary_parametric_var_95=monetary_param_var,
+            cash_weight_pct=cash_weight_pct,
+            equity_weight_pct=equity_weight_pct,
+            total_portfolio_value=tot_val,
         )
 
 

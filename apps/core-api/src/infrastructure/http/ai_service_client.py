@@ -422,10 +422,12 @@ class HttpAiServiceClient:
     # ML — MODEL STATUS
     # ============================================================
 
-    async def get_model_status(self) -> AiServiceResponse:
+    async def get_model_status(self, symbol: str | None = None) -> AiServiceResponse:
+        params = {"symbol": symbol} if symbol else None
         return await self._request(
             "GET",
             "/api/v1/ml/models/status",
+            params=params,
         )
 
     # ============================================================
@@ -478,6 +480,101 @@ class HttpAiServiceClient:
         return await self._request(
             "DELETE",
             f"/api/v1/ml/models/{model_version_id}",
+        )
+
+    # ============================================================
+    # MLOps — PROMOTE MODEL
+    # ============================================================
+
+    async def promote_model(
+        self,
+        version_id: str,
+    ) -> AiServiceResponse:
+        return await self._request(
+            "POST",
+            f"/api/v1/ml/models/{version_id}/promote",
+        )
+
+    # ============================================================
+    # MLOps — ROLLBACK MODEL
+    # ============================================================
+
+    async def rollback_model(
+        self,
+        payload: dict[str, Any],
+    ) -> AiServiceResponse:
+        return await self._request(
+            "POST",
+            "/api/v1/ml/models/rollback",
+            json_body=payload,
+        )
+
+    # ============================================================
+    # MLOps — ENQUEUE TRAINING JOB
+    # ============================================================
+
+    async def enqueue_training_job(
+        self,
+        payload: dict[str, Any],
+    ) -> AiServiceResponse:
+        return await self._request(
+            "POST",
+            "/api/v1/ml/jobs",
+            json_body=payload,
+        )
+
+    # ============================================================
+    # MLOps — LIST TRAINING JOBS
+    # ============================================================
+
+    async def list_training_jobs(
+        self,
+        symbol: str | None = None,
+        limit: int = 50,
+    ) -> AiServiceResponse:
+        params: dict[str, Any] = {"limit": limit}
+        if symbol:
+            params["symbol"] = symbol
+        return await self._request(
+            "GET",
+            "/api/v1/ml/jobs",
+            params=params,
+        )
+
+    # ============================================================
+    # MLOps — GET TRAINING JOB
+    # ============================================================
+
+    async def get_training_job(
+        self,
+        job_id: str,
+    ) -> AiServiceResponse:
+        return await self._request(
+            "GET",
+            f"/api/v1/ml/jobs/{job_id}",
+        )
+
+    # ============================================================
+    # MLOps — CANCEL TRAINING JOB
+    # ============================================================
+
+    async def cancel_training_job(
+        self,
+        job_id: str,
+    ) -> AiServiceResponse:
+        return await self._request(
+            "POST",
+            f"/api/v1/ml/jobs/{job_id}/cancel",
+        )
+
+    # ============================================================
+    # MLOps — WORKER HEARTBEAT
+    # ============================================================
+
+    async def get_worker_status(self) -> AiServiceResponse:
+        return await self._request(
+            "GET",
+            "/api/v1/ml/worker/status",
         )
 
     # ============================================================
