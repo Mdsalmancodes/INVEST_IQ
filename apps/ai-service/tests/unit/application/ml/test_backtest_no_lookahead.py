@@ -85,3 +85,4 @@ class TestBacktestZeroLookaheadAndReconciliation:
 
         assert res.equity_curve[0]["position_units"] == 0.0
         assert res.equity_curve[1]["position_units"] > 0.0
+

@@ -38,7 +38,7 @@ class ConsoleEmailService:
         )
 
     async def send_verification_email(self, to_email: str, token: str) -> bool:
-        verify_url = f"{self._frontend_url}/verify-email?token={token}"
+        verify_url = f"{self._frontend_url.rstrip('/')}/verify-email?token={token}"
         html_body, text_body = render_verification_email(verify_url)
 
         logger.info(
@@ -46,7 +46,8 @@ class ConsoleEmailService:
             provider="console",
             recipient=to_email,
             subject="Verify your INVEST IQ email",
-            verify_url=verify_url,
+            verify_url=f"{self._frontend_url.rstrip('/')}/verify-email?token=[REDACTED]",
+            token_redacted=True,
             from_email=self._email_from,
             from_name=self._email_from_name,
             html_rendered=bool(html_body),
@@ -55,7 +56,7 @@ class ConsoleEmailService:
         return True
 
     async def send_password_reset_email(self, to_email: str, token: str) -> bool:
-        reset_url = f"{self._frontend_url}/reset-password?token={token}"
+        reset_url = f"{self._frontend_url.rstrip('/')}/reset-password?token={token}"
         html_body, text_body = render_password_reset_email(reset_url)
 
         logger.info(
@@ -63,7 +64,8 @@ class ConsoleEmailService:
             provider="console",
             recipient=to_email,
             subject="Reset your INVEST IQ password",
-            reset_url=reset_url,
+            reset_url=f"{self._frontend_url.rstrip('/')}/reset-password?token=[REDACTED]",
+            token_redacted=True,
             from_email=self._email_from,
             from_name=self._email_from_name,
             html_rendered=bool(html_body),

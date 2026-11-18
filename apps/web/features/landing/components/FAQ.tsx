@@ -19,12 +19,12 @@ const FAQS = [
   {
     question: "How does the AI actually decide buy/sell/hold?",
     answer:
-      "A Hybrid Decision Engine combines signals from six models (LSTM, ARIMA, Prophet, Random Forest, XGBoost, FinBERT), each weighted by historical confidence, into a single ensemble verdict with a SHAP-based explanation.",
+      "Directional consensus weights four active models — XGBoost (35%), Random Forest (30%), LSTM (20%), and ARIMA (15%) — issuing BUY above 0.60 consensus probability, SELL below 0.40, and HOLD in between. Prophet runs independently as an experimental forecast (0% consensus weight) and FinBERT provides auxiliary headline sentiment analysis (0% directional weight), accompanied by single-tree XGBoost TreeSHAP attribution.",
   },
   {
     question: "Can I use this with paper (simulated) portfolios?",
     answer:
-      "Yes — every portfolio can be created as paper or live, so you can test strategies risk-free before committing real capital.",
+      "Yes — INVEST IQ operates exclusively in simulated paper-trading and Research / Shadow Mode with strict virtual cash-ledger accounting. No real-money brokerage execution is performed.",
   },
   {
     question: "Is my data secure?",

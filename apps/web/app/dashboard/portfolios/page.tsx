@@ -18,11 +18,12 @@ import {
   useCreatePortfolio,
   usePortfolios,
 } from "../../../features/portfolio/hooks/usePortfolios";
+import { APP_TERMINAL_LABEL } from "../../../lib/app-version";
 import { ApiError } from "../../../lib/auth-api";
 import { useAuthStore } from "../../../store/auth-store";
 
 /**
- * Portfolio list dashboard â€” Cybernetic Dark Teal & Cyan edition.
+ * Portfolio list dashboard — Cybernetic Dark Teal & Cyan edition.
  */
 export default function PortfoliosPage() {
   const router = useRouter();
@@ -125,7 +126,7 @@ export default function PortfoliosPage() {
 
             <div className="my-4 max-w-2xl">
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white drop-shadow-md">
-                INVEST <span className="bg-gradient-to-r from-cyan-400 to-[#00FFC2] bg-clip-text text-transparent">IQ</span> TERMINAL
+                INVEST <span className="bg-gradient-to-r from-cyan-400 to-[#00FFC2] bg-clip-text text-transparent">IQ</span> {APP_TERMINAL_LABEL}
               </h1>
               <p className="mt-2 text-sm sm:text-base text-text-secondary">
                 Autonomous algorithmic portfolio telemetry, multi-asset risk intelligence, and machine-learning predictive signals.
@@ -226,10 +227,10 @@ export default function PortfoliosPage() {
                     className="h-11 rounded-lg border border-cyan-500/20 bg-[#02070D]/90 px-3.5 font-mono text-sm text-text-primary outline-none transition focus:border-cyan-400 focus:shadow-[0_0_12px_rgba(0,240,255,0.25)]"
                     {...register("baseCurrency")}
                   >
-                    <option value="USD">USD â€” US Dollar</option>
-                    <option value="INR">INR â€” Indian Rupee</option>
-                    <option value="EUR">EUR â€” Euro</option>
-                    <option value="GBP">GBP â€” British Pound</option>
+                    <option value="USD">USD — US Dollar</option>
+                    <option value="INR">INR — Indian Rupee</option>
+                    <option value="EUR">EUR — Euro</option>
+                    <option value="GBP">GBP — British Pound</option>
                   </select>
                 </div>
               </div>
@@ -324,7 +325,7 @@ export default function PortfoliosPage() {
                           </span>
 
                           <span className="text-cyan-400 group-hover:translate-x-1 transition-transform">
-                            Inspect â†’
+                            Inspect →
                           </span>
                         </div>
                       </div>

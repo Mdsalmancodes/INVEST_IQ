@@ -1,6 +1,6 @@
 {
   "name": "investiq",
-  "version": "0.1.0",
+  "version": "2.7.0",
   "private": true,
   "description": "INVEST IQ — AI Powered Investment Intelligence Platform (monorepo root)",
   "packageManager": "pnpm@9.12.0",

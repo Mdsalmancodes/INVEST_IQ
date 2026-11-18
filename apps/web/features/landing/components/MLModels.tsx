@@ -15,8 +15,8 @@ const MODELS = [
   { name: "Random Forest", type: "Bagged Ensemble", weight: 0.30, isConsensus: true, description: "Non-linear multi-tree pattern recognition across technical indicators" },
   { name: "LSTM", type: "Deep Recurrent Network", weight: 0.20, isConsensus: true, description: "Sequential price memory and temporal dependency modeling" },
   { name: "ARIMA", type: "Stochastic Time-Series", weight: 0.15, isConsensus: true, description: "Rolling 1-step autoregressive integrated moving average trend" },
-  { name: "Prophet", type: "Additive Decomposition", weight: 0.0, isConsensus: false, description: "Multi-horizon price trend and seasonality projection (Auxiliary Forecaster)" },
-  { name: "FinBERT", type: "Transformer NLP", weight: 0.0, isConsensus: false, description: "Financial news headline sentiment scoring and risk gating (Auxiliary NLP)" },
+  { name: "Prophet", type: "Additive Decomposition", weight: 0.0, isConsensus: false, description: "Independent experimental multi-horizon forecast (0% directional consensus weight)" },
+  { name: "FinBERT", type: "Transformer NLP", weight: 0.0, isConsensus: false, description: "Auxiliary financial news headline sentiment scoring (0% directional consensus weight)" },
 ] as const;
 
 export function MLModels() {

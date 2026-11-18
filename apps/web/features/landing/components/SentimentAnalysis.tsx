@@ -40,12 +40,15 @@ export function SentimentAnalysis() {
     <section id="sentiment" className="px-4 py-20">
       <div className="mx-auto max-w-6xl">
         <div className="mb-12 text-center">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-950/40 px-3 py-1 text-[11px] font-mono text-cyan-300">
+            ILLUSTRATIVE STATIC EXAMPLES · LIVE SCORING AVAILABLE IN AI INSIGHTS
+          </div>
           <h2 className="text-3xl font-bold text-text-primary sm:text-4xl">
             Know the market&apos;s mood
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-text-secondary">
-            FinBERT — a domain-specific model trained on financial text — scores news
-            and headlines as positive, neutral, or negative in real time.
+            Pretrained FinBERT — a domain-specific financial NLP model — scores verified news
+            headlines and custom text as positive, neutral, or negative with softmax probabilities.
           </p>
         </div>
 

@@ -1,0 +1,25 @@
+version: "3.9"
+
+# Single-origin reverse proxy overlay for temporary HTTPS demonstration via Cloudflare Quick Tunnel.
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.public-demo.yml up -d gateway
+#
+# Security guarantees:
+# - Gateway binds ONLY to 127.0.0.1:8888 (localhost loopback; Cloudflare Tunnel connects locally).
+# - PostgreSQL (5432), Redis (6379), and AI-Service (8001) are NEVER exposed through the gateway.
+# - Swagger /docs, /redoc, /openapi.json, and /api/v1/ml/* return HTTP 403 through the gateway.
+
+services:
+  gateway:
+    image: nginx:1.27-alpine
+    container_name: investiq-gateway
+    ports:
+      - "127.0.0.1:8888:80"
+    volumes:
+      - ./infra/nginx/public-demo.conf:/etc/nginx/conf.d/default.conf:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      core-api:
+        condition: service_started
+    restart: unless-stopped

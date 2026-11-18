@@ -15,32 +15,32 @@ const FEATURES = [
   {
     title: "Portfolio Intelligence",
     description:
-      "Track holdings, transactions, and performance across paper and live portfolios with real-time valuation.",
+      "Track holdings, cash-ledger transactions, HHI concentration, and VaR/CVaR across simulated paper portfolios.",
   },
   {
-    title: "6 ML Models",
+    title: "Hybrid ML Architecture",
     description:
-      "LSTM, ARIMA, Prophet, Random Forest, XGBoost, and FinBERT combine into a single ensemble recommendation.",
+      "XGBoost (35%), Random Forest (30%), LSTM (20%), and ARIMA (15%) drive directional consensus alongside independent Prophet forecasts and auxiliary FinBERT sentiment.",
   },
   {
     title: "Explainable AI",
     description:
-      "Every recommendation ships with SHAP-based feature contributions — see exactly why the model decided.",
+      "Single-tree XGBoost TreeSHAP attributions and expected base values accompany every recommendation for transparent model inspection.",
   },
   {
-    title: "Real-Time Streaming",
+    title: "WebSocket Telemetry",
     description:
-      "Live quotes, watchlists, and AI predictions push instantly over WebSocket — no manual refresh needed.",
+      "Market quote updates, watchlist changes, and threshold alerts sync over WebSocket during active trading sessions.",
   },
   {
     title: "Smart Alerts",
     description:
-      "Price, percentage-change, and RSI-threshold alerts trigger instantly and notify you the moment they fire.",
+      "Price, percentage-change, and RSI-threshold alerts evaluate automatically with cooldown controls and in-app notifications.",
   },
   {
     title: "Sentiment Analysis",
     description:
-      "FinBERT-powered sentiment scoring on news and text gives you the market's mood, not just its price.",
+      "Pretrained FinBERT scores verified financial headlines and custom text as positive, neutral, or negative with softmax probabilities.",
   },
 ] as const;
 
@@ -72,7 +72,7 @@ export function Features() {
             </span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base sm:text-lg text-[#7EA2B6] font-normal tracking-wide">
-            One platform. Six models. Zero guesswork.
+            Four directional models, auxiliary FinBERT sentiment, and transparent quantitative risk analytics in Research / Shadow Mode.
           </p>
         </div>
 

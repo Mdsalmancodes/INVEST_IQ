@@ -11,6 +11,7 @@ import {
   Compass,
 } from "lucide-react";
 
+import { APP_BRAND_TERMINAL_LABEL } from "../../../lib/app-version";
 import { useAuthStore } from "../../../store/auth-store";
 import { useMarketStatus } from "../../../features/market-data/hooks/useMarketData";
 
@@ -100,7 +101,7 @@ export function DashboardHeader({ onRefreshAll, isRefreshing = false }: Dashboar
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-500" />
               </span>
-              INVEST IQ TERMINAL v2.4
+              {APP_BRAND_TERMINAL_LABEL}
             </div>
 
             <span className="rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-300">

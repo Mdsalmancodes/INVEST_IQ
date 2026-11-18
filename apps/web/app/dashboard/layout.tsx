@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
+import { APP_TERMINAL_LABEL } from "../../lib/app-version";
 import { authApi } from "../../lib/auth-api";
 import { useAuthStore } from "../../store/auth-store";
 import { NotificationBell } from "../../features/notifications/components/NotificationBell";
@@ -83,7 +84,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 INVEST <span className="text-primary font-black">IQ</span>
               </span>
               <span className="text-[10px] font-mono tracking-widest text-text-secondary/70 uppercase">
-                Terminal v2.4
+                {APP_TERMINAL_LABEL}
               </span>
             </div>
           </Link>

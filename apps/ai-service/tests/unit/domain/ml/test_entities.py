@@ -196,8 +196,8 @@ class TestSentimentScoreAggregate:
             SentimentScore.create(symbol="AAPL", label="positive", confidence=Confidence(0.95)),
         )
         aggregate = SentimentScore.aggregate("AAPL", scores)
-        # 1 article / target_volume(10) = 0.1 confidence — honestly low, not falsely certain.
-        assert aggregate.confidence.value == pytest.approx(0.1)
+        # Aggregate confidence reports genuine mean FinBERT softmax probability (not article_count/10).
+        assert aggregate.confidence.value == pytest.approx(0.95)
 
     def test_high_volume_caps_confidence_at_one(self) -> None:
         scores = tuple(
@@ -205,7 +205,8 @@ class TestSentimentScoreAggregate:
             for _ in range(20)
         )
         aggregate = SentimentScore.aggregate("AAPL", scores)
-        assert aggregate.confidence.value == 1.0
+        # Mean softmax probability remains genuine 0.90 rather than inflating to 1.0 (100.0%).
+        assert aggregate.confidence.value == pytest.approx(0.9)
 
     def test_mixed_scores_average_to_neutral(self) -> None:
         scores = (

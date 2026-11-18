@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { APP_BRAND_TERMINAL_LABEL } from "../../../lib/app-version";
 import { CyberMarketChart } from "../../portfolio/components/CyberMarketChart";
 
 /**
@@ -57,7 +58,7 @@ export function LiveDashboardPreview() {
                 <span className="h-3 w-3 rounded-full bg-emerald-500/80 border border-emerald-400/50" />
               </div>
               <span className="font-mono text-xs text-text-secondary uppercase">
-                INVEST IQ // ILLUSTRATIVE PREVIEW (SIMULATED DATA)
+                {APP_BRAND_TERMINAL_LABEL} // ILLUSTRATIVE PREVIEW (SIMULATED DATA)
               </span>
             </div>
 

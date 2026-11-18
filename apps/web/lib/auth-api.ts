@@ -38,14 +38,14 @@ export class ApiError extends Error {
   }
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+import { getClientApiBaseUrl } from "./api-client-helpers";
 
 async function request<TResponse>(
   path: string,
   options: RequestInit & { accessToken?: string } = {}
 ): Promise<TResponse> {
   const { accessToken, headers, ...rest } = options;
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${getClientApiBaseUrl()}${path}`, {
     ...rest,
     headers: {
       "Content-Type": "application/json",

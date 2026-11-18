@@ -3,6 +3,11 @@
 import React from "react";
 import { ShieldCheck, Cpu, Clock, Info, Server } from "lucide-react";
 
+import {
+  APP_BRAND_TERMINAL_LABEL,
+  APP_VERSION_TAG,
+} from "../../../lib/app-version";
+
 export const FinancialIntelligenceFooter: React.FC = () => {
   return (
     <footer
@@ -13,7 +18,7 @@ export const FinancialIntelligenceFooter: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-500/20 text-cyan-800 dark:text-cyan-300">
-            <Cpu className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" /> Hybrid Engine v2.4
+            <Cpu className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" /> Hybrid Engine {APP_VERSION_TAG}
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" /> Telemetry: Synchronized
@@ -30,7 +35,7 @@ export const FinancialIntelligenceFooter: React.FC = () => {
         </div>
 
         <div className="text-[11px] font-mono text-slate-400 dark:text-text-secondary/70">
-          INVEST IQ Monorepo • Clean Layered Architecture
+          {APP_BRAND_TERMINAL_LABEL} • Clean Layered Architecture
         </div>
       </div>
 

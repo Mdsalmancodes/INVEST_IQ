@@ -15,25 +15,34 @@ interface CandleData {
 const TIMEFRAMES = ["1D", "1W", "1M", "1Y", "ALL"] as const;
 type Timeframe = (typeof TIMEFRAMES)[number];
 
-// Generate realistic financial candle data matching the cyber aesthetic
+// Deterministic seeded PRNG (Mulberry32) so illustrative preview candles match identically
+// across SSR and client hydration (zero React hydration mismatch #418).
+function createSeededRandom(seed: number): () => number {
+  let state = Math.floor(seed * 1000) >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Generate deterministic illustrative candle data matching the cyber aesthetic
 function generateMockCandles(count: number, basePrice: number, volatility: number): CandleData[] {
   const candles: CandleData[] = [];
   let current = basePrice;
-  const now = new Date();
+  const rand = createSeededRandom(basePrice + count * 17 + volatility * 13);
 
   for (let i = count - 1; i >= 0; i--) {
-    const time = new Date(now.getTime() - i * 3600 * 1000 * 4).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-    });
+    const barIdx = count - i;
+    const time = `S${String(barIdx).padStart(2, "0")}`;
 
-    const delta = (Math.random() - 0.46) * volatility;
+    const delta = (rand() - 0.46) * volatility;
     const open = current;
     const close = Math.max(open + delta, basePrice * 0.5);
-    const high = Math.max(open, close) + Math.random() * (volatility * 0.6);
-    const low = Math.min(open, close) - Math.random() * (volatility * 0.6);
-    const volume = Math.floor(Math.random() * 50000 + 15000);
+    const high = Math.max(open, close) + rand() * (volatility * 0.6);
+    const low = Math.min(open, close) - rand() * (volatility * 0.6);
+    const volume = Math.floor(rand() * 50000 + 15000);
 
     candles.push({ time, open, high, low, close, volume });
     current = close;

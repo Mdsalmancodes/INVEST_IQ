@@ -2,19 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { getClientApiBaseUrl } from "../../../lib/api-client-helpers";
 import { useAuthStore } from "../../../store/auth-store";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
-
 /**
- * Converts core-api's http(s) base URL into the equivalent ws(s) URL for
- * the realtime endpoint. Mirrors lib/portfolio-api.ts's own
- * NEXT_PUBLIC_API_BASE_URL convention rather than introducing a second,
- * separate env var — a WebSocket URL is always the same origin as the
- * REST API in this deployment topology, just a different scheme/path.
+ * Converts core-api's http(s) base URL (or same-origin reverse proxy) into
+ * the equivalent ws(s) URL for the realtime endpoint.
  */
-function toWebSocketUrl(httpBaseUrl: string, token: string): string {
-  const wsBase = httpBaseUrl.replace(/^http/, "ws");
+function toWebSocketUrl(token: string): string {
+  const httpBaseUrl = getClientApiBaseUrl();
+  if (!httpBaseUrl && typeof window !== "undefined") {
+    const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+    return `${wsProto}//${window.location.host}/api/v1/realtime/ws?token=${encodeURIComponent(token)}`;
+  }
+  const wsBase = (httpBaseUrl || "http://localhost:8000").replace(/^http/, "ws");
   return `${wsBase}/api/v1/realtime/ws?token=${encodeURIComponent(token)}`;
 }
 
@@ -124,7 +125,7 @@ export function useRealtimeConnection(): UseRealtimeConnectionResult {
       return;
     }
 
-    const socket = new WebSocket(toWebSocketUrl(API_BASE_URL, accessToken));
+    const socket = new WebSocket(toWebSocketUrl(accessToken));
     socketRef.current = socket;
 
     socket.onopen = () => {

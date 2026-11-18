@@ -24,7 +24,7 @@ export interface AIDashboardProps {
 }
 
 /**
- * AIDashboard — INVEST IQ Terminal v2.4 Institutional AI Financial Intelligence Suite.
+ * AIDashboard — INVEST IQ Terminal V2.7.0 Institutional AI Financial Intelligence Suite.
  *
  * Implements a high-performance 12-column responsive desktop layout:
  * - Row 1 (12/12): Cybernetic Hero Header & Global Stock Search

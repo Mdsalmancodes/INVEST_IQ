@@ -22,7 +22,7 @@ export function SocialAuthButtons() {
           <div className="w-full border-t border-slate-700/60" />
         </div>
         <span className="relative bg-[#061521]/95 px-3 text-[11px] font-mono uppercase tracking-widest text-slate-400">
-          or continue with
+          OAuth SSO (Not Configured)
         </span>
       </div>
 

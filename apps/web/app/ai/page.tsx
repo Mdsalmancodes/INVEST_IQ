@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { AIDashboard } from "../../features/ai/components/AIDashboard";
+import { APP_BRAND_TERMINAL_LABEL } from "../../lib/app-version";
 
 export const metadata = {
-  title: "AI-Powered Stock Intelligence | INVEST IQ",
+  title: `AI-Powered Stock Intelligence | ${APP_BRAND_TERMINAL_LABEL}`,
   description:
     "Analyze market trends, forecasts, financial sentiment, and risk indicators in one place using hybrid machine learning.",
 };

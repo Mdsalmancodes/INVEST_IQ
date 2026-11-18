@@ -15,11 +15,12 @@ import { NextResponse } from "next/server";
  * token is returned in the JSON body.
  */
 
-const CORE_API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+const CORE_API_BASE_URL =
+  process.env.CORE_API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 const REFRESH_TOKEN_COOKIE_NAME = "investiq_refresh_token";
 const REFRESH_TOKEN_COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
-export async function POST(): Promise<NextResponse> {
+export async function POST(request: Request): Promise<NextResponse> {
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE_NAME)?.value;
 
@@ -64,9 +65,12 @@ export async function POST(): Promise<NextResponse> {
     token_type: parsed.token_type,
   });
 
+  const isHttps =
+    request.headers.get("x-forwarded-proto") === "https" || request.url.startsWith("https://");
+
   response.cookies.set(REFRESH_TOKEN_COOKIE_NAME, parsed.refresh_token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV !== "development",
+    secure: isHttps,
     sameSite: "strict",
     path: "/",
     maxAge: REFRESH_TOKEN_COOKIE_MAX_AGE_SECONDS,

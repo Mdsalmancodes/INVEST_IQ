@@ -25,6 +25,10 @@ test.describe("INVEST IQ V2 — Rendered AI Insights Scientific & Consistency Ve
     await page.goto("/dashboard/ai");
     await page.waitForLoadState("domcontentloaded");
 
+    // Verify synchronized release branding (TERMINAL V2.7.0, zero outdated V2.4/V2.5/V2.6)
+    await expect(page.getByText("TERMINAL V2.7.0").first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/TERMINAL\s+V2\.[456]/i)).toHaveCount(0);
+
     // Wait for AI Consensus panel to finish loading live 4/4 ensemble
     await expect(page.getByText("Active Price Models: 4/4")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText("Full Ensemble").first()).toBeVisible();
@@ -61,7 +65,7 @@ test.describe("INVEST IQ V2 — Rendered AI Insights Scientific & Consistency Ve
       .first()
       .innerText();
     const finbertMatch = reasoningText.match(/FinBERT[^()]*\(([+-]?\d+\.\d+)\)/i);
-    if (finbertMatch) {
+    if (finbertMatch && finbertMatch[1]) {
       const recSentVal = parseFloat(finbertMatch[1]);
       const panelSentVal = parseFloat(detailedSentimentScore.trim());
       expect(Math.abs(recSentVal - panelSentVal)).toBeLessThanOrEqual(0.02);

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
+
 from src.domain.ml.entities import Forecast, HorizonPoint, PredictionRun
 from src.domain.ml.value_objects import (
     Confidence,
@@ -14,7 +16,8 @@ from src.infrastructure.persistence.prediction_run_repository import (
 )
 
 
-def _prediction_run(symbol: str = "AAPL") -> PredictionRun:
+def _prediction_run(symbol: str = "AAPL", days_ago: int = 0) -> PredictionRun:
+    ts = datetime.now(UTC) - timedelta(days=days_ago)
     forecast = Forecast.create(
         symbol=symbol,
         model_family="lstm",
@@ -31,7 +34,7 @@ def _prediction_run(symbol: str = "AAPL") -> PredictionRun:
         method="weighted_ensemble_vote",
         reasoning="Test reasoning.",
     )
-    return PredictionRun.create(
+    run = PredictionRun.create(
         symbol=symbol,
         member_forecasts=(forecast,),
         ensemble_price=151.0,
@@ -39,6 +42,10 @@ def _prediction_run(symbol: str = "AAPL") -> PredictionRun:
         data_quality="full",
         explainability=explainability,
     )
+    if days_ago != 0:
+        from dataclasses import replace
+        run = replace(run, created_at=ts)
+    return run
 
 
 class TestFileSystemPredictionRunRepositorySaveAndGet:
@@ -64,14 +71,25 @@ class TestFileSystemPredictionRunRepositorySaveAndGet:
 
     async def test_save_is_append_only_never_overwrites(self, tmp_path) -> None:  # type: ignore[no-untyped-def]
         repo = FileSystemPredictionRunRepository(tmp_path)
-        first = _prediction_run()
-        second = _prediction_run()
+        first = _prediction_run(days_ago=1)
+        second = _prediction_run(days_ago=0)
         await repo.save(first)
         await repo.save(second)
 
         path = tmp_path / "AAPL.jsonl"
         lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
         assert len(lines) == 2
+
+    async def test_same_day_duplicate_is_deduplicated(self, tmp_path) -> None:  # type: ignore[no-untyped-def]
+        repo = FileSystemPredictionRunRepository(tmp_path)
+        first = _prediction_run(days_ago=0)
+        second = _prediction_run(days_ago=0)
+        await repo.save(first)
+        await repo.save(second)
+
+        results = await repo.list_for_symbol("AAPL")
+        assert len(results) == 1
+        assert results[0].id == first.id
 
 
 class TestFileSystemPredictionRunRepositoryListForSymbol:
@@ -82,8 +100,8 @@ class TestFileSystemPredictionRunRepositoryListForSymbol:
 
     async def test_returns_most_recent_first(self, tmp_path) -> None:  # type: ignore[no-untyped-def]
         repo = FileSystemPredictionRunRepository(tmp_path)
-        first = _prediction_run()
-        second = _prediction_run()
+        first = _prediction_run(days_ago=2)
+        second = _prediction_run(days_ago=1)
         await repo.save(first)
         await repo.save(second)
 
@@ -95,8 +113,8 @@ class TestFileSystemPredictionRunRepositoryListForSymbol:
 
     async def test_respects_limit(self, tmp_path) -> None:  # type: ignore[no-untyped-def]
         repo = FileSystemPredictionRunRepository(tmp_path)
-        for _ in range(5):
-            await repo.save(_prediction_run())
+        for day in range(5):
+            await repo.save(_prediction_run(days_ago=5 - day))
 
         results = await repo.list_for_symbol("AAPL", limit=3)
 

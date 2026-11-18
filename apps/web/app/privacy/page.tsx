@@ -2,8 +2,13 @@ import React from "react";
 import Link from "next/link";
 import { ShieldCheck, ArrowLeft, Lock, EyeOff } from "lucide-react";
 
+import {
+  APP_BRAND_TERMINAL_LABEL,
+  APP_VERSION_TAG,
+} from "../../lib/app-version";
+
 export const metadata = {
-  title: "Privacy Policy | INVEST IQ",
+  title: `Privacy Policy | ${APP_BRAND_TERMINAL_LABEL}`,
   description: "Privacy and Data Protection Policy for INVEST IQ Financial Intelligence Platform",
 };
 
@@ -22,7 +27,7 @@ export default function PrivacyPage() {
           </Link>
 
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-cyan-950/60 text-cyan-300 border border-cyan-500/30">
-            <ShieldCheck className="h-3.5 w-3.5" /> Privacy v2.4
+            <ShieldCheck className="h-3.5 w-3.5" /> Privacy {APP_VERSION_TAG}
           </span>
         </div>
 
@@ -99,7 +104,7 @@ export default function PrivacyPage() {
 
         {/* Footer */}
         <div className="border-t border-cyan-500/20 pt-6 text-center text-xs font-mono text-slate-500">
-          © {new Date().getFullYear()} INVEST IQ Terminal. All rights reserved. Built for institutional quantitative intelligence.
+          © {new Date().getFullYear()} {APP_BRAND_TERMINAL_LABEL}. All rights reserved. Built for institutional quantitative intelligence.
         </div>
       </div>
     </main>

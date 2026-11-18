@@ -18,6 +18,26 @@ import { ApiError } from "./auth-api";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
+/**
+ * Resolves the API base URL for browser requests.
+ * - When accessed via a single-origin reverse proxy (e.g., Cloudflare Quick Tunnel
+ *   HTTPS hostname or local gateway on port 8080), returns "" (same-origin relative URLs)
+ *   so browsers never attempt to contact localhost:8000 directly.
+ * - When accessed directly on local Next.js (:3000), uses NEXT_PUBLIC_API_BASE_URL.
+ */
+export function getClientApiBaseUrl(): string {
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    const port = window.location.port;
+    const isDirectLocalNext =
+      (host === "localhost" || host === "127.0.0.1") && (port === "3000" || port === "3001");
+    if (!isDirectLocalNext) {
+      return "";
+    }
+  }
+  return API_BASE_URL;
+}
+
 async function parseErrorAndThrow(response: Response, path?: string): Promise<never> {
   let body: unknown = null;
   try {
@@ -74,7 +94,7 @@ export async function authorizedRequest<TResponse>(
     throw new ApiError("NOT_AUTHENTICATED", "No active session", 401, path);
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${getClientApiBaseUrl()}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -100,7 +120,7 @@ export async function authorizedRequest<TResponse>(
  * design decision).
  */
 export async function publicRequest<TResponse>(path: string): Promise<TResponse> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${getClientApiBaseUrl()}${path}`, {
     headers: { "Content-Type": "application/json" },
   });
 

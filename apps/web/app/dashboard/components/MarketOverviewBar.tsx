@@ -3,6 +3,7 @@
 import React from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { type MarketIndex, VERIFIED_INDICES } from "./types";
+import { useCurrentPrice } from "../../../features/market-data/hooks/useMarketData";
 
 export interface MarketOverviewBarProps {
   indices?: MarketIndex[];
@@ -13,11 +14,38 @@ export function MarketOverviewBar({
   indices = VERIFIED_INDICES,
   onSelectIndex,
 }: MarketOverviewBarProps) {
+  const { data: niftyQuote } = useCurrentPrice("^NSEI");
+  const { data: sensexQuote } = useCurrentPrice("^BSESN");
+  const { data: bankNiftyQuote } = useCurrentPrice("^NSEBANK");
+
+  const liveBySymbol: Record<string, typeof niftyQuote> = {
+    "NIFTY 50": niftyQuote,
+    SENSEX: sensexQuote,
+    "BANK NIFTY": bankNiftyQuote,
+  };
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {indices.map((idx) => {
+      {indices.map((rawIdx) => {
+        const live = liveBySymbol[rawIdx.symbol];
+        const livePrice = live?.price ? parseFloat(live.price) : NaN;
+        const liveChange = live?.daily_change ? parseFloat(live.daily_change) : NaN;
+        const liveChangePct = live?.daily_change_pct ? parseFloat(live.daily_change_pct) : NaN;
+        const hasLive = !rawIdx.isResearchIndex && Number.isFinite(livePrice) && livePrice > 0;
+
+        const idx: MarketIndex = hasLive
+          ? {
+              ...rawIdx,
+              price: livePrice,
+              change: Number.isFinite(liveChange) ? liveChange : rawIdx.change,
+              changePct: Number.isFinite(liveChangePct) ? liveChangePct : rawIdx.changePct,
+              dayHigh: live?.high ? parseFloat(live.high) || rawIdx.dayHigh : rawIdx.dayHigh,
+              dayLow: live?.low ? parseFloat(live.low) || rawIdx.dayLow : rawIdx.dayLow,
+            }
+          : rawIdx;
+
         const isPositive = idx.change >= 0;
-        const currencySymbol = idx.currency === "INR" ? "₹" : "$";
+        const currencySymbol = idx.isResearchIndex ? "" : idx.currency === "INR" ? "₹" : "$";
 
         // Sparkline coordinates
         const minVal = Math.min(...idx.sparkline);
@@ -93,6 +121,7 @@ export function MarketOverviewBar({
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                   })}
+                  {idx.isResearchIndex ? <span className="ml-1 text-xs font-normal text-purple-300">pts</span> : null}
                 </div>
 
                 <div className="mt-1 flex items-center gap-1.5 font-mono text-xs font-semibold">
@@ -136,7 +165,7 @@ export function MarketOverviewBar({
               <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-text-secondary">
                 <span>L: {idx.dayLow.toLocaleString()}</span>
                 <span className="text-[9px] uppercase tracking-wider text-cyan-600 dark:text-cyan-400/80">
-                  {idx.isResearchIndex ? "Research Model" : "Session Verified"}
+                  {idx.isResearchIndex ? "Illustrative Composite" : hasLive ? "Quoted Feed" : "Reference Snapshot"}
                 </span>
                 <span>H: {idx.dayHigh.toLocaleString()}</span>
               </div>

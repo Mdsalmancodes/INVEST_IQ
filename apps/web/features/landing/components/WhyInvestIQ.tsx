@@ -66,27 +66,27 @@ function AnimatedCounter({
 }
 
 const STATS = [
-  { value: 4, suffix: " Active", label: "Consensus models + 2 auxiliary forecasters" },
+  { value: 4, suffix: " Active", label: "Directional consensus models + Prophet & FinBERT" },
   { value: 15, suffix: "min", label: "Access token session security" },
-  { value: 100, suffix: "%", label: "Explainable TreeSHAP feature attribution" },
-  { value: 100, suffix: "%", label: "Simulated paper trading risk environment" },
+  { value: 8, suffix: " Top", label: "Single-tree XGBoost TreeSHAP feature attributions" },
+  { value: 100, suffix: "%", label: "Simulated paper trading & Research / Shadow Mode" },
 ] as const;
 
 const REASONS = [
   {
-    title: "Built on a validated decision engine",
+    title: "Built on a transparent decision engine",
     description:
-      "A weighted ensemble of four validated models (XGBoost 35%, Random Forest 30%, LSTM 20%, ARIMA 15%) with conservative probability delta gating.",
+      "A weighted directional consensus of four models (XGBoost 35%, Random Forest 30%, LSTM 20%, ARIMA 15%) with conservative BUY (>0.60) / SELL (<0.40) / HOLD thresholds.",
   },
   {
     title: "Security-first architecture",
     description:
-      "JWT auth with Redis-backed token blacklisting, rate limiting, and role-based access control from day one.",
+      "JWT auth with httpOnly refresh cookies, Redis-backed token blacklisting, rate limiting, and server-side role-based access control.",
   },
   {
-    title: "Real-time telemetry by design",
+    title: "Event-driven WebSocket telemetry",
     description:
-      "WebSocket infrastructure streams live quotes, AI predictions, and threshold alerts during active market sessions.",
+      "WebSocket channels deliver quote updates, watchlist changes, and threshold alert notifications during active market sessions.",
   },
 ] as const;
 

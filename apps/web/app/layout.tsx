@@ -2,25 +2,35 @@ import type { Metadata, Viewport } from "next";
 
 import "../styles/globals.css";
 
+import {
+  APP_BRAND_TERMINAL_LABEL,
+  APP_RELEASE_TAG,
+  APP_VERSION,
+} from "../lib/app-version";
 import { Providers } from "./providers";
 
 const SITE_URL = "https://investiq.app";
 
 export const metadata: Metadata = {
-  title: "INVEST IQ",
+  title: APP_BRAND_TERMINAL_LABEL,
+  applicationName: APP_BRAND_TERMINAL_LABEL,
   description: "AI-powered investment intelligence platform.",
   metadataBase: new URL(SITE_URL),
   openGraph: {
-    title: "INVEST IQ",
+    title: APP_BRAND_TERMINAL_LABEL,
     description: "AI-powered investment intelligence platform.",
     url: SITE_URL,
-    siteName: "INVEST IQ",
+    siteName: APP_BRAND_TERMINAL_LABEL,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "INVEST IQ",
+    title: APP_BRAND_TERMINAL_LABEL,
     description: "AI-powered investment intelligence platform.",
+  },
+  other: {
+    "application-version": APP_VERSION,
+    "release-tag": APP_RELEASE_TAG,
   },
 };
 

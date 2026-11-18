@@ -255,7 +255,7 @@ vi.mock("../../features/notifications/hooks/useNotifications", () => ({
         {
           id: "notif-1",
           title: "AI Engine Retrain Completed",
-          body: "Hybrid Decision Engine weights recalibrated (v2.4).",
+          body: "Hybrid Decision Engine weights recalibrated (v2.7.0).",
           is_read: false,
           created_at: "2026-11-08T15:00:00Z",
         },

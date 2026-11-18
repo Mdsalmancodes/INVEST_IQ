@@ -17,7 +17,8 @@ import { NextResponse } from "next/server";
  * stays in-memory-only).
  */
 
-const CORE_API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+const CORE_API_BASE_URL =
+  process.env.CORE_API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 const REFRESH_TOKEN_COOKIE_NAME = "investiq_refresh_token";
 // Matches core-api's own jwt_refresh_token_ttl_days=30 default (src/config.py)
 // — the cookie's own expiry should not outlive the token it carries.
@@ -55,9 +56,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     token_type: parsed.token_type,
   });
 
+  const isHttps =
+    request.headers.get("x-forwarded-proto") === "https" || request.url.startsWith("https://");
+
   response.cookies.set(REFRESH_TOKEN_COOKIE_NAME, parsed.refresh_token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV !== "development",
+    secure: isHttps,
     sameSite: "strict",
     path: "/",
     maxAge: REFRESH_TOKEN_COOKIE_MAX_AGE_SECONDS,

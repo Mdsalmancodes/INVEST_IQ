@@ -10,7 +10,9 @@ server-side.
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from decimal import Decimal, InvalidOperation
+
+from pydantic import BaseModel, Field, model_validator
 
 
 class CreatePortfolioRequest(BaseModel):
@@ -55,9 +57,63 @@ class AddTransactionRequest(BaseModel):
     related_portfolio_id: str | None = Field(default=None)
     cash_amount: str | None = Field(default=None, description="Decimal string")
 
+    @model_validator(mode="after")
+    def validate_accounting_invariants(self) -> "AddTransactionRequest":
+        def _parse_dec(raw: str | None, field_name: str) -> Decimal | None:
+            if raw is None:
+                return None
+            try:
+                val = Decimal(raw)
+            except (InvalidOperation, TypeError, ValueError) as exc:
+                raise ValueError(f"{field_name} must be a valid decimal number") from exc
+            if not val.is_finite():
+                raise ValueError(f"{field_name} must be finite")
+            return val
+
+        fees_val = _parse_dec(self.fees, "fees")
+        if fees_val is not None and fees_val < Decimal("0"):
+            raise ValueError("Fees cannot be negative")
+
+        qty_val = _parse_dec(self.quantity, "quantity")
+        price_val = _parse_dec(self.price, "price")
+        cash_val = _parse_dec(self.cash_amount, "cash_amount")
+
+        tx_type = self.type.lower().strip()
+        if tx_type in {"buy", "sell"}:
+            if qty_val is None or qty_val <= Decimal("0"):
+                raise ValueError("Quantity must be greater than zero")
+            if price_val is None or price_val <= Decimal("0"):
+                raise ValueError("Price must be greater than zero")
+        elif tx_type in {"transfer_in", "transfer_out"}:
+            if qty_val is not None and qty_val <= Decimal("0"):
+                raise ValueError("Transfer quantity must be greater than zero")
+            if price_val is not None and price_val < Decimal("0"):
+                raise ValueError("Transfer price cannot be negative")
+        elif tx_type in {"deposit", "withdrawal"}:
+            eff_cash = cash_val if cash_val is not None else price_val
+            if eff_cash is None or eff_cash <= Decimal("0"):
+                raise ValueError("Cash movement amount must be greater than zero")
+        elif tx_type == "dividend":
+            if price_val is not None and price_val < Decimal("0"):
+                raise ValueError("Dividend amount cannot be negative")
+            if qty_val is not None and qty_val < Decimal("0"):
+                raise ValueError("Dividend quantity cannot be negative")
+
+        return self
+
 
 class CashMovementRequest(BaseModel):
     amount: str = Field(..., description="Decimal string for deposit or withdrawal amount")
+
+    @model_validator(mode="after")
+    def validate_positive_amount(self) -> "CashMovementRequest":
+        try:
+            val = Decimal(self.amount)
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise ValueError("Amount must be a valid decimal number") from exc
+        if not val.is_finite() or val <= Decimal("0"):
+            raise ValueError("Amount must be greater than zero")
+        return self
 
 
 class TransactionResponse(BaseModel):

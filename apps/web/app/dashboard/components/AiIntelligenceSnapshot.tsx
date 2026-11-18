@@ -16,6 +16,7 @@ import {
 import type { StockData } from "./types";
 import { CompanyLogo } from "./CompanyLogo";
 import { useRecommendation } from "../../../features/ai/hooks/useAi";
+import { APP_VERSION_TAG } from "../../../lib/app-version";
 
 interface AiIntelligenceSnapshotProps {
   activeStock: StockData;
@@ -265,7 +266,7 @@ export const AiIntelligenceSnapshot: React.FC<AiIntelligenceSnapshotProps> = ({ 
                   AI Decision Engine
                 </h3>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30">
-                  <Sparkles className="h-2.5 w-2.5" /> v2.4
+                  <Sparkles className="h-2.5 w-2.5" /> {APP_VERSION_TAG}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-text-secondary mt-0.5">

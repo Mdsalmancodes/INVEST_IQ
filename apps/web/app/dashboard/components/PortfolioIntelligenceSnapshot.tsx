@@ -131,7 +131,7 @@ export const PortfolioIntelligenceSnapshot: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-text-secondary mt-0.5">
-                {firstPortfolio?.name || "Flagship Quantitative Fund"} • Real-Time Valuation
+                {firstPortfolio?.name || "Paper Trading Portfolio"} • Quoted Valuation
               </p>
             </div>
           </div>

@@ -15,7 +15,8 @@ import { NextResponse } from "next/server";
  * exposed to client JS.
  */
 
-const CORE_API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+const CORE_API_BASE_URL =
+  process.env.CORE_API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 const REFRESH_TOKEN_COOKIE_NAME = "investiq_refresh_token";
 
 export async function POST(request: Request): Promise<NextResponse> {

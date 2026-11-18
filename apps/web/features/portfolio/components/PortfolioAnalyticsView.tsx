@@ -44,6 +44,8 @@ export function PortfolioAnalyticsView({ portfolioId }: PortfolioAnalyticsViewPr
   const isAnalyticsUnavailable = analytics?.status === "unavailable";
   const isRecsUnavailable = recommendations?.status === "unavailable";
 
+  const currencySymbol = riskResult?.base_currency === "USD" ? "$" : riskResult?.base_currency === "EUR" ? "€" : riskResult?.base_currency === "GBP" ? "£" : "₹";
+
   return (
     <div className="space-y-6">
       {/* Risk Metrics & Quantitative Analytics HUD */}
@@ -143,7 +145,7 @@ export function PortfolioAnalyticsView({ portfolioId }: PortfolioAnalyticsViewPr
               </p>
               {riskMetrics?.var_95_monetary !== null && riskMetrics?.var_95_monetary !== undefined && (
                 <p className="text-[10px] font-mono text-orange-400/80 mt-0.5">
-                  ₹{Number(riskMetrics.var_95_monetary).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  {currencySymbol}{Number(riskMetrics.var_95_monetary).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               )}
             </div>
@@ -157,7 +159,7 @@ export function PortfolioAnalyticsView({ portfolioId }: PortfolioAnalyticsViewPr
               </p>
               {riskMetrics?.parametric_var_95_monetary !== null && riskMetrics?.parametric_var_95_monetary !== undefined && (
                 <p className="text-[10px] font-mono text-amber-400/80 mt-0.5">
-                  ₹{Number(riskMetrics.parametric_var_95_monetary).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  {currencySymbol}{Number(riskMetrics.parametric_var_95_monetary).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               )}
             </div>
@@ -171,7 +173,7 @@ export function PortfolioAnalyticsView({ portfolioId }: PortfolioAnalyticsViewPr
               </p>
               {riskMetrics?.cvar_95_monetary !== null && riskMetrics?.cvar_95_monetary !== undefined && (
                 <p className="text-[10px] font-mono text-rose-400/80 mt-0.5">
-                  ₹{Number(riskMetrics.cvar_95_monetary).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  {currencySymbol}{Number(riskMetrics.cvar_95_monetary).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               )}
             </div>

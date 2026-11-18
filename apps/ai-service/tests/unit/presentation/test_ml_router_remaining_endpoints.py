@@ -240,8 +240,9 @@ class TestMetricsEndpoint:
         assert response.status_code == 200
         body = response.json()
         assert len(body["model_families"]) == 6
-        assert body["total_trained_versions"] == 0
-        assert body["families_with_active_version"] == 0
+        # FinBERT pretrained model is always registered as an active pretrained baseline (1).
+        assert body["total_trained_versions"] == 1
+        assert body["families_with_active_version"] == 1
 
 
 class TestTrainAndRetrainEndpoints:

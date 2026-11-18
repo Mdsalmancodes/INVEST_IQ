@@ -490,13 +490,24 @@ export function ModelStatus({ symbol }: { symbol?: string }) {
                     )}
                     {family.active_version.validation_metrics &&
                       Object.keys(family.active_version.validation_metrics).length > 0 && (
-                        <div className="mt-1 border-t border-primary-100/60 pt-1 text-[11px] font-mono text-text-secondary">
-                          <span className="font-semibold text-text-primary">Metrics: </span>
-                          {Object.entries(family.active_version.validation_metrics)
-                            .filter(([k]) => k !== "status" && k !== "promoted")
-                            .slice(0, 4)
-                            .map(([k, v]) => `${k}: ${typeof v === "number" ? v.toFixed(3) : v}`)
-                            .join(", ")}
+                        <div className="mt-1 border-t border-primary-100/60 pt-1 text-[11px] font-mono text-text-secondary space-y-1">
+                          <div>
+                            <span className="font-semibold text-text-primary">Metrics: </span>
+                            {Object.entries(family.active_version.validation_metrics)
+                              .filter(([k]) => k !== "status" && k !== "promoted")
+                              .slice(0, 4)
+                              .map(([k, v]) => `${k}: ${typeof v === "number" ? v.toFixed(3) : v}`)
+                              .join(", ")}
+                          </div>
+                          {typeof family.active_version.validation_metrics.accuracy === "number" &&
+                            typeof family.active_version.validation_metrics.majority_baseline_accuracy ===
+                              "number" &&
+                            family.active_version.validation_metrics.accuracy <
+                              family.active_version.validation_metrics.majority_baseline_accuracy && (
+                              <div className="rounded border border-amber-500/40 bg-amber-950/40 px-2 py-0.5 text-[10px] font-mono text-amber-300">
+                                Governance Flag: Below majority baseline (Research / Shadow Mode)
+                              </div>
+                            )}
                         </div>
                       )}
                   </>

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 
+import { APP_TERMINAL_LABEL } from "../../../lib/app-version";
+
 /**
  * Hero — primary landing page opener.
  * Faithfully matches the user's panoramic INVEST IQ visual mockup:
@@ -74,9 +76,14 @@ export function Hero() {
               alt="INVEST IQ Logo"
               className="h-8 w-8 rounded-full object-cover border border-cyan-500/40 shadow-[0_0_12px_rgba(0,240,255,0.35)]"
             />
-            <span className="font-extrabold text-xl tracking-tight text-white flex items-center">
-              INVEST <span className="text-[#00F0FF] ml-1.5">IQ</span>
-            </span>
+            <div className="flex flex-col leading-tight">
+              <span className="font-extrabold text-xl tracking-tight text-white flex items-center">
+                INVEST <span className="text-[#00F0FF] ml-1.5">IQ</span>
+              </span>
+              <span className="text-[10px] font-mono tracking-widest text-cyan-300/75 uppercase">
+                {APP_TERMINAL_LABEL}
+              </span>
+            </div>
           </Link>
 
           {/* Navigation Links */}
@@ -94,13 +101,13 @@ export function Hero() {
               Features
             </Link>
             <Link
-              href="#models"
+              href="#ml-models"
               className="text-gray-300 hover:text-white transition-colors pb-1 border-b-2 border-transparent"
             >
               Models
             </Link>
             <Link
-              href="#about"
+              href="#why"
               className="text-gray-300 hover:text-white transition-colors pb-1 border-b-2 border-transparent"
             >
               About

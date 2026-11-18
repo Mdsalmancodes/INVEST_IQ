@@ -74,6 +74,7 @@ def test_max_drawdown_calculation():
     engine = BacktestEngine(slippage_bps=0.0, brokerage_bps=0.0)
     result = engine.run("CRASH.NS", df, signals, initial_capital=10000.0)
 
-    # From peak of 19,500 (95 shares @ 200 + 500 cash) to trough of 10,000 (95 shares @ 100 + 500 cash)
-    # Drawdown is exactly (19,500 - 10,000) / 19,500 = 48.7179%
-    assert abs(result.max_drawdown_pct - 48.72) < 0.1
+    # Next-bar open execution (zero lookahead): signal at bar 0 executes at bar 1 open (120.0).
+    # 95% alloc = 9,500 / 120 = 79.1667 shares + 500 cash.
+    # Peak @ 200 = 16,333.33; trough @ 100 = 8,416.67; DD = (16,333.33 - 8,416.67) / 16,333.33 = 48.47%.
+    assert abs(result.max_drawdown_pct - 48.47) < 0.1

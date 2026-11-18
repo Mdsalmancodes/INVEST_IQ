@@ -85,7 +85,7 @@ const DYNAMIC_ORIGINS = getDynamicApiOrigins();
 const PRODUCTION_CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
-  `connect-src 'self' http://localhost:8000 ws://localhost:8000 http://127.0.0.1:8000 ws://127.0.0.1:8000 https://api.investiq.app wss://api.investiq.app${DYNAMIC_ORIGINS}`,
+  `connect-src 'self' ws: wss: http://localhost:8000 ws://localhost:8000 http://127.0.0.1:8000 ws://127.0.0.1:8000 https://api.investiq.app wss://api.investiq.app${DYNAMIC_ORIGINS}`,
   "worker-src 'self' blob:",
   "img-src 'self' data: https://*.investiq-cdn.app",
   "style-src 'self' 'unsafe-inline'",

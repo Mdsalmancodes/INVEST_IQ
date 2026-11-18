@@ -2,8 +2,13 @@ import React from "react";
 import Link from "next/link";
 import { ShieldCheck, ArrowLeft, FileText, AlertTriangle } from "lucide-react";
 
+import {
+  APP_BRAND_TERMINAL_LABEL,
+  APP_VERSION,
+} from "../../lib/app-version";
+
 export const metadata = {
-  title: "Terms of Service | INVEST IQ",
+  title: `Terms of Service | ${APP_BRAND_TERMINAL_LABEL}`,
   description: "Terms of Service and Simulated Trading Platform Agreement for INVEST IQ",
 };
 
@@ -22,7 +27,7 @@ export default function TermsPage() {
           </Link>
 
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-cyan-950/60 text-cyan-300 border border-cyan-500/30">
-            <ShieldCheck className="h-3.5 w-3.5" /> Effective Version 2.4
+            <ShieldCheck className="h-3.5 w-3.5" /> Effective Version {APP_VERSION}
           </span>
         </div>
 
@@ -105,7 +110,7 @@ export default function TermsPage() {
 
         {/* Footer */}
         <div className="border-t border-cyan-500/20 pt-6 text-center text-xs font-mono text-slate-500">
-          © {new Date().getFullYear()} INVEST IQ Terminal. All rights reserved. Built for institutional quantitative intelligence.
+          © {new Date().getFullYear()} {APP_BRAND_TERMINAL_LABEL}. All rights reserved. Built for institutional quantitative intelligence.
         </div>
       </div>
     </main>
