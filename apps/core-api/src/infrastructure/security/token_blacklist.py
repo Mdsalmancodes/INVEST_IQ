@@ -20,6 +20,7 @@ from __future__ import annotations
 from redis.asyncio import Redis
 
 _BLACKLIST_KEY_PREFIX = "blacklist:access_token:"
+_MIN_TOKEN_VERSION_KEY_PREFIX = "auth:min_token_version:"
 
 
 class TokenBlacklist:
@@ -28,6 +29,9 @@ class TokenBlacklist:
 
     def _key(self, jti: str) -> str:
         return f"{_BLACKLIST_KEY_PREFIX}{jti}"
+
+    def _min_version_key(self, user_id: str) -> str:
+        return f"{_MIN_TOKEN_VERSION_KEY_PREFIX}{user_id}"
 
     async def add(self, jti: str, ttl_seconds: int) -> None:
         """Blacklists `jti` for exactly `ttl_seconds` — should always be
@@ -48,3 +52,28 @@ class TokenBlacklist:
             return False
         exists_count = await self._redis.exists(self._key(jti))
         return bool(exists_count > 0)
+
+    async def set_min_token_version(self, user_id: str, min_version: int) -> None:
+        """Records the minimum valid token_version for a user in Redis so
+        logout-everywhere / password-reset immediately invalidates all
+        outstanding access tokens across HTTP and WebSocket connections."""
+        if not user_id:
+            return
+        await self._redis.set(self._min_version_key(user_id), str(min_version))
+
+    async def is_token_version_revoked(self, user_id: str, token_version: int) -> bool:
+        """Returns True if the user's sessions have been globally revoked
+        at a newer token_version than the one carried by this JWT."""
+        if not user_id:
+            return False
+        getter = getattr(self._redis, "get", None)
+        if getter is None:
+            return False
+        raw = await getter(self._min_version_key(user_id))
+        if raw is None:
+            return False
+        try:
+            min_version = int(raw)
+        except (TypeError, ValueError):
+            return False
+        return token_version < min_version

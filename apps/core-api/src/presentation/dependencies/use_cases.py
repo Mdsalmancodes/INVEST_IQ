@@ -86,11 +86,13 @@ def get_login_use_case(
 def get_refresh_token_use_case(
     session: Annotated[AsyncSession, Depends(get_db_session)],
     jwt_provider: Annotated[JwtProvider, Depends(get_jwt_provider)],
+    token_blacklist: Annotated[TokenBlacklist, Depends(get_token_blacklist)],
 ) -> RefreshTokenUseCase:
     return RefreshTokenUseCase(
         SqlAlchemyUserRepository(session),
         SqlAlchemyRefreshTokenRepository(session),
         jwt_provider,
+        token_blacklist=token_blacklist,
     )
 
 
@@ -103,9 +105,12 @@ def get_logout_use_case(
 
 def get_logout_everywhere_use_case(
     session: Annotated[AsyncSession, Depends(get_db_session)],
+    token_blacklist: Annotated[TokenBlacklist, Depends(get_token_blacklist)],
 ) -> LogoutEverywhereUseCase:
     return LogoutEverywhereUseCase(
-        SqlAlchemyUserRepository(session), SqlAlchemyRefreshTokenRepository(session)
+        SqlAlchemyUserRepository(session),
+        SqlAlchemyRefreshTokenRepository(session),
+        token_blacklist=token_blacklist,
     )
 
 def get_email_service(
@@ -167,6 +172,7 @@ def get_reset_password_use_case(
     session: Annotated[AsyncSession, Depends(get_db_session)],
     redis_clients: Annotated[RedisClients, Depends(get_redis_clients)],
     hasher: Annotated[Argon2PasswordHasher, Depends(get_password_hasher)],
+    token_blacklist: Annotated[TokenBlacklist, Depends(get_token_blacklist)],
 ) -> ResetPasswordUseCase:
     return ResetPasswordUseCase(
         SqlAlchemyUserRepository(session),
@@ -174,6 +180,7 @@ def get_reset_password_use_case(
         password_reset_store(redis_clients.session),
         hasher,
         audit_logger=AuditLogger(SqlAlchemyAuditLogRepository(session)),
+        token_blacklist=token_blacklist,
     )
 
 

@@ -59,6 +59,9 @@ async def authenticate_websocket(
     if await token_blacklist.is_blacklisted(claims.jti):
         raise WebSocketAuthError("Access token has been revoked")
 
+    if await token_blacklist.is_token_version_revoked(str(claims.user_id), claims.token_version):
+        raise WebSocketAuthError("Access token has been revoked")
+
     return claims
 
 

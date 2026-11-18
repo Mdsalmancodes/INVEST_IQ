@@ -58,6 +58,10 @@ class ConnectionManager:
 
     async def connect(self, user_id: str, websocket: WebSocket) -> SubscriptionRegistry:
         await websocket.accept()
+        return await self.register_accepted(user_id, websocket)
+
+    async def register_accepted(self, user_id: str, websocket: WebSocket) -> SubscriptionRegistry:
+        """Registers an already-accepted WebSocket (used by first-frame auth)."""
         connection = _Connection(websocket=websocket)
         async with self._lock:
             self._connections_by_user[user_id][websocket] = connection

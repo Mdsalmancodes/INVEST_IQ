@@ -14,7 +14,7 @@
  */
 
 import { useAuthStore } from "../store/auth-store";
-import { ApiError } from "./auth-api";
+import { ApiError, authApi } from "./auth-api";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
@@ -94,14 +94,27 @@ export async function authorizedRequest<TResponse>(
     throw new ApiError("NOT_AUTHENTICATED", "No active session", 401, path);
   }
 
-  const response = await fetch(`${getClientApiBaseUrl()}${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${accessToken}`,
-      ...options.headers,
-    },
-  });
+  const doFetch = (token: string) =>
+    fetch(`${getClientApiBaseUrl()}${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        ...options.headers,
+      },
+    });
+
+  let response = await doFetch(accessToken);
+
+  if (response.status === 401 && typeof authApi?.refreshAccessToken === "function") {
+    try {
+      const refreshed = await authApi.refreshAccessToken();
+      useAuthStore.getState().setAccessToken(refreshed.access_token);
+      response = await doFetch(refreshed.access_token);
+    } catch {
+      useAuthStore.getState().clearSession();
+    }
+  }
 
   if (response.status === 204) {
     return undefined as TResponse;

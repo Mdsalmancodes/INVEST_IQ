@@ -1,37 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { getClientApiBaseUrl } from "../../../lib/api-client-helpers";
+import { authApi } from "../../../lib/auth-api";
 import { useAuthStore } from "../../../store/auth-store";
 
 /**
- * Converts core-api's http(s) base URL (or same-origin reverse proxy) into
- * the equivalent ws(s) URL for the realtime endpoint.
+ * Builds the WebSocket URL for first-frame authentication.
+ * Never appends the JWT to the URL query string so tokens cannot leak into
+ * browser history, reverse-proxy (Nginx) logs, or Uvicorn access logs.
  */
-function toWebSocketUrl(token: string): string {
+function toWebSocketUrl(): string {
   const httpBaseUrl = getClientApiBaseUrl();
   if (!httpBaseUrl && typeof window !== "undefined") {
     const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    return `${wsProto}//${window.location.host}/api/v1/realtime/ws?token=${encodeURIComponent(token)}`;
+    return `${wsProto}//${window.location.host}/api/v1/realtime/ws?auth=frame`;
   }
   const wsBase = (httpBaseUrl || "http://localhost:8000").replace(/^http/, "ws");
-  return `${wsBase}/api/v1/realtime/ws?token=${encodeURIComponent(token)}`;
+  return `${wsBase}/api/v1/realtime/ws?auth=frame`;
 }
 
-/**
- * Connection lifecycle states exposed for UI indicators (connection
- * banner, offline badge, reconnecting spinner, etc — Task 12 consumes
- * this directly):
- * - "connecting": initial handshake in flight, never connected yet this mount.
- * - "connected": handshake succeeded, socket is open.
- * - "reconnecting": was connected at least once, socket dropped, a
- *   backoff-scheduled reconnect attempt is pending or in flight.
- * - "offline": not authenticated (no access token) — nothing to connect to.
- */
 export type RealtimeConnectionState = "connecting" | "connected" | "reconnecting" | "offline";
 
-/** Server -> client frame shapes, matching realtime_router.py's protocol exactly. */
 export interface RealtimeEnvelope {
   type: string;
   topic?: string;
@@ -40,203 +31,404 @@ export interface RealtimeEnvelope {
 }
 
 type MessageListener = (envelope: RealtimeEnvelope) => void;
+type StateListener = (state: RealtimeConnectionState) => void;
 
 const INITIAL_BACKOFF_MS = 1_000;
 const MAX_BACKOFF_MS = 30_000;
-/**
- * Client-side keep-alive ping interval. The server already sends its own
- * {"type":"heartbeat"} frame every 15s (realtime_router.py) as a
- * keep-alive the client doesn't need to explicitly ack — this client-side
- * ping is a SEPARATE, additional signal: sending a message and never
- * receiving anything back (including no heartbeat) is how a silently-dead
- * connection (e.g. a network path that drops packets without a clean TCP
- * close) gets detected proactively rather than waiting on the browser's
- * own OS-level TCP timeout, which can be very long. 20s (slightly longer
- * than the server's 15s heartbeat) means a healthy connection always has
- * *something* arriving well before this client ping would even matter.
- */
+const MAX_RECONNECT_ATTEMPTS = 5;
 const CLIENT_PING_INTERVAL_MS = 20_000;
+const WS_POLICY_VIOLATION_CLOSE_CODE = 1008;
+const TOKEN_EXPIRY_SAFETY_MARGIN_MS = 5_000;
 
 export interface UseRealtimeConnectionResult {
   connectionState: RealtimeConnectionState;
-  /** Subscribes to a topic on the server and registers a local listener
-   * for messages on that topic. Returns an unsubscribe function that
-   * both removes the local listener and tells the server to unsubscribe
-   * (a no-op server-side if another local listener is still registered
-   * for the same topic — see the internal ref-counting below). */
   subscribe: (topic: string, listener: MessageListener) => () => void;
 }
 
 /**
- * useRealtimeConnection — Phase 9 frontend WebSocket client
- * infrastructure. Establishes and maintains ONE WebSocket connection to
- * core-api's `/api/v1/realtime/ws` endpoint for the lifetime of the
- * authenticated session, exposing:
- * - `connectionState` for connection/offline/reconnecting UI indicators.
- * - `subscribe(topic, listener)` — the composable per-topic API every
- *   Task 12 dashboard widget builds on (ticker/watchlist/portfolio/ai/
- *   sentiment/alert widgets each subscribe to their own topic
- *   independently, without knowing about each other or sharing a single
- *   "lastMessage" value that would force every widget to filter it).
+ * True module-level singleton managing ONE WebSocket connection per browser tab.
  *
- * DESIGN — single shared connection, not one-per-widget: multiple
- * dashboard widgets subscribing to different topics all share this one
- * hook's single underlying WebSocket (a module-level singleton, see
- * below) rather than each opening their own connection — matches
- * ConnectionManager's own server-side design, where each browser TAB is
- * one connection, not each WIDGET. React components using this hook are
- * simply attaching/detaching listeners to an already-open (or
- * connecting) shared socket.
- *
- * RECONNECTION — exponential backoff starting at 1s, doubling each
- * failed attempt, capped at 30s (disclosed, considered defaults — no
- * existing spec value was found for this specific timing). On successful
- * reconnect, every currently-registered topic is automatically
- * re-subscribed (re-subscribing to an already-subscribed topic is
- * documented server-side as a no-op, so this is always safe) — this is
- * the client half of the "server's job is making reconnection cheap"
- * design documented in realtime_service.py.
+ * All components calling `useRealtimeConnection()` (ConnectionStatusBadge,
+ * DashboardLayout, and live widgets) share this single underlying socket and
+ * topic ref-count table instead of opening duplicate simultaneous sockets.
  */
-export function useRealtimeConnection(): UseRealtimeConnectionResult {
-  const accessToken = useAuthStore((state) => state.accessToken);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const [connectionState, setConnectionState] = useState<RealtimeConnectionState>(
-    isAuthenticated ? "connecting" : "offline"
-  );
+class RealtimeConnectionManager {
+  private socket: WebSocket | null = null;
+  private connectionState: RealtimeConnectionState = "offline";
+  private stateListeners = new Set<StateListener>();
+  private listenersByTopic = new Map<string, Set<MessageListener>>();
+  private activeSubscribers = 0;
 
-  const socketRef = useRef<WebSocket | null>(null);
-  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const backoffMsRef = useRef(INITIAL_BACKOFF_MS);
-  const listenersByTopicRef = useRef<Map<string, Set<MessageListener>>>(new Map());
-  const hasConnectedOnceRef = useRef(false);
-  const isUnmountedRef = useRef(false);
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private pingTimer: ReturnType<typeof setInterval> | null = null;
+  private backoffMs = INITIAL_BACKOFF_MS;
+  private reconnectAttempts = 0;
+  private hasConnectedOnce = false;
+  private activeToken: string | null = null;
+  private authRefreshAttemptedForToken: string | null = null;
+  private isRefreshingAuth = false;
+  private intentionalCloseSockets = new WeakSet<WebSocket>();
+  private unsubscribeAuthStore: (() => void) | null = null;
+  private onlineListenerAttached = false;
 
-  const sendAction = useCallback((action: string, extra?: Record<string, unknown>) => {
-    const socket = socketRef.current;
+  private handleOnline = (): void => {
+    const { isAuthenticated, accessToken } = useAuthStore.getState();
+    if (
+      this.activeSubscribers > 0 &&
+      isAuthenticated &&
+      accessToken &&
+      this.connectionState === "offline"
+    ) {
+      this.reconnectAttempts = 0;
+      this.backoffMs = INITIAL_BACKOFF_MS;
+      this.authRefreshAttemptedForToken = null;
+      void this.connect();
+    }
+  };
+
+  getState(): RealtimeConnectionState {
+    return this.connectionState;
+  }
+
+  private setState(next: RealtimeConnectionState): void {
+    if (this.connectionState === next) return;
+    this.connectionState = next;
+    for (const listener of this.stateListeners) {
+      listener(next);
+    }
+  }
+
+  private clearTimers(): void {
+    if (this.reconnectTimer !== null) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    if (this.pingTimer !== null) {
+      clearInterval(this.pingTimer);
+      this.pingTimer = null;
+    }
+  }
+
+  private closeCurrentSocket(): void {
+    const existing = this.socket;
+    this.socket = null;
+    if (existing) {
+      this.intentionalCloseSockets.add(existing);
+      try {
+        existing.close();
+      } catch {
+        // Ignore already-closed socket errors.
+      }
+    }
+  }
+
+  private sendAction(action: string, extra?: Record<string, unknown>): void {
+    const socket = this.socket;
     if (socket && socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify({ action, ...extra }));
     }
-  }, []);
+  }
 
-  const connect = useCallback(() => {
-    if (!accessToken) {
-      setConnectionState("offline");
+  private ensureStoreSubscribed(): void {
+    if (!this.unsubscribeAuthStore) {
+      this.unsubscribeAuthStore = useAuthStore.subscribe((state, prevState) => {
+        if (this.activeSubscribers <= 0) return;
+
+        if (!state.isAuthenticated || !state.accessToken) {
+          this.disconnect();
+          return;
+        }
+
+        if (
+          state.accessToken !== prevState.accessToken ||
+          (!prevState.isAuthenticated && state.isAuthenticated)
+        ) {
+          this.reconnectAttempts = 0;
+          this.backoffMs = INITIAL_BACKOFF_MS;
+          this.authRefreshAttemptedForToken = null;
+          this.clearTimers();
+          this.closeCurrentSocket();
+          void this.connect();
+        }
+      });
+    }
+
+    if (!this.onlineListenerAttached && typeof window !== "undefined") {
+      window.addEventListener("online", this.handleOnline);
+      this.onlineListenerAttached = true;
+    }
+  }
+
+  attach(listener: StateListener): () => void {
+    this.stateListeners.add(listener);
+    this.activeSubscribers += 1;
+    this.ensureStoreSubscribed();
+
+    const { isAuthenticated, accessToken } = useAuthStore.getState();
+    if (isAuthenticated && accessToken) {
+      if (!this.socket && this.reconnectTimer === null && !this.isRefreshingAuth) {
+        this.reconnectAttempts = 0;
+        this.backoffMs = INITIAL_BACKOFF_MS;
+        this.hasConnectedOnce = false;
+        void this.connect();
+      }
+    } else {
+      this.setState("offline");
+    }
+
+    listener(this.connectionState);
+
+    return () => {
+      this.stateListeners.delete(listener);
+      this.activeSubscribers = Math.max(0, this.activeSubscribers - 1);
+      if (this.activeSubscribers === 0) {
+        this.disconnect();
+      }
+    };
+  }
+
+  subscribeTopic(topic: string, listener: MessageListener): () => void {
+    const wasAlreadySubscribed = this.listenersByTopic.has(topic);
+    let listeners = this.listenersByTopic.get(topic);
+    if (!listeners) {
+      listeners = new Set();
+      this.listenersByTopic.set(topic, listeners);
+    }
+    listeners.add(listener);
+
+    if (!wasAlreadySubscribed) {
+      this.sendAction("subscribe", { topics: [topic] });
+    }
+
+    return () => {
+      const currentListeners = this.listenersByTopic.get(topic);
+      if (!currentListeners) return;
+      currentListeners.delete(listener);
+      if (currentListeners.size === 0) {
+        this.listenersByTopic.delete(topic);
+        this.sendAction("unsubscribe", { topics: [topic] });
+      }
+    };
+  }
+
+  private async attemptAuthRecovery(rejectedToken: string): Promise<void> {
+    if (this.isRefreshingAuth) return;
+
+    // Never retry auth refresh endlessly for the same rejected token.
+    if (this.authRefreshAttemptedForToken === rejectedToken) {
+      this.clearTimers();
+      this.closeCurrentSocket();
+      useAuthStore.getState().clearSession();
+      this.setState("offline");
       return;
     }
 
-    const socket = new WebSocket(toWebSocketUrl(accessToken));
-    socketRef.current = socket;
+    this.authRefreshAttemptedForToken = rejectedToken;
+    this.isRefreshingAuth = true;
+    this.setState("reconnecting");
 
-    socket.onopen = () => {
-      backoffMsRef.current = INITIAL_BACKOFF_MS;
-      hasConnectedOnceRef.current = true;
-      setConnectionState("connected");
-
-      // Re-subscribe to every topic any listener is currently registered
-      // for — safe/idempotent server-side, and necessary because the
-      // server's SubscriptionRegistry is per-CONNECTION, so a brand new
-      // socket starts with zero subscriptions regardless of what the
-      // previous (now-dead) connection had.
-      const topics = Array.from(listenersByTopicRef.current.keys());
-      if (topics.length > 0) {
-        sendAction("subscribe", { topics });
+    try {
+      const result = await authApi.refreshAccessToken();
+      if (!result?.access_token || result.access_token === rejectedToken) {
+        useAuthStore.getState().clearSession();
+        this.setState("offline");
+        return;
       }
 
-      if (pingTimerRef.current) clearInterval(pingTimerRef.current);
-      pingTimerRef.current = setInterval(() => sendAction("ping"), CLIENT_PING_INTERVAL_MS);
+      // Updating the store triggers our store subscriber (or we connect below
+      // if no subscriber fired because activeSubscribers changed).
+      this.isRefreshingAuth = false;
+      useAuthStore.getState().setAccessToken(result.access_token);
+      if (
+        this.activeSubscribers > 0 &&
+        !this.socket &&
+        this.reconnectTimer === null &&
+        useAuthStore.getState().isAuthenticated
+      ) {
+        void this.connect();
+      }
+    } catch {
+      this.isRefreshingAuth = false;
+      this.clearTimers();
+      this.closeCurrentSocket();
+      useAuthStore.getState().clearSession();
+      this.setState("offline");
+    } finally {
+      this.isRefreshingAuth = false;
+    }
+  }
+
+  private async connect(): Promise<void> {
+    if (this.activeSubscribers <= 0) return;
+
+    const { isAuthenticated, accessToken, expiresAt } = useAuthStore.getState();
+    if (!isAuthenticated || !accessToken) {
+      this.setState("offline");
+      return;
+    }
+
+    // If the in-memory token is already locally expired, refresh BEFORE opening
+    // a doomed WebSocket handshake.
+    if (
+      expiresAt !== null &&
+      Date.now() >= expiresAt - TOKEN_EXPIRY_SAFETY_MARGIN_MS
+    ) {
+      await this.attemptAuthRecovery(accessToken);
+      return;
+    }
+
+    this.clearTimers();
+    this.closeCurrentSocket();
+
+    this.activeToken = accessToken;
+    this.setState(this.hasConnectedOnce ? "reconnecting" : "connecting");
+
+    const socket = new WebSocket(toWebSocketUrl());
+    this.socket = socket;
+
+    socket.onopen = () => {
+      if (this.socket !== socket) return;
+
+      // First frame MUST be auth so the JWT never travels in the URL.
+      socket.send(JSON.stringify({ action: "auth", token: accessToken }));
+
+      this.backoffMs = INITIAL_BACKOFF_MS;
+      this.reconnectAttempts = 0;
+      this.hasConnectedOnce = true;
+      this.setState("connected");
+
+      const topics = Array.from(this.listenersByTopic.keys());
+      if (topics.length > 0) {
+        this.sendAction("subscribe", { topics });
+      }
+
+      if (this.pingTimer !== null) clearInterval(this.pingTimer);
+      this.pingTimer = setInterval(() => this.sendAction("ping"), CLIENT_PING_INTERVAL_MS);
     };
 
     socket.onmessage = (event) => {
+      if (this.socket !== socket) return;
       let envelope: RealtimeEnvelope;
       try {
         envelope = JSON.parse(event.data as string) as RealtimeEnvelope;
       } catch {
-        return; // malformed frame — never crash the connection over it
+        return;
       }
       if (envelope.topic) {
-        const listeners = listenersByTopicRef.current.get(envelope.topic);
+        const listeners = this.listenersByTopic.get(envelope.topic);
         if (listeners) {
           for (const listener of listeners) listener(envelope);
         }
       }
     };
 
-    socket.onclose = () => {
-      if (pingTimerRef.current) {
-        clearInterval(pingTimerRef.current);
-        pingTimerRef.current = null;
+    socket.onclose = (event?: { code?: number; reason?: string }) => {
+      if (this.pingTimer !== null) {
+        clearInterval(this.pingTimer);
+        this.pingTimer = null;
       }
-      if (isUnmountedRef.current) return;
 
-      setConnectionState(hasConnectedOnceRef.current ? "reconnecting" : "connecting");
+      const wasIntentional = this.intentionalCloseSockets.has(socket);
+      if (this.socket === socket) {
+        this.socket = null;
+      }
+      if (wasIntentional || this.activeSubscribers <= 0) {
+        return;
+      }
 
-      const delay = backoffMsRef.current;
-      backoffMsRef.current = Math.min(delay * 2, MAX_BACKOFF_MS);
-      reconnectTimerRef.current = setTimeout(connect, delay);
+      const currentAuth = useAuthStore.getState();
+      if (!currentAuth.isAuthenticated || !currentAuth.accessToken) {
+        this.setState("offline");
+        return;
+      }
+
+      const closeCode = event?.code;
+      const closeReason = (event?.reason ?? "").toLowerCase();
+      const isAuthFailure =
+        closeCode === WS_POLICY_VIOLATION_CLOSE_CODE ||
+        closeReason.includes("expired") ||
+        closeReason.includes("revoked") ||
+        closeReason.includes("invalid access token");
+
+      if (isAuthFailure) {
+        // If a newer token is already in the store (e.g. rotated by useSessionManager),
+        // immediately reconnect with the fresh token; otherwise run single-flight refresh.
+        if (currentAuth.accessToken !== this.activeToken) {
+          this.reconnectAttempts = 0;
+          this.backoffMs = INITIAL_BACKOFF_MS;
+          void this.connect();
+          return;
+        }
+        void this.attemptAuthRecovery(this.activeToken ?? currentAuth.accessToken);
+        return;
+      }
+
+      // Bounded exponential backoff for transient network drops.
+      if (this.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+        this.setState("offline");
+        return;
+      }
+
+      this.reconnectAttempts += 1;
+      this.setState(this.hasConnectedOnce ? "reconnecting" : "connecting");
+
+      const delay = this.backoffMs;
+      this.backoffMs = Math.min(delay * 2, MAX_BACKOFF_MS);
+      this.reconnectTimer = setTimeout(() => {
+        this.reconnectTimer = null;
+        void this.connect();
+      }, delay);
     };
 
-    // onerror is intentionally not separately handled: a WebSocket error
-    // is always followed by a close event (per the WHATWG spec), which
-    // already drives the reconnect-with-backoff logic above — a
-    // duplicate handler here would just double-schedule reconnects.
     socket.onerror = () => {};
-  }, [accessToken, sendAction]);
+  }
+
+  disconnect(): void {
+    this.clearTimers();
+    this.closeCurrentSocket();
+    this.hasConnectedOnce = false;
+    this.reconnectAttempts = 0;
+    this.backoffMs = INITIAL_BACKOFF_MS;
+    this.activeToken = null;
+    this.authRefreshAttemptedForToken = null;
+    this.isRefreshingAuth = false;
+    this.setState("offline");
+  }
+
+  resetForTests(): void {
+    this.disconnect();
+    this.stateListeners.clear();
+    this.listenersByTopic.clear();
+    this.activeSubscribers = 0;
+    if (this.unsubscribeAuthStore) {
+      this.unsubscribeAuthStore();
+      this.unsubscribeAuthStore = null;
+    }
+    if (this.onlineListenerAttached && typeof window !== "undefined") {
+      window.removeEventListener("online", this.handleOnline);
+      this.onlineListenerAttached = false;
+    }
+  }
+}
+
+const realtimeManager = new RealtimeConnectionManager();
+
+export function __resetRealtimeSingletonForTests(): void {
+  realtimeManager.resetForTests();
+}
+
+export function useRealtimeConnection(): UseRealtimeConnectionResult {
+  const [connectionState, setConnectionState] = useState<RealtimeConnectionState>(() =>
+    useAuthStore.getState().isAuthenticated ? realtimeManager.getState() : "offline"
+  );
 
   useEffect(() => {
-    isUnmountedRef.current = false;
+    return realtimeManager.attach(setConnectionState);
+  }, []);
 
-    if (!isAuthenticated) {
-      setConnectionState("offline");
-      socketRef.current?.close();
-      socketRef.current = null;
-      return;
-    }
-
-    hasConnectedOnceRef.current = false;
-    backoffMsRef.current = INITIAL_BACKOFF_MS;
-    connect();
-
-    return () => {
-      isUnmountedRef.current = true;
-      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-      if (pingTimerRef.current) clearInterval(pingTimerRef.current);
-      socketRef.current?.close();
-      socketRef.current = null;
-    };
-    // Re-runs (tearing down and reconnecting) whenever the token itself
-    // changes (login/logout/refresh-rotation) — connect() already reads
-    // the latest accessToken via closure, this dependency just controls
-    // WHEN a fresh connection cycle starts.
-  }, [isAuthenticated, accessToken, connect]);
-
-  const subscribe = useCallback(
-    (topic: string, listener: MessageListener): (() => void) => {
-      const listenersByTopic = listenersByTopicRef.current;
-      const wasAlreadySubscribed = listenersByTopic.has(topic);
-      let listeners = listenersByTopic.get(topic);
-      if (!listeners) {
-        listeners = new Set();
-        listenersByTopic.set(topic, listeners);
-      }
-      listeners.add(listener);
-
-      if (!wasAlreadySubscribed) {
-        sendAction("subscribe", { topics: [topic] });
-      }
-
-      return () => {
-        const currentListeners = listenersByTopic.get(topic);
-        if (!currentListeners) return;
-        currentListeners.delete(listener);
-        if (currentListeners.size === 0) {
-          listenersByTopic.delete(topic);
-          sendAction("unsubscribe", { topics: [topic] });
-        }
-      };
-    },
-    [sendAction]
-  );
+  const subscribe = useCallback((topic: string, listener: MessageListener): (() => void) => {
+    return realtimeManager.subscribeTopic(topic, listener);
+  }, []);
 
   return { connectionState, subscribe };
 }

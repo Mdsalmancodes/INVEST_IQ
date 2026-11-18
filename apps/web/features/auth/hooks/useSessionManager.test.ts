@@ -16,6 +16,7 @@ vi.mock("../../../lib/auth-api", () => ({
     refreshAccessToken: vi.fn(),
     logoutCurrentSession: vi.fn().mockResolvedValue(undefined),
   },
+  subscribeAuthSync: vi.fn(() => () => {}),
 }));
 
 function base64UrlEncode(input: string): string {

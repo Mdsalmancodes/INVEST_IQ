@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.application.auth.list_login_history_use_case import ListLoginHistoryCommand
 from src.application.auth.list_login_history_use_case import (
@@ -50,7 +51,12 @@ from src.application.auth.verify_email_use_case import (
 from src.application.auth.verify_email_use_case import (
     VerifyEmailUseCase as VerifyEmailUseCaseType,
 )
-from src.domain.auth.exceptions import AuthDomainError
+from src.domain.auth.exceptions import (
+    AuthDomainError,
+    InvalidCredentialsError,
+    TokenRevokedError,
+)
+from src.infrastructure.persistence.postgres.session import get_db_session
 from src.presentation.dependencies.auth import CurrentUser, get_current_user
 from src.presentation.dependencies.use_cases import (
     get_list_login_history_use_case,
@@ -81,12 +87,13 @@ from src.presentation.dto.auth_dto import (
     VerifyEmailRequest,
 )
 from src.presentation.exception_handlers import raise_as_http
+from src.presentation.request_ip import resolve_client_ip
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
 
 def _client_ip(request: Request) -> str | None:
-    return request.client.host if request.client is not None else None
+    return resolve_client_ip(request)
 
 
 from src.application.watchlist.ensure_default_watchlist_use_case import EnsureDefaultWatchlistUseCase
@@ -144,6 +151,7 @@ async def login(
     body: LoginRequest,
     request: Request,
     use_case: Annotated[LoginUseCaseType, Depends(get_login_use_case)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> LoginResponse:
     try:
         result = await use_case.execute(
@@ -155,6 +163,12 @@ async def login(
                 device_label=None,  # derived server-side from user-agent in a later phase
             )
         )
+    except InvalidCredentialsError as exc:
+        # Persist LOGIN_FAILED audit_logs and login_history entries even though
+        # this request returns 401 (otherwise get_db_session rolls them back).
+        await session.commit()
+        raise_as_http(exc)
+        raise
     except AuthDomainError as exc:
         raise_as_http(exc)
         raise
@@ -165,9 +179,16 @@ async def login(
 async def refresh_token(
     body: RefreshTokenRequest,
     use_case: Annotated[RefreshTokenUseCaseType, Depends(get_refresh_token_use_case)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> RefreshTokenResponse:
     try:
         result = await use_case.execute(RefreshTokenCommand(body.refresh_token))
+    except TokenRevokedError as exc:
+        # Persist refresh-token reuse-detection session revocations even though
+        # this request returns 401 (otherwise get_db_session rolls them back).
+        await session.commit()
+        raise_as_http(exc)
+        raise
     except AuthDomainError as exc:
         raise_as_http(exc)
         raise

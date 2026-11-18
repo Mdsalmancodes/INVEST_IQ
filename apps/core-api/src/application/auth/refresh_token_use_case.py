@@ -25,6 +25,7 @@ from src.infrastructure.security.refresh_token_generator import (
     generate_refresh_token,
     hash_refresh_token,
 )
+from src.infrastructure.security.token_blacklist import TokenBlacklist
 
 _REFRESH_TOKEN_TTL_DAYS = 30
 
@@ -46,10 +47,12 @@ class RefreshTokenUseCase:
         user_repository: UserRepository,
         refresh_token_repository: RefreshTokenRepository,
         jwt_provider: JwtProvider,
+        token_blacklist: TokenBlacklist | None = None,
     ) -> None:
         self._user_repository = user_repository
         self._refresh_token_repository = refresh_token_repository
         self._jwt_provider = jwt_provider
+        self._token_blacklist = token_blacklist
 
     async def execute(self, command: RefreshTokenCommand) -> RefreshTokenResult:
         token_hash = hash_refresh_token(command.raw_refresh_token)
@@ -68,6 +71,10 @@ class RefreshTokenUseCase:
             if user is not None:
                 user.invalidate_all_sessions()
                 await self._user_repository.save(user)
+                if self._token_blacklist is not None:
+                    await self._token_blacklist.set_min_token_version(
+                        str(user.id), user.token_version
+                    )
             raise TokenRevokedError(
                 "Refresh token has already been used — all sessions have been revoked"
             )

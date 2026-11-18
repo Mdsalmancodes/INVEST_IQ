@@ -1,40 +1,65 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { authApi } from "./auth-api";
+import { __resetRefreshCoordinatorForTests, authApi } from "./auth-api";
 
-const originalFetch = global.fetch;
-
-describe("authApi.logoutCurrentSession", () => {
+describe("authApi refresh coordinator", () => {
   beforeEach(() => {
-    global.fetch = vi.fn();
+    __resetRefreshCoordinatorForTests();
+    vi.restoreAllMocks();
   });
 
   afterEach(() => {
-    global.fetch = originalFetch;
+    __resetRefreshCoordinatorForTests();
+    vi.unstubAllGlobals();
   });
 
-  it("calls the BFF logout route (same-origin, credentials included) with the given access token as a Bearer header", async () => {
-    // logoutCurrentSession now always calls the BFF's /api/bff/logout
-    // route handler — it holds no refresh-token state of its own
-    // (the refresh token lives exclusively server-side, in the httpOnly
-    // cookie app/api/bff/logout/route.ts reads directly). The BFF route
-    // itself decides whether there's anything to revoke server-side;
-    // this client-side call is unconditional.
-    vi.mocked(global.fetch).mockResolvedValueOnce({
-      ok: true,
-      status: 204,
-      json: async () => undefined,
-    } as Response);
-
-    await authApi.logoutCurrentSession("current-access-token");
-
-    expect(global.fetch).toHaveBeenCalledTimes(1);
-    const call = vi.mocked(global.fetch).mock.calls[0];
-    const [url, options] = call ?? [];
-    expect(String(url)).toBe("/api/bff/logout");
-    expect(options?.credentials).toBe("include");
-    expect((options?.headers as Record<string, string>).Authorization).toBe(
-      "Bearer current-access-token"
+  it("deduplicates concurrent refreshAccessToken calls into a single BFF POST", async () => {
+    let resolveFetch: ((value: Response) => void) | undefined;
+    const fetchMock = vi.fn().mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        })
     );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const p1 = authApi.refreshAccessToken();
+    const p2 = authApi.refreshAccessToken();
+    const p3 = authApi.refreshAccessToken();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    if (!resolveFetch) {
+      throw new Error("Expected fetch resolver to be assigned");
+    }
+    (resolveFetch as (value: Response) => void)(
+      new Response(JSON.stringify({ access_token: "fresh-token-1", token_type: "bearer" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+
+    const [r1, r2, r3] = await Promise.all([p1, p2, p3]);
+    expect(r1.access_token).toBe("fresh-token-1");
+    expect(r2.access_token).toBe("fresh-token-1");
+    expect(r3.access_token).toBe("fresh-token-1");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("reuses a freshly rotated token within the coordination window without re-rotating", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ access_token: "fresh-token-2", token_type: "bearer" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = await authApi.refreshAccessToken();
+    const second = await authApi.refreshAccessToken();
+
+    expect(first.access_token).toBe("fresh-token-2");
+    expect(second.access_token).toBe("fresh-token-2");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

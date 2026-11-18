@@ -131,7 +131,11 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           <input
             id="email"
             type="email"
+            inputMode="email"
             autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="investor@investiq.ai"
             className={`h-10 w-full rounded-xl border bg-[#02070D]/75 pl-10 pr-3 text-sm text-slate-100 placeholder-slate-500 backdrop-blur-md transition-all duration-200 focus:outline-none ${
               errors.email
@@ -167,6 +171,9 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
             id="password"
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="At least 10 characters"
             className={`h-10 w-full rounded-xl border bg-[#02070D]/75 pl-10 pr-10 text-sm text-slate-100 placeholder-slate-500 backdrop-blur-md transition-all duration-200 focus:outline-none ${
               errors.password

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 
-import { authApi } from "../../../lib/auth-api";
+import { authApi, subscribeAuthSync } from "../../../lib/auth-api";
 import { useAuthStore } from "../../../store/auth-store";
 
 /**
@@ -133,4 +133,44 @@ export function useSessionManager(): void {
     // (new expiresAt) re-schedules this effect against the NEW token's
     // expiry rather than continuing to count down against a stale one.
   }, [isAuthenticated, expiresAt, accessToken, setAccessToken, logoutAndRedirect]);
+
+  // --- Cross-tab session synchronization -------------------------------
+  useEffect(() => {
+    if (typeof subscribeAuthSync !== "function") {
+      return;
+    }
+    return subscribeAuthSync({
+      onTokenRefreshed: (newAccessToken) => {
+        if (useAuthStore.getState().accessToken !== newAccessToken) {
+          setAccessToken(newAccessToken);
+        }
+      },
+      onLogout: () => {
+        if (useAuthStore.getState().isAuthenticated) {
+          clearSession();
+          router.replace("/login");
+        }
+      },
+    });
+  }, [setAccessToken, clearSession, router]);
+
+  // --- Tab wake-up proactive refresh -----------------------------------
+  useEffect(() => {
+    if (!isAuthenticated || typeof document === "undefined") {
+      return;
+    }
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== "visible") return;
+      const state = useAuthStore.getState();
+      if (!state.isAuthenticated || state.expiresAt === null) return;
+      if (Date.now() >= state.expiresAt - REFRESH_LEAD_TIME_MS) {
+        void authApi
+          .refreshAccessToken()
+          .then((result) => setAccessToken(result.access_token))
+          .catch(() => logoutAndRedirect());
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [isAuthenticated, setAccessToken, logoutAndRedirect]);
 }

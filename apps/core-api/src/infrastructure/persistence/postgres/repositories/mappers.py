@@ -7,6 +7,8 @@ points from infrastructure to domain, never the reverse (Document 2 §4.1).
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from src.domain.auth.entities import LoginHistoryEntry, RefreshToken, Role, User
 from src.domain.auth.value_objects import Email, HashedPassword, UserId
 from src.infrastructure.persistence.postgres.models import (
@@ -50,6 +52,8 @@ def user_to_model(entity: User, *, existing: UserModel | None = None) -> UserMod
     model.role = entity.role.value
     model.token_version = entity.token_version
     model.email_verified_at = entity.email_verified_at
+    if existing is not None:
+        model.updated_at = datetime.now(UTC)
     return model
 
 

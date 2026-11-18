@@ -37,6 +37,7 @@ from src.config import Settings, get_settings
 from src.domain.auth.exceptions import InvalidTokenError, TokenExpiredError
 from src.infrastructure.persistence.redis.clients import get_redis_clients
 from src.infrastructure.security.jwt_provider import JwtProvider
+from src.presentation.request_ip import resolve_client_ip
 
 _RATE_LIMIT_KEY_PREFIX = "ratelimit:general:"
 _AI_TRAINING_PATHS = frozenset({"/api/v1/ai/models/train", "/api/v1/ai/models/retrain"})
@@ -75,7 +76,7 @@ def _resolve_identity(request: Request, settings: Settings) -> str:
             return f"user:{claims.user_id}"
         except (InvalidTokenError, TokenExpiredError):
             pass
-    client_ip = request.client.host if request.client is not None else "unknown"
+    client_ip = resolve_client_ip(request) or "unknown"
     return f"ip:{client_ip}"
 
 

@@ -66,6 +66,7 @@ logger = get_logger(__name__)
 router = APIRouter(prefix="/api/v1/realtime", tags=["realtime"])
 
 HEARTBEAT_INTERVAL_SECONDS = 15.0
+AUTH_FRAME_TIMEOUT_SECONDS = 5.0
 
 
 @router.websocket("/ws")
@@ -75,9 +76,32 @@ async def realtime_websocket(
     jwt_provider: Annotated[JwtProvider, Depends(get_jwt_provider)],
     redis_clients: Annotated[RedisClients, Depends(get_redis_clients)],
 ) -> None:
+    auth_mode = websocket.query_params.get("auth")
     token = websocket.query_params.get("token")
+    accepted = False
 
     try:
+        if auth_mode == "frame" and token is None:
+            # First-frame authentication avoids putting JWTs in query URLs
+            # (never exposed in browser history, Nginx, or Uvicorn access logs).
+            await websocket.accept()
+            accepted = True
+            try:
+                auth_frame = await asyncio.wait_for(
+                    websocket.receive_json(), timeout=AUTH_FRAME_TIMEOUT_SECONDS
+                )
+            except TimeoutError as exc:
+                raise WebSocketAuthError("Authentication frame timed out") from exc
+            except WebSocketDisconnect:
+                return
+            except Exception as exc:  # noqa: BLE001
+                raise WebSocketAuthError("Invalid authentication frame") from exc
+
+            if not isinstance(auth_frame, dict) or auth_frame.get("action") != "auth":
+                raise WebSocketAuthError("First WebSocket frame must be an auth action")
+            frame_token = auth_frame.get("token")
+            token = frame_token if isinstance(frame_token, str) and frame_token else None
+
         claims = await authenticate_websocket(websocket, token, jwt_provider, redis_clients)
     except WebSocketAuthError as exc:
         # The handshake itself (accept()) must happen before a close code
@@ -86,14 +110,18 @@ async def realtime_websocket(
         # standard pattern for a rejected-but-not-silently-dropped
         # connection, letting the client's onclose handler see the real
         # reason rather than a generic connection-refused error.
-        await websocket.accept()
+        if not accepted:
+            await websocket.accept()
         await websocket.close(code=WS_POLICY_VIOLATION_CLOSE_CODE, reason=str(exc))
         logger.warning("realtime.auth_rejected", reason=str(exc))
         return
 
     user_id = str(claims.user_id)
 
-    subscriptions = await connection_manager.connect(user_id, websocket)
+    if accepted:
+        subscriptions = await connection_manager.register_accepted(user_id, websocket)
+    else:
+        subscriptions = await connection_manager.connect(user_id, websocket)
     heartbeat_task: asyncio.Task[None] | None = None
     try:
         await websocket.send_json({"type": "connected", "userId": user_id})

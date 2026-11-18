@@ -95,6 +95,15 @@ async def get_current_user(
             detail="Access token has been revoked",
         )
 
+    is_version_revoked = getattr(token_blacklist, "is_token_version_revoked", None)
+    if is_version_revoked is not None and await is_version_revoked(
+        str(claims.user_id), claims.token_version
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Access token has been revoked",
+        )
+
     return CurrentUser(
         user_id=claims.user_id, role=claims.role, token_version=claims.token_version,
         jti=claims.jti, expires_at=claims.expires_at,

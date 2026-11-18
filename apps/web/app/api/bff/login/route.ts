@@ -1,47 +1,80 @@
 import { NextResponse } from "next/server";
 
-/**
- * BFF login route — Document 3 §7.4's target architecture, step 4:
- * "Next.js BFF sets Refresh Token as httpOnly+secure+sameSite=strict
- * cookie." This is the missing piece middleware.ts's own docstring
- * names as the reason its dashboard gate was written against the
- * TARGET architecture but not yet exercised end-to-end — this route is
- * that missing piece.
- *
- * Forwards the login request to core-api unchanged, then splits the
- * response: the refresh_token is set as an httpOnly/secure/sameSite=strict
- * cookie (never touches client JS, matching Document 3 §7.4's XSS
- * rationale), while only the access_token is returned in the JSON body
- * for useAuthStore to hold in memory (unchanged behavior on the client
- * side — see store/auth-store.ts's own docstring on why the access token
- * stays in-memory-only).
- */
-
 const CORE_API_BASE_URL =
-  process.env.CORE_API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+  process.env.CORE_API_INTERNAL_URL ??
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  "http://localhost:8000";
 const REFRESH_TOKEN_COOKIE_NAME = "investiq_refresh_token";
-// Matches core-api's own jwt_refresh_token_ttl_days=30 default (src/config.py)
-// — the cookie's own expiry should not outlive the token it carries.
 const REFRESH_TOKEN_COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+
+function isHttpsRequest(request: Request): boolean {
+  const forwardedProto = request.headers.get("x-forwarded-proto") ?? "";
+  const firstProto = forwardedProto.split(",")[0]?.trim().toLowerCase();
+  return firstProto === "https" || request.url.startsWith("https://");
+}
+
+function buildForwardedHeaders(request: Request): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const passthrough = [
+    "user-agent",
+    "x-forwarded-for",
+    "x-real-ip",
+    "cf-connecting-ip",
+    "x-forwarded-proto",
+    "x-forwarded-host",
+  ] as const;
+  for (const name of passthrough) {
+    const value = request.headers.get(name);
+    if (value) headers[name] = value;
+  }
+  return headers;
+}
 
 export async function POST(request: Request): Promise<NextResponse> {
   const body = await request.text();
 
-  const coreApiResponse = await fetch(`${CORE_API_BASE_URL}/api/v1/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body,
-  });
+  let coreApiResponse: Response;
+  try {
+    coreApiResponse = await fetch(`${CORE_API_BASE_URL}/api/v1/auth/login`, {
+      method: "POST",
+      headers: buildForwardedHeaders(request),
+      body,
+    });
+  } catch {
+    return NextResponse.json(
+      {
+        success: false,
+        error: {
+          code: "UPSTREAM_UNAVAILABLE",
+          message: "Authentication service is temporarily unreachable. Please try again.",
+        },
+      },
+      { status: 502 }
+    );
+  }
 
   const responseBody = await coreApiResponse.text();
 
   if (!coreApiResponse.ok) {
-    // Forward core-api's error shape/status unchanged — the BFF is a
-    // transparent proxy on the error path, same principle
-    // HttpAiServiceClient's own docstring uses for core-api<->ai-service.
+    const contentType = coreApiResponse.headers.get("content-type") ?? "application/json";
+    if (!contentType.includes("application/json")) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "UPSTREAM_ERROR",
+            message: `Authentication service returned HTTP ${coreApiResponse.status}. Please try again.`,
+          },
+        },
+        { status: coreApiResponse.status }
+      );
+    }
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const retryAfter = coreApiResponse.headers.get("retry-after");
+    if (retryAfter) headers["Retry-After"] = retryAfter;
     return new NextResponse(responseBody, {
       status: coreApiResponse.status,
-      headers: { "Content-Type": "application/json" },
+      headers,
     });
   }
 
@@ -56,12 +89,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     token_type: parsed.token_type,
   });
 
-  const isHttps =
-    request.headers.get("x-forwarded-proto") === "https" || request.url.startsWith("https://");
-
   response.cookies.set(REFRESH_TOKEN_COOKIE_NAME, parsed.refresh_token, {
     httpOnly: true,
-    secure: isHttps,
+    secure: isHttpsRequest(request),
     sameSite: "strict",
     path: "/",
     maxAge: REFRESH_TOKEN_COOKIE_MAX_AGE_SECONDS,

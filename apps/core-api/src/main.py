@@ -22,6 +22,7 @@ from src.application.portfolio.calculation_service import PortfolioCalculationSe
 from src.application.watchlist.enrichment_service import WatchlistEnrichmentService
 from src.config import get_settings
 from src.infrastructure.http.ai_service_http_client import get_ai_service_http_client
+from src.infrastructure.logging.token_redaction import install_jwt_redaction_filters
 from src.infrastructure.market_data.cache import MarketDataCache
 from src.infrastructure.market_data.real_price_provider import RealPriceProvider
 from src.infrastructure.persistence.postgres.repositories.alert_repository import (
@@ -83,12 +84,14 @@ from src.presentation.routers.watchlist_router import router as watchlist_router
 from src.presentation.security_headers_middleware import SecurityHeadersMiddleware
 
 logger = get_logger(__name__)
+install_jwt_redaction_filters()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     configure_logging(service_name=settings.service_name, level=settings.log_level)
+    install_jwt_redaction_filters()
     logger.info("service.startup", environment=settings.environment)
 
     # Phase 9 — Real-Time Market Intelligence. One RealtimeService per

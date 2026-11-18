@@ -214,3 +214,57 @@ class TestRealtimeWebSocketHeartbeat:
             frame = websocket.receive_json()
 
         assert frame["type"] in ("pong", "heartbeat")
+
+
+class TestRealtimeFirstFrameAuth:
+    def test_first_frame_auth_accepts_valid_token_without_query_token(self) -> None:
+        get_connection_manager.cache_clear()
+        app = _build_test_app()
+        token = _issue_token()
+        client = TestClient(app)
+
+        with client.websocket_connect("/api/v1/realtime/ws?auth=frame") as websocket:
+            websocket.send_json({"action": "auth", "token": token})
+            first_frame = websocket.receive_json()
+            websocket.send_json({"action": "ping"})
+            second_frame = websocket.receive_json()
+
+        assert first_frame["type"] == "connected"
+        assert second_frame == {"type": "pong"}
+
+    def test_first_frame_auth_rejects_expired_token_with_1008(self) -> None:
+        get_connection_manager.cache_clear()
+        app = _build_test_app()
+        settings = get_settings()
+        provider = JwtProvider(
+            current_kid=settings.jwt_kid,
+            current_secret=settings.jwt_secret.get_secret_value(),
+            access_token_ttl_minutes=-1,
+        )
+        expired_token = provider.issue_access_token(UserId.new(), Role.USER, token_version=0)
+        client = TestClient(app)
+
+        try:
+            with client.websocket_connect("/api/v1/realtime/ws?auth=frame") as websocket:
+                websocket.send_json({"action": "auth", "token": expired_token})
+                websocket.receive_json()
+            raised = False
+        except Exception:
+            raised = True
+
+        assert raised is True
+
+    def test_first_frame_auth_rejects_non_auth_first_frame(self) -> None:
+        get_connection_manager.cache_clear()
+        app = _build_test_app()
+        client = TestClient(app)
+
+        try:
+            with client.websocket_connect("/api/v1/realtime/ws?auth=frame") as websocket:
+                websocket.send_json({"action": "ping"})
+                websocket.receive_json()
+            raised = False
+        except Exception:
+            raised = True
+
+        assert raised is True

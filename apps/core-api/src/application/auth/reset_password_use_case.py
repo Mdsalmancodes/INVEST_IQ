@@ -26,6 +26,7 @@ from src.domain.auth.repositories import RefreshTokenRepository, UserRepository
 from src.domain.auth.value_objects import Email, PlaintextPassword, UserId
 from src.infrastructure.security.common_password_blocklist import is_common_password
 from src.infrastructure.security.password_hasher import Argon2PasswordHasher
+from src.infrastructure.security.token_blacklist import TokenBlacklist
 from src.infrastructure.security.verification_token_store import VerificationTokenStore
 
 if TYPE_CHECKING:
@@ -109,12 +110,14 @@ class ResetPasswordUseCase:
         token_store: VerificationTokenStore,
         password_hasher: Argon2PasswordHasher,
         audit_logger: AuditLogger | None = None,
+        token_blacklist: TokenBlacklist | None = None,
     ) -> None:
         self._user_repository = user_repository
         self._refresh_token_repository = refresh_token_repository
         self._token_store = token_store
         self._password_hasher = password_hasher
         self._audit_logger = audit_logger
+        self._token_blacklist = token_blacklist
 
     async def execute(self, command: ResetPasswordCommand) -> UserId:
         new_password = PlaintextPassword(command.new_password)
@@ -140,6 +143,8 @@ class ResetPasswordUseCase:
         # refresh token also stops working immediately, not just on its
         # next (already-blocked-by-version-check) access token exchange.
         await self._refresh_token_repository.revoke_all_for_user(user.id, datetime.now(UTC))
+        if self._token_blacklist is not None:
+            await self._token_blacklist.set_min_token_version(str(user.id), user.token_version)
 
         if self._audit_logger is not None:
             await self._audit_logger.record(

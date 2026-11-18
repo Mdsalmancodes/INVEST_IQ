@@ -74,9 +74,11 @@ class LogoutEverywhereUseCase:
         self,
         user_repository: UserRepository,
         refresh_token_repository: RefreshTokenRepository,
+        token_blacklist: TokenBlacklist | None = None,
     ) -> None:
         self._user_repository = user_repository
         self._refresh_token_repository = refresh_token_repository
+        self._token_blacklist = token_blacklist
 
     async def execute(self, command: LogoutEverywhereCommand) -> None:
         await self._refresh_token_repository.revoke_all_for_user(command.user_id, datetime.now(UTC))
@@ -84,3 +86,7 @@ class LogoutEverywhereUseCase:
         if user is not None:
             user.invalidate_all_sessions()
             await self._user_repository.save(user)
+            if self._token_blacklist is not None:
+                await self._token_blacklist.set_min_token_version(
+                    str(user.id), user.token_version
+                )

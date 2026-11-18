@@ -1,24 +1,35 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
-/**
- * BFF refresh route — Document 3 §7.4 step 5: "On Access Token expiry,
- * client calls /auth/refresh silently, BFF forwards the httpOnly refresh
- * cookie to core-api, which validates it against the stored hash,
- * rotates it (issues new refresh token, invalidates old one — refresh
- * token rotation prevents replay), and returns new Access Token."
- *
- * The raw refresh token never reaches client JS in either direction:
- * read here server-side from the httpOnly cookie (never exposed via
- * request.json()), sent to core-api, and the ROTATED replacement is
- * written back into the same httpOnly cookie — only the new access
- * token is returned in the JSON body.
- */
-
 const CORE_API_BASE_URL =
-  process.env.CORE_API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+  process.env.CORE_API_INTERNAL_URL ??
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  "http://localhost:8000";
 const REFRESH_TOKEN_COOKIE_NAME = "investiq_refresh_token";
 const REFRESH_TOKEN_COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+
+function isHttpsRequest(request: Request): boolean {
+  const forwardedProto = request.headers.get("x-forwarded-proto") ?? "";
+  const firstProto = forwardedProto.split(",")[0]?.trim().toLowerCase();
+  return firstProto === "https" || request.url.startsWith("https://");
+}
+
+function buildForwardedHeaders(request: Request): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const passthrough = [
+    "user-agent",
+    "x-forwarded-for",
+    "x-real-ip",
+    "cf-connecting-ip",
+    "x-forwarded-proto",
+    "x-forwarded-host",
+  ] as const;
+  for (const name of passthrough) {
+    const value = request.headers.get(name);
+    if (value) headers[name] = value;
+  }
+  return headers;
+}
 
 export async function POST(request: Request): Promise<NextResponse> {
   const cookieStore = await cookies();
@@ -34,11 +45,25 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  const coreApiResponse = await fetch(`${CORE_API_BASE_URL}/api/v1/auth/refresh`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh_token: refreshToken }),
-  });
+  let coreApiResponse: Response;
+  try {
+    coreApiResponse = await fetch(`${CORE_API_BASE_URL}/api/v1/auth/refresh`, {
+      method: "POST",
+      headers: buildForwardedHeaders(request),
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    });
+  } catch {
+    return NextResponse.json(
+      {
+        success: false,
+        error: {
+          code: "UPSTREAM_UNAVAILABLE",
+          message: "Authentication service is temporarily unreachable.",
+        },
+      },
+      { status: 502 }
+    );
+  }
 
   const responseBody = await coreApiResponse.text();
 
@@ -47,10 +72,11 @@ export async function POST(request: Request): Promise<NextResponse> {
       status: coreApiResponse.status,
       headers: { "Content-Type": "application/json" },
     });
-    // A rejected refresh token (expired/already-rotated/reuse-detected)
-    // can never become valid again — clear the now-useless cookie rather
-    // than leaving a dead value sitting in the browser.
-    response.cookies.delete(REFRESH_TOKEN_COOKIE_NAME);
+    // Only clear the cookie on definitive auth rejection (401/403), NOT on
+    // transient 5xx proxy outages so users aren't logged out by a brief blip.
+    if (coreApiResponse.status === 401 || coreApiResponse.status === 403) {
+      response.cookies.delete(REFRESH_TOKEN_COOKIE_NAME);
+    }
     return response;
   }
 
@@ -65,12 +91,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     token_type: parsed.token_type,
   });
 
-  const isHttps =
-    request.headers.get("x-forwarded-proto") === "https" || request.url.startsWith("https://");
-
   response.cookies.set(REFRESH_TOKEN_COOKIE_NAME, parsed.refresh_token, {
     httpOnly: true,
-    secure: isHttps,
+    secure: isHttpsRequest(request),
     sameSite: "strict",
     path: "/",
     maxAge: REFRESH_TOKEN_COOKIE_MAX_AGE_SECONDS,

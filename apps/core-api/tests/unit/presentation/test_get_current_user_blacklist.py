@@ -74,3 +74,16 @@ class TestGetCurrentUserTokenBlacklist:
             response = await client.get("/whoami", headers={"Authorization": f"Bearer {token}"})
         assert response.status_code == 401
         assert "revoked" in response.json()["detail"].lower()
+
+    async def test_a_token_older_than_min_token_version_is_rejected_with_401(self) -> None:
+        class VersionedFakeBlacklist(FakeTokenBlacklist):
+            async def is_token_version_revoked(self, user_id: str, token_version: int) -> bool:
+                return token_version < 1
+
+        token, _ = _issue_token()  # token_version=0
+        app = _build_test_app(VersionedFakeBlacklist())
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.get("/whoami", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 401
+        assert "revoked" in response.json()["detail"].lower()

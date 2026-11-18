@@ -42,17 +42,39 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null);
+    const normalizedEmail = values.email.trim().toLowerCase();
     try {
-      const result = await authApi.login(values);
+      const result = await authApi.login({
+        email: normalizedEmail,
+        password: values.password,
+      });
       if (rememberMe && typeof window !== "undefined") {
-        localStorage.setItem("investiq_remember_email", values.email);
+        localStorage.setItem("investiq_remember_email", normalizedEmail);
       }
       onSuccess(result.access_token);
     } catch (error) {
       if (error instanceof ApiError) {
-        setServerError(error.message);
+        if (error.status === 0 || error.code === "NETWORK_ERROR") {
+          setServerError(
+            "Network error: unable to reach the authentication server. Please check your internet connection and try again."
+          );
+        } else if (error.status === 401) {
+          setServerError(
+            "Invalid email or password. Please verify your email spelling (check mobile autocorrect) or use Forgot Password."
+          );
+        } else if (error.status === 429) {
+          setServerError(
+            error.message || "Too many login attempts. Please wait a few minutes and try again."
+          );
+        } else if (error.status >= 500) {
+          setServerError(
+            `Authentication service temporarily unavailable (HTTP ${error.status}). Please retry in a moment.`
+          );
+        } else {
+          setServerError(error.message);
+        }
       } else {
-        setServerError("Something went wrong. Please try again.");
+        setServerError("Unable to complete sign-in due to an unexpected error. Please try again.");
       }
     }
   };
@@ -80,7 +102,11 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           <input
             id="email"
             type="email"
+            inputMode="email"
             autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="investor@investiq.ai"
             className={`h-11 w-full rounded-xl border bg-[#02070D]/75 pl-10 pr-3 text-sm text-slate-100 placeholder-slate-500 backdrop-blur-md transition-all duration-200 focus:outline-none ${
               errors.email
@@ -116,6 +142,9 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             id="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="••••••••••••"
             className={`h-11 w-full rounded-xl border bg-[#02070D]/75 pl-10 pr-10 text-sm text-slate-100 placeholder-slate-500 backdrop-blur-md transition-all duration-200 focus:outline-none ${
               errors.password

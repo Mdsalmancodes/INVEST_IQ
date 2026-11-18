@@ -69,4 +69,44 @@ describe("LoginForm", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/invalid email or password/i);
   });
+
+  it("disables mobile autocapitalize and autocorrect on email and password inputs", () => {
+    render(<LoginForm onSuccess={vi.fn()} />);
+    const emailInput = screen.getByLabelText(/email/i);
+    const passwordInput = screen.getByLabelText(/password/i);
+
+    expect(emailInput).toHaveAttribute("autocapitalize", "none");
+    expect(emailInput).toHaveAttribute("autocorrect", "off");
+    expect(emailInput).toHaveAttribute("inputmode", "email");
+    expect(passwordInput).toHaveAttribute("autocapitalize", "none");
+    expect(passwordInput).toHaveAttribute("autocorrect", "off");
+  });
+
+  it("distinguishes proxy/server errors and network failures from invalid credentials", async () => {
+    const { ApiError } = await vi.importActual<typeof AuthApiModule>("../../../lib/auth-api");
+    const user = userEvent.setup();
+
+    vi.mocked(authApi.login).mockRejectedValueOnce(
+      new ApiError("UPSTREAM_UNAVAILABLE", "Bad Gateway", 502)
+    );
+    const { unmount } = render(<LoginForm onSuccess={vi.fn()} />);
+    await user.type(screen.getByLabelText(/email/i), "user@example.com");
+    await user.type(screen.getByLabelText(/password/i), "somepassword");
+    await user.click(screen.getByRole("button", { name: /sign in/i }));
+    const alert502 = await screen.findByRole("alert");
+    expect(alert502).toHaveTextContent(/temporarily unavailable/i);
+    expect(alert502).not.toHaveTextContent(/invalid email or password/i);
+    unmount();
+
+    vi.mocked(authApi.login).mockRejectedValueOnce(
+      new ApiError("NETWORK_ERROR", "Failed to fetch", 0)
+    );
+    render(<LoginForm onSuccess={vi.fn()} />);
+    await user.type(screen.getByLabelText(/email/i), "user@example.com");
+    await user.type(screen.getByLabelText(/password/i), "somepassword");
+    await user.click(screen.getByRole("button", { name: /sign in/i }));
+    const alertNet = await screen.findByRole("alert");
+    expect(alertNet).toHaveTextContent(/network error/i);
+    expect(alertNet).not.toHaveTextContent(/invalid email or password/i);
+  });
 });
