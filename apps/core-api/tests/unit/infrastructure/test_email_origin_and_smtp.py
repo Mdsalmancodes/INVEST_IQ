@@ -80,9 +80,13 @@ class TestSMTPEmailServiceLinksAndHeaders:
 
         assert ok is True
         msg = captured["message"]
-        raw = msg.as_string()  # type: ignore[union-attr]
-        assert "https://demo-example.trycloudflare.com/verify-email?token=tok_verify_123" in raw
-        assert "localhost:3000" not in raw
+        parts = {part.get_content_type(): part.get_content() for part in msg.iter_parts()}  # type: ignore[union-attr]
+        assert "text/plain" in parts and "text/html" in parts
+        expected_url = "https://demo-example.trycloudflare.com/verify-email?token=tok_verify_123"
+        assert expected_url in parts["text/plain"]
+        assert expected_url in parts["text/html"]
+        assert "localhost:3000" not in parts["text/plain"]
+        assert "localhost:3000" not in parts["text/html"]
         assert "@gmail.com>" in msg["Message-ID"]  # type: ignore[index]
         assert ".local" not in msg["Message-ID"]  # type: ignore[index]
         assert msg["Auto-Submitted"] == "auto-generated"  # type: ignore[index]
@@ -104,6 +108,11 @@ class TestSMTPEmailServiceLinksAndHeaders:
             ok = await svc.send_password_reset_email("qa@investiq.local", "tok_reset_456")
 
         assert ok is True
-        raw = captured["message"].as_string()  # type: ignore[union-attr]
-        assert "https://demo-example.trycloudflare.com/reset-password?token=tok_reset_456" in raw
-        assert "localhost:3000" not in raw
+        msg = captured["message"]
+        parts = {part.get_content_type(): part.get_content() for part in msg.iter_parts()}  # type: ignore[union-attr]
+        expected_url = "https://demo-example.trycloudflare.com/reset-password?token=tok_reset_456"
+        assert expected_url in parts["text/plain"]
+        assert expected_url in parts["text/html"]
+        assert "localhost:3000" not in parts["text/plain"]
+        assert "localhost:3000" not in parts["text/html"]
+

@@ -40,7 +40,7 @@ if errorlevel 1 (
 )
 
 echo Waiting for investiq-core-api startup...
-timeout /t 5 /nobreak >nul
+ping -n 6 127.0.0.1 >nul
 docker exec investiq-core-api python -c "from src.config import get_settings; s = get_settings(); print('ACTIVE email_base_url =', s.email_base_url)"
 popd
 
