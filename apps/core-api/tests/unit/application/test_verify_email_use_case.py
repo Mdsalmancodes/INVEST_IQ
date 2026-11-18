@@ -112,3 +112,25 @@ class TestVerifyEmail:
 
         with pytest.raises(InvalidTokenError):
             await verify_use_case.execute(VerifyEmailCommand(issued.raw_token))
+
+    async def test_resending_verification_invalidates_superseded_token(self) -> None:
+        user_repo = FakeUserRepository()
+        user = await _make_unverified_user(user_repo)
+        token_store = FakeVerificationTokenStore()
+        request_use_case = RequestEmailVerificationUseCase(user_repo, token_store)
+        verify_use_case = VerifyEmailUseCase(user_repo, token_store)
+
+        first = await request_use_case.execute(
+            RequestEmailVerificationCommand(str(user.email))
+        )
+        second = await request_use_case.execute(
+            RequestEmailVerificationCommand(str(user.email))
+        )
+        assert first is not None and second is not None
+        assert first.raw_token != second.raw_token
+
+        with pytest.raises(InvalidTokenError):
+            await verify_use_case.execute(VerifyEmailCommand(first.raw_token))
+
+        verified_user_id = await verify_use_case.execute(VerifyEmailCommand(second.raw_token))
+        assert verified_user_id == user.id

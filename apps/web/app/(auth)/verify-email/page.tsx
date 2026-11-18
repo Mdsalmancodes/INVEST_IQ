@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
+import { ResendVerificationPanel } from "../../../features/auth/components/ResendVerificationPanel";
 import { ApiError, authApi } from "../../../lib/auth-api";
 
 type VerificationStatus = "verifying" | "success" | "error";
@@ -98,6 +99,11 @@ function VerifyEmailPageContent() {
           {errorMessage}
         </p>
       </div>
+      <ResendVerificationPanel
+        compact
+        heading="Request a Fresh Verification Link"
+        description="If your previous link expired, was already used, or pointed to an older address, enter your email below to receive a new link."
+      />
       <Link
         href="/login"
         className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 hover:underline"

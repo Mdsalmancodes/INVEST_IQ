@@ -29,7 +29,8 @@ export class ApiError extends Error {
     message: string,
     public readonly status: number,
     public readonly endpoint?: string,
-    public readonly details?: unknown
+    public readonly details?: unknown,
+    public readonly retryAfterSeconds?: number
   ) {
     super(message);
     this.name = "ApiError";
@@ -161,7 +162,13 @@ function buildHttpApiError(response: Response, body: unknown, path: string): Api
       ? "RATE_LIMITED"
       : "REQUEST_FAILED";
 
-  return new ApiError(code, detail, response.status, path, body);
+  const retryAfterHeader = response.headers.get("retry-after");
+  const parsedRetryAfter = retryAfterHeader ? Number.parseInt(retryAfterHeader, 10) : NaN;
+  const retryAfterSeconds = Number.isFinite(parsedRetryAfter) && parsedRetryAfter > 0
+    ? parsedRetryAfter
+    : undefined;
+
+  return new ApiError(code, detail, response.status, path, body, retryAfterSeconds);
 }
 
 async function request<TResponse>(
@@ -329,6 +336,12 @@ export const authApi = {
 
   requestEmailVerification: (email: string) =>
     request<MessageResponse>("/api/v1/auth/request-email-verification", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+
+  resendVerificationEmail: (email: string) =>
+    request<MessageResponse>("/api/v1/auth/resend-verification", {
       method: "POST",
       body: JSON.stringify({ email }),
     }),

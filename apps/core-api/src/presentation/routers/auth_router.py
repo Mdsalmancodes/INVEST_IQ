@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.application.auth.list_login_history_use_case import ListLoginHistoryCommand
@@ -56,7 +56,12 @@ from src.domain.auth.exceptions import (
     InvalidCredentialsError,
     TokenRevokedError,
 )
+from src.domain.auth.value_objects import Email
 from src.infrastructure.persistence.postgres.session import get_db_session
+from src.infrastructure.persistence.redis.clients import RedisClients, get_redis_clients
+from src.infrastructure.rate_limiting.email_verification_rate_limiter import (
+    EmailVerificationRateLimiter,
+)
 from src.presentation.dependencies.auth import CurrentUser, get_current_user
 from src.presentation.dependencies.use_cases import (
     get_list_login_history_use_case,
@@ -233,20 +238,60 @@ async def logout_everywhere(
     await use_case.execute(LogoutEverywhereCommand(current_user.user_id))
 
 
+async def _handle_resend_verification(
+    body: RequestEmailVerificationRequest,
+    request: Request,
+    use_case: RequestEmailVerificationUseCaseType,
+    redis_clients: RedisClients,
+) -> MessageResponse:
+    try:
+        normalized_email = str(Email(body.email))
+    except AuthDomainError as exc:
+        raise_as_http(exc)
+        raise
+
+    limiter = EmailVerificationRateLimiter(redis_clients.session)
+    decision = await limiter.check_and_consume(normalized_email, _client_ip(request))
+    if not decision.allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=decision.reason,
+            headers={"Retry-After": str(decision.retry_after_seconds)},
+        )
+
+    # Response is identical whether or not the account exists or is already
+    # verified (Document 6 §15.1 enumeration mitigation).
+    await use_case.execute(RequestEmailVerificationCommand(normalized_email))
+    return MessageResponse(
+        message=(
+            "If an unverified account exists for this email, a fresh verification link "
+            "has been sent. Please check your Gmail Inbox, Spam, or Junk folder."
+        )
+    )
+
+
 @router.post("/request-email-verification", response_model=MessageResponse)
 async def request_email_verification(
     body: RequestEmailVerificationRequest,
+    request: Request,
     use_case: Annotated[
         RequestEmailVerificationUseCaseType, Depends(get_request_email_verification_use_case)
     ],
+    redis_clients: Annotated[RedisClients, Depends(get_redis_clients)],
 ) -> MessageResponse:
-    # Response is identical whether or not the account exists/is already
-    # verified (Document 6 §15.1 enumeration mitigation) — the result is
-    # deliberately not inspected here beyond calling execute().
-    await use_case.execute(RequestEmailVerificationCommand(body.email))
-    return MessageResponse(
-        message="If an account exists for this email, a verification link has been sent."
-    )
+    return await _handle_resend_verification(body, request, use_case, redis_clients)
+
+
+@router.post("/resend-verification", response_model=MessageResponse)
+async def resend_verification(
+    body: RequestEmailVerificationRequest,
+    request: Request,
+    use_case: Annotated[
+        RequestEmailVerificationUseCaseType, Depends(get_request_email_verification_use_case)
+    ],
+    redis_clients: Annotated[RedisClients, Depends(get_redis_clients)],
+) -> MessageResponse:
+    return await _handle_resend_verification(body, request, use_case, redis_clients)
 
 
 @router.post("/verify-email", response_model=MessageResponse)

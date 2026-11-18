@@ -57,7 +57,8 @@ class RequestEmailVerificationUseCase:
         layer must respond identically either way (Document 6 §15.1
         enumeration mitigation: "does this email exist" must never be
         observable from this endpoint's response)."""
-        user = await self._user_repository.get_by_email(Email(command.email))
+        email = Email(command.email)
+        user = await self._user_repository.get_by_email(email)
         if user is None or user.is_email_verified:
             return None
         raw_token = await self._token_store.issue(str(user.id))
@@ -67,18 +68,18 @@ class RequestEmailVerificationUseCase:
         if self._email_service is not None:
             try:
                 sent = await self._email_service.send_verification_email(
-                    command.email, raw_token
+                    str(email), raw_token
                 )
                 if not sent:
                     logger.warning(
                         "email.verification.delivery_failed",
-                        recipient=command.email,
+                        recipient=str(email),
                         user_id=str(user.id),
                     )
             except Exception:
                 logger.error(
                     "email.verification.send_error",
-                    recipient=command.email,
+                    recipient=str(email),
                     user_id=str(user.id),
                     exc_info=True,
                 )

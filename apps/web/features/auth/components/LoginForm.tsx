@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { ApiError, authApi } from "../../../lib/auth-api";
+import { ResendVerificationPanel } from "./ResendVerificationPanel";
 
 export interface LoginFormProps {
   onSuccess: (accessToken: string) => void;
@@ -23,6 +24,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [showResendPanel, setShowResendPanel] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -31,6 +33,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -39,6 +42,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       password: "",
     },
   });
+
+  const watchedEmail = watch("email");
 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null);
@@ -61,6 +66,12 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         } else if (error.status === 401) {
           setServerError(
             "Invalid email or password. Please verify your email spelling (check mobile autocorrect) or use Forgot Password."
+          );
+        } else if (error.status === 403) {
+          setShowResendPanel(true);
+          setServerError(
+            error.message ||
+              "Your email address is not verified yet. Request a fresh verification link below."
           );
         } else if (error.status === 429) {
           setServerError(
@@ -222,6 +233,26 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           </>
         )}
       </button>
+
+      {/* Email Verification Recovery Toggle */}
+      <div className="flex flex-col items-center gap-3 pt-1">
+        <button
+          type="button"
+          onClick={() => setShowResendPanel((prev) => !prev)}
+          className="text-xs font-medium text-cyan-400/90 hover:text-cyan-300 transition-colors hover:underline"
+        >
+          {showResendPanel ? "Hide Resend Verification" : "Resend Verification Email"}
+        </button>
+
+        {showResendPanel && (
+          <ResendVerificationPanel
+            initialEmail={watchedEmail}
+            compact
+            heading="Resend Verification Email"
+            description="Registered already but didn't receive a working link? Request a fresh verification email below."
+          />
+        )}
+      </div>
     </form>
   );
 }

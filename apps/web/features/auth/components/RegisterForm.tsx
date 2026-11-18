@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 
 import { ApiError, authApi } from "../../../lib/auth-api";
 import { PasswordStrengthMeter } from "./PasswordStrengthMeter";
+import { ResendVerificationPanel } from "./ResendVerificationPanel";
 
 export interface RegisterFormProps {
   onSuccess: (email: string) => void;
@@ -26,6 +27,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [termsError, setTermsError] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
+  const [duplicateEmail, setDuplicateEmail] = useState<string | null>(null);
 
   useEffect(() => {
     setIsMounted(true);
@@ -51,21 +53,27 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
   const onSubmit = async (values: RegisterFormValues) => {
     setServerError(null);
     setTermsError(null);
+    setDuplicateEmail(null);
 
     if (!agreeTerms) {
       setTermsError("You must agree to the Terms of Service and Privacy Policy.");
       return;
     }
 
+    const normalizedEmail = values.email.trim().toLowerCase();
+
     try {
       await authApi.register({
-        email: values.email,
+        email: normalizedEmail,
         password: values.password,
         full_name: values.fullName,
       });
-      onSuccess(values.email);
+      onSuccess(normalizedEmail);
     } catch (error) {
       if (error instanceof ApiError) {
+        if (error.status === 409) {
+          setDuplicateEmail(normalizedEmail);
+        }
         setServerError(error.message);
       } else {
         setServerError("Something went wrong. Please try again.");
@@ -299,6 +307,16 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           <span className="shrink-0 text-rose-400 font-bold">✕</span>
           <p>{serverError}</p>
         </div>
+      )}
+
+      {/* Existing Unverified Account Recovery */}
+      {duplicateEmail && (
+        <ResendVerificationPanel
+          initialEmail={duplicateEmail}
+          compact
+          heading="Need a Fresh Verification Link?"
+          description="If you already registered and haven't verified your email yet, request a new link below without changing your password."
+        />
       )}
 
       {/* Primary Submit Button */}
