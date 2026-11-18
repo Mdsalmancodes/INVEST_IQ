@@ -118,3 +118,4 @@ This matrix details the primary architectural, mathematical, and runtime defects
   - `pnpm --filter @investiq/web run test:unit features/market-data/components/TradingViewWidget.test.tsx`
 - **Test Results & Evidence:** All 4 unit tests passed, verifying container rendering, symbol normalization, and fallback button activation.
 - **Remaining Limitations:** None.
+

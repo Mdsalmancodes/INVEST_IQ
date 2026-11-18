@@ -52,3 +52,4 @@
 - **Market Data & Technical Charts (`TradingViewWidget.test.tsx`, `InstrumentDetails.test.tsx`):** TradingView container mounting, symbol formatting (`NSE:`, `BSE:`, `NASDAQ:`), script load error detection, automated fallback to native `lightweight-charts`.
 - **Portfolio Analytics & Performance:** Asset allocation pie charts, historical performance curves, correlation heatmap matrix, risk gauge cards.
 - **Stock News & Sentiment Card (`NewsSentimentCard.tsx`):** Bullish/Bearish sentiment meter, confidence percentage, "NO COVERAGE" fallback badge.
+

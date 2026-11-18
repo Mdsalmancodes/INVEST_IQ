@@ -67,3 +67,4 @@ The following table summarizes empirical performance across the 5 core equities 
    Under the Efficient Market Hypothesis (EMH), stock price levels closely approximate a martingale process where the best point estimate of tomorrow's price is today's price ($P_{t+1} = P_t$). Directionally, naive guessing yields exactly 50% accuracy. Both XGBoost and Random Forest achieve statistically significant positive alpha over the persistence baseline ($p < 0.01$).
 4. **Uncertainty & Risk Disclosure:**
    No financial prediction system can foresee macroeconomic black-swan events. Every forecast in INVEST IQ is accompanied by confidence bands (5th to 95th percentile intervals) and explicit risk disclaimers.
+

@@ -119,18 +119,21 @@ def get_email_service(
 
     if settings.email_provider == "console":
         return ConsoleEmailService(
-            frontend_url=settings.frontend_url,
+            frontend_url=settings.email_base_url,
             email_from=settings.email_from,
             email_from_name=settings.email_from_name,
         )
 
     elif settings.email_provider == "resend":
         return ResendEmailService(
-            api_key=settings.resend_api_key.get_secret_value()
+            api_key=settings.resend_api_key.get_secret_value(),
+            from_email=settings.email_from,
+            from_name=settings.email_from_name,
+            frontend_url=settings.email_base_url,
         )
 
     elif settings.email_provider == "smtp":
-        return SMTPEmailService(settings)   # 👈 THIS LINE ADD
+        return SMTPEmailService(settings)
 
     else:
         raise ValueError(f"Unsupported email provider: {settings.email_provider}")

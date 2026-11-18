@@ -100,3 +100,4 @@ Normal users querying predictions (`GET /api/v1/ai/predict/{symbol}`) **never wa
 - Predictions are served exclusively by the pre-loaded active champion model.
 - Inference latency is consistently under 50 milliseconds.
 - Retraining happens completely out-of-band in the background worker.
+

@@ -64,3 +64,4 @@ If an offline training run produces a high-accuracy candidate:
 2. Click **"Promote to Champion"**:
    - The prior champion is archived as inactive.
    - The new candidate is promoted and immediately begins serving live user inference.
+

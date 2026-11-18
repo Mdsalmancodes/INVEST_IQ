@@ -89,3 +89,4 @@ The `DecisionEngine` aggregates individual model signals into a unified investme
 To eliminate black-box opacity, TreeSHAP computes exact Shapley values for tree-based models:
 - Each technical feature receives a signed attribution score indicating whether it pushed the prediction toward bullish or bearish.
 - Top feature attributions are returned alongside predictions and visualized in the frontend UI.
+

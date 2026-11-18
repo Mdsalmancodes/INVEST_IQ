@@ -67,3 +67,4 @@ All production secrets must be provisioned via secret managers (AWS Secrets Mana
 - **Distributed Tracing:** OpenTelemetry tracing forwarding traces to Jaeger / Datadog.
 - **Log Aggregation:** JSON-structured log output forwarded to ELK Stack or AWS CloudWatch.
 - **Worker Heartbeat Alerting:** Alert triggered if `ml:worker:heartbeat` key in Redis is missing for > 30 seconds.
+

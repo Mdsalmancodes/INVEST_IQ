@@ -90,3 +90,4 @@ All tests executed without weakening assertions or disabling safety checks:
 - [ ] Confirm **Reconciled Prediction History** shows `Forecast-Price Dir. Accuracy`, Nov 16 reconciled against `₹1,367.00` (`Target: 2026-11-17`), and Nov 17 as `Pending`.
 - [ ] Switch symbols (`TCS.NS`, `INFY.NS`, `HDFCBANK.NS`, `ICICIBANK.NS`) and confirm all panels update cleanly with `4/4 Full Ensemble`.
 - [ ] Sign in as ordinary user (`qa_test_100@investiq.local`) and confirm **Model Administration** controls are completely hidden.
+

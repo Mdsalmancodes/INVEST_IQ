@@ -71,3 +71,4 @@ Network instability or third-party rate limits must never crash the user interfa
 - **Stock Splits:** Ratios are tracked in `corporate_actions`. When historical bars are ingested, `adjusted_close` is computed to adjust for split dilution, ensuring return calculations are continuous.
 - **Midnight Normalization:** Timestamps across multi-exchange bars are normalized to UTC midnight date boundaries to prevent intraday timezone mismatch during covariance matrix estimation.
 - **Zero Synthetic Fill:** Missing bars are never hallucinated or filled with random values. If an asset is suspended or untraded, it is excluded with an explicit warning.
+

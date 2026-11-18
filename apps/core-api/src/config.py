@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import urlparse
 
 from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -177,6 +178,51 @@ class Settings(BaseSettings):
     email_from: str = "noreply@investiq.ai"
     email_from_name: str = "INVEST IQ"
     frontend_url: str = "http://localhost:3000"
+    public_frontend_url: str | None = None
+
+    @field_validator("frontend_url", mode="before")
+    @classmethod
+    def _validate_frontend_url(cls, value: str) -> str:
+        cleaned = (value or "").strip().rstrip("/")
+        if not cleaned:
+            return "http://localhost:3000"
+        return cls._validate_origin(cleaned, allow_http_local=True, field_name="FRONTEND_URL")
+
+    @field_validator("public_frontend_url", mode="before")
+    @classmethod
+    def _validate_public_frontend_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip().rstrip("/")
+        if not cleaned:
+            return None
+        return cls._validate_origin(
+            cleaned, allow_http_local=False, field_name="PUBLIC_FRONTEND_URL"
+        )
+
+    @staticmethod
+    def _validate_origin(url: str, *, allow_http_local: bool, field_name: str) -> str:
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ValueError(f"{field_name} must be a valid http(s) origin (e.g. https://example.com)")
+        if parsed.username or parsed.password:
+            raise ValueError(f"{field_name} must not contain embedded credentials")
+        if parsed.path not in ("", "/") or parsed.query or parsed.fragment or parsed.params:
+            raise ValueError(f"{field_name} must be an origin only (no path, query, or fragment)")
+        hostname = (parsed.hostname or "").lower()
+        is_local = hostname in ("localhost", "127.0.0.1", "::1")
+        if parsed.scheme == "http" and not (allow_http_local and is_local):
+            raise ValueError(f"{field_name} must use https:// for public origins")
+        return f"{parsed.scheme}://{parsed.netloc}"
+
+    @property
+    def email_base_url(self) -> str:
+        """Centralized, server-validated origin used for all transactional email links.
+
+        Never derived from untrusted request Host / X-Forwarded-Host headers.
+        Uses PUBLIC_FRONTEND_URL when configured, otherwise falls back to FRONTEND_URL.
+        """
+        return (self.public_frontend_url or self.frontend_url).rstrip("/")
 # ✅ ADD THIS INSIDE class Settings
 
     smtp_host: str | None = None

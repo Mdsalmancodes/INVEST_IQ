@@ -136,3 +136,4 @@ Each model artifact registered in INVEST IQ contains a strict JSON metadata sche
   "active_jobs_count": 0
 }
 ```
+

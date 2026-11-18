@@ -39,3 +39,4 @@
 - **CPU:** 4+ Cores recommended (for concurrent background training and tree model fitting).
 - **RAM:** Minimum 8 GB (16 GB recommended for running PyTorch and Next.js concurrently).
 - **Disk Storage:** Minimum 10 GB free space for Docker images, PostgreSQL volumes, and versioned model checkpoints.
+

@@ -35,6 +35,7 @@ COPY --from=builder /app/libs/observability /app/libs/observability
 
 # Copy app code
 COPY apps/core-api/src/ ./src/
+COPY apps/core-api/templates/ ./templates/
 COPY apps/core-api/tests/ ./tests/
 COPY apps/core-api/alembic/ ./alembic/
 COPY apps/core-api/alembic.ini ./

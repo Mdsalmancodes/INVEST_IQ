@@ -79,3 +79,4 @@ async def get_portfolio(
 - **SQL Injection Prevention:** 100% of database queries utilize SQLAlchemy 2.0 async ORM with parameterized query compilation. Zero raw SQL string concatenation exists in production paths.
 - **XSS & HTML Sanitization:** News ingestion and text processing strip HTML tags using regular expression clean filters (`_HTML_TAG_RE`) and escape output entities.
 - **Client Rate-Limiting Integrity:** Rate-limiting middleware derives client identity strictly from authenticated JWT tokens or verified IP sockets; client-controlled bypass headers (e.g. `X-Bypass-Rate-Limit`) are forbidden from production code paths.
+
