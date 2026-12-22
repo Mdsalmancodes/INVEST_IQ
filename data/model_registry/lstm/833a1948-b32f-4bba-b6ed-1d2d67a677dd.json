@@ -3,7 +3,7 @@
   "family": "lstm",
   "id": "833a1948-b32f-4bba-b6ed-1d2d67a677dd",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "ICICIBANK.NS",
   "trained_at": "2026-11-17T18:51:52.189840+00:00",
   "training_data_range_end": "2026-11-16T18:30:00",

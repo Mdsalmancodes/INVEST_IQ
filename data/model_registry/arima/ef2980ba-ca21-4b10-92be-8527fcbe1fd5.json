@@ -1,18 +1,18 @@
 {
-  "id": "ef2980ba-ca21-4b10-92be-8527fcbe1fd5",
+  "artifact_location": "data/models/arima/RELIANCE.NS/20261117T190316226743Z.pkl",
   "family": "arima",
+  "id": "ef2980ba-ca21-4b10-92be-8527fcbe1fd5",
+  "rollout_percentage": 100,
+  "status": "archived",
   "symbol": "RELIANCE.NS",
-  "version_tag": "20261117T190316226743Z",
   "trained_at": "2026-11-17T19:03:17.678829+00:00",
-  "training_data_range_start": "2025-10-13T18:30:00",
   "training_data_range_end": "2026-11-16T18:30:00",
+  "training_data_range_start": "2025-10-13T18:30:00",
   "validation_metrics": {
     "mae": 63.900241196230844,
     "persistence_baseline_rmse": 24.1179,
     "promoted": 1.0,
     "rmse": 73.71031869581498
   },
-  "status": "active",
-  "artifact_location": "data/models/arima/RELIANCE.NS/20261117T190316226743Z.pkl",
-  "rollout_percentage": 100
+  "version_tag": "20261117T190316226743Z"
 }

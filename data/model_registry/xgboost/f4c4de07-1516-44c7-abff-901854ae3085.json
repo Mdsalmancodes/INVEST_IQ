@@ -3,7 +3,7 @@
   "family": "xgboost",
   "id": "f4c4de07-1516-44c7-abff-901854ae3085",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "ICICIBANK.NS",
   "trained_at": "2026-11-17T18:52:04.735602+00:00",
   "training_data_range_end": "2026-11-16T18:30:00",

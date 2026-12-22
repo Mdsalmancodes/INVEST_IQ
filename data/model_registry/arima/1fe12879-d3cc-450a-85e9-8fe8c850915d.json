@@ -3,7 +3,7 @@
   "family": "arima",
   "id": "1fe12879-d3cc-450a-85e9-8fe8c850915d",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "ICICIBANK.NS",
   "trained_at": "2026-11-17T18:51:56.695483+00:00",
   "training_data_range_end": "2026-11-16T18:30:00",

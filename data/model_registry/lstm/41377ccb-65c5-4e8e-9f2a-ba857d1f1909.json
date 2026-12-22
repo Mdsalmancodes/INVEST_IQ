@@ -1,0 +1,18 @@
+{
+  "artifact_location": "data/models/lstm/HDFCBANK.NS/20261206T185555335200Z.pt",
+  "family": "lstm",
+  "id": "41377ccb-65c5-4e8e-9f2a-ba857d1f1909",
+  "rollout_percentage": 100,
+  "status": "active",
+  "symbol": "HDFCBANK.NS",
+  "trained_at": "2026-12-06T18:55:56.115715+00:00",
+  "training_data_range_end": "2026-12-03T18:30:00",
+  "training_data_range_start": "2025-11-02T18:30:00",
+  "validation_metrics": {
+    "mae": 10.370081273086699,
+    "persistence_baseline_rmse": 12.7312,
+    "promoted": 1.0,
+    "rmse": 12.78432148075423
+  },
+  "version_tag": "20261206T185555335200Z"
+}

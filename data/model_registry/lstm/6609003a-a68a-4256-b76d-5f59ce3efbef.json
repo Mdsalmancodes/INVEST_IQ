@@ -3,7 +3,7 @@
   "family": "lstm",
   "id": "6609003a-a68a-4256-b76d-5f59ce3efbef",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "TCS.NS",
   "trained_at": "2026-11-17T18:47:38.311793+00:00",
   "training_data_range_end": "2026-11-16T18:30:00",

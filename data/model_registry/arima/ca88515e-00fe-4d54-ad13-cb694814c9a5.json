@@ -3,7 +3,7 @@
   "family": "arima",
   "id": "ca88515e-00fe-4d54-ad13-cb694814c9a5",
   "rollout_percentage": 100,
-  "status": "active",
+  "status": "archived",
   "symbol": "HDFCBANK.NS",
   "trained_at": "2026-11-17T18:51:09.933479+00:00",
   "training_data_range_end": "2026-11-16T18:30:00",
