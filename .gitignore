@@ -75,12 +75,14 @@ ml/models/artifacts/
 
 # Storybook build
 storybook-static/
-# Your missing ignores
+# Local ML service scratch/runtime data & prediction backup archives
 apps/ai-service/data/
 downloads/
 *.txt
-apps/ai-service/data/
+!apps/core-api/templates/email/*.txt
 *.jsonl
+*.jsonl.bak
+data/prediction_runs/archive/
 .env.test
 .env*.test
 backups/

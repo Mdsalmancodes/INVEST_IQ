@@ -1,0 +1,14 @@
+INVEST IQ — {{ title }}
+
+{{ message }}
+
+{% if action_url %}
+Access your dashboard: {{ action_url }}
+{% endif %}
+
+If you did not expect this notification, please check your account security settings.
+
+---
+This email was sent by INVEST IQ.
+© {{ year }} INVEST IQ. All rights reserved.
+

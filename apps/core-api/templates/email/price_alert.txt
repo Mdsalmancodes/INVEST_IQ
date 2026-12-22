@@ -1,0 +1,19 @@
+INVEST IQ — Price Alert Triggered
+
+An active price monitor for {{ symbol }} has been triggered.
+
+Instrument: {{ symbol }}
+Condition: {{ condition_label }}
+Threshold: {{ threshold }}
+Current Price: {{ current_price }}
+
+{% if action_url %}
+View in Terminal: {{ action_url }}
+{% endif %}
+
+You can manage your active alerts in your dashboard settings.
+
+---
+This email was sent by INVEST IQ.
+© {{ year }} INVEST IQ. All rights reserved.
+

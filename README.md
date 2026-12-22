@@ -20,22 +20,23 @@ packages/
   config/       Shared eslint/tsconfig/tailwind config
   validation/   Shared Zod schemas
 libs/           Python shared libraries (domain_common, auth_common, observability)
-infra/          Docker, docker-compose
-docs/           Architecture blueprint, ADRs, per-phase implementation records
+infra/          Docker Compose blueprint and Nginx gateway config (`infra/nginx/`)
+scripts/        Windows CMD scripts for single-origin local demo & Cloudflare Quick Tunnel
+data/           Versioned ML artifacts (`models/`, `model_registry/`), OHLCV CSVs, research datasets
+docs/           Architecture blueprint, ADRs, deployment guides, per-phase records
 ```
 
 `packages/types/` and a top-level `ml/` training-pipeline directory are named in the
 architecture blueprint (`docs/architecture/02-clean-architecture-folder-frontend.md`)
-but not yet built as of this writing — see that document and
-`libs/domain_common/README.md` for their planned scope. There is no top-level
-`scripts/` directory; local dev bootstrap is via `docker compose` (below) and each
-service's own `pyproject.toml`/`package.json` scripts.
+but not yet built — ML training and inference pipelines live under `apps/ai-service/src/`,
+and operational startup/tunnel scripts live under `scripts/` (`start_public_demo.cmd`,
+`stop_public_demo.cmd`, `start_cloudflare_tunnel.cmd`, `set-public-origin.cmd`).
 
 See `docs/architecture/02-clean-architecture-folder-frontend.md` §5 for the full rationale and per-service internal structure.
 
 ## Local Development
 
-Requires Docker, Docker Compose, Node.js ≥20, pnpm, Python ≥3.12, Poetry.
+Requires Docker, Docker Compose, Node.js ≥20, pnpm, Python ≥3.11, Poetry.
 
 ```bash
 # Copy env templates and fill in real values
@@ -43,15 +44,13 @@ cp apps/core-api/.env.example apps/core-api/.env
 cp apps/ai-service/.env.example apps/ai-service/.env
 cp apps/web/.env.example apps/web/.env
 
-# Start just the core stack (Postgres, 3 Redis instances, core-api, web) —
-# sufficient for portfolio/watchlist/alerts/screener/market-data work.
-# ai-service calls are served by core-api's MockAiServiceClient in this profile.
-docker compose -f infra/docker-compose.yml --profile core up
+# Option A: Standard live full-stack services (root docker-compose.yml)
+docker compose up -d
 
-# Add the ML stack (Mongo, ai-service, its Celery workers) when needed
-docker compose -f infra/docker-compose.yml --profile ml up
+# Option B: Single-origin Nginx gateway overlay + public HTTPS demo (see FREE_INTERNET_DEPLOYMENT_GUIDE.md)
+docker compose -f docker-compose.yml -f docker-compose.public-demo.yml up -d
 
-# Full stack (equivalent to core + ml)
+# Option C: Multi-profile compose blueprint (infra/docker-compose.yml: core / ml / full)
 docker compose -f infra/docker-compose.yml --profile full up
 ```
 

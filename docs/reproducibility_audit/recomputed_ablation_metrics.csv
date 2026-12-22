@@ -1,6 +1,0 @@
-Architecture Variant,RELIANCE Net Return (%),TCS Net Return (%),INFY Net Return (%),HDFCBANK Net Return (%),ICICIBANK Net Return (%),Cross-Sectional Mean Net Return (%),Mean Exposure (% of Days),Mean Annualized Turnover (%),Cross-Sectional Mean Max Drawdown (%),Primary Causal Takeaway
-1. Random Forest Only (Uncalibrated Baseline),-8.1994,11.7693,-8.4876,-13.3799,20.1488,0.37,51.6,4.73,15.77,"High turnover, excessive whipsaw"
-2. XGBoost Only (Uncalibrated Baseline),-25.2685,11.7693,0.0043,-17.2948,21.8614,-1.79,63.3,8.27,19.1,"High turnover, extreme single-model drawdowns"
-3. Architecture B (RF + XGB Platt Calibrated Classification Only),-24.011,11.7693,-3.4031,-17.2948,17.3579,-3.12,58.7,7.93,19.01,Ensembling reduces variance but suffers from high unmitigated drawdown
-4. Architecture C (Two-Layer: Classification + Return Confirmation Filter),-3.1734,9.5307,-18.6536,-19.074,5.8123,-5.11,29.5,14.73,16.96,Return confirmation cuts exposure by half but lacks chop suppression
-5. Architecture E (Two-Layer + Disagreement Veto + Volatility Veto),1.16,9.5307,-7.4128,-17.5975,6.9686,-1.47,13.3,8.13,8.24,Vetoes cut average asset drawdown by 56.6% (from 19.01% to 8.24%) via defensive cash gating
