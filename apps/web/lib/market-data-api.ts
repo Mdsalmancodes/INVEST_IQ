@@ -80,10 +80,60 @@ export interface InstrumentSearchResult {
   name: string;
   asset_type: string;
   currency: string;
+  is_ai_ready?: boolean;
+  active_families?: string[];
+  active_price_models_count?: number;
+  ensemble_status?: string;
+  logo_url?: string | null;
+  logo_status?: "verified" | "needs_verification" | string;
+  logo_bg?: string | null;
+  logo_padding?: string | null;
 }
 
 export interface InstrumentSearchResponse {
   items: InstrumentSearchResult[];
+}
+
+export interface InstrumentCatalogItem {
+  id?: string | null;
+  symbol: string;
+  exchange: string;
+  name: string;
+  asset_type: string;
+  currency: string;
+  is_ai_ready: boolean;
+  active_families: string[];
+  active_price_models_count: number;
+  ensemble_status: "full" | "partial" | "none" | string;
+  latest_trained_at?: string | null;
+  logo_url?: string | null;
+  logo_status?: "verified" | "needs_verification" | string;
+  logo_bg?: string | null;
+  logo_padding?: string | null;
+}
+
+export interface InstrumentOnboardingResponse {
+  symbol: string;
+  name: string;
+  exchange: string;
+  currency: string;
+  instrument_id?: string | null;
+  stage: string;
+  ready_for_training: boolean;
+  bars_count: number;
+  earliest_bar?: string | null;
+  latest_bar?: string | null;
+  data_completeness: string;
+  logo_url?: string | null;
+  logo_status: string;
+  logo_bg?: string | null;
+  logo_padding?: string | null;
+  message: string;
+}
+
+export interface InstrumentCatalogResponse {
+  items: InstrumentCatalogItem[];
+  ai_registry_available: boolean;
 }
 
 export interface NewsArticleItem {
@@ -159,6 +209,23 @@ export const marketDataApi = {
   searchInstruments: (query: string, limit = 20) =>
     publicRequest<InstrumentSearchResponse>(
       `/api/v1/instruments/search${buildQueryString({ q: query, limit: String(limit) })}`
+    ),
+
+  getInstrumentCatalog: (params: { ai_ready_only?: boolean; exchange?: string } = {}) =>
+    publicRequest<InstrumentCatalogResponse>(
+      `/api/v1/instruments/catalog${buildQueryString({
+        ai_ready_only: params.ai_ready_only ? "true" : undefined,
+        exchange: params.exchange,
+      })}`
+    ),
+
+  onboardInstrument: (symbol: string, params: { lookback_days?: number; min_bars?: number } = {}) =>
+    publicRequest<InstrumentOnboardingResponse>(
+      `/api/v1/instruments/${encodeURIComponent(symbol)}/onboard${buildQueryString({
+        lookback_days: params.lookback_days ? String(params.lookback_days) : undefined,
+        min_bars: params.min_bars ? String(params.min_bars) : undefined,
+      })}`,
+      { method: "POST" }
     ),
 
   getGeneralNews: (limit = 15) =>

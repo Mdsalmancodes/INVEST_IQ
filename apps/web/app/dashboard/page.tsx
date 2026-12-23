@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useInstrumentCatalog } from "../../features/market-data/hooks/useMarketData";
 import {
   DashboardHeader,
   MarketOverviewBar,
@@ -13,14 +14,31 @@ import {
   AlertsAndActivitySection,
   FinancialIntelligenceFooter,
   VERIFIED_STOCKS,
+  mergeCatalogStocks,
   type StockData,
 } from "./components";
 
 export default function DashboardPage() {
   const queryClient = useQueryClient();
+  const { data: catalogData } = useInstrumentCatalog({
+    ai_ready_only: true,
+    exchange: "NSE",
+  });
+  const availableStocks = useMemo(
+    () => mergeCatalogStocks(catalogData?.items),
+    [catalogData?.items]
+  );
   const [activeStock, setActiveStock] = useState<StockData>(
     () => VERIFIED_STOCKS[0] as StockData
   );
+  const resolvedActiveStock = useMemo(() => {
+    const matched = availableStocks.find(
+      (s) =>
+        s.canonicalSymbol.toUpperCase() === activeStock.canonicalSymbol.toUpperCase() ||
+        s.symbol.toUpperCase() === activeStock.symbol.toUpperCase()
+    );
+    return matched ?? activeStock;
+  }, [availableStocks, activeStock]);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const handleRefreshAll = useCallback(async () => {
@@ -96,20 +114,21 @@ export default function DashboardPage() {
           {/* Left Column (8 cols): Centerpiece Interactive Terminal Chart */}
           <div className="xl:col-span-8 w-full">
             <InteractiveTerminalChart
-              activeStock={activeStock}
+              activeStock={resolvedActiveStock}
+              stocks={availableStocks}
               onSelectStock={handleSelectStock}
             />
           </div>
 
           {/* Right Column (4 cols): AI Decision Engine Snapshot */}
           <div className="xl:col-span-4 w-full">
-            <AiIntelligenceSnapshot activeStock={activeStock} />
+            <AiIntelligenceSnapshot activeStock={resolvedActiveStock} />
           </div>
         </section>
 
         {/* 4. Portfolio Allocation & Multi-Asset Wealth Analytics */}
         <section aria-label="Portfolio Intelligence Snapshot">
-          <PortfolioIntelligenceSnapshot />
+          <PortfolioIntelligenceSnapshot stocks={availableStocks} />
         </section>
 
         {/* 5. Institutional Watchlist & Real-Time Market Movers Grid */}
@@ -120,20 +139,24 @@ export default function DashboardPage() {
           {/* Left: Custom Institutional Watchlist (5 cols) */}
           <div className="lg:col-span-5 w-full">
             <WatchlistPreviewSection
-              activeSymbol={activeStock.symbol}
+              activeSymbol={resolvedActiveStock.symbol}
+              stocks={availableStocks}
               onSelectStock={handleSelectStock}
             />
           </div>
 
           {/* Right: NSE Market Movers, Gainers & Volume Leaders (7 cols) */}
           <div className="lg:col-span-7 w-full">
-            <MarketMoversSection onSelectStock={handleSelectStock} />
+            <MarketMoversSection
+              stocks={availableStocks}
+              onSelectStock={handleSelectStock}
+            />
           </div>
         </section>
 
         {/* 6. Active Execution Alerts & Notification Stream */}
         <section aria-label="Alerts and Telemetry Stream">
-          <AlertsAndActivitySection />
+          <AlertsAndActivitySection stocks={availableStocks} />
         </section>
 
         {/* 7. Quantitative Disclaimers & Institutional System Footer */}

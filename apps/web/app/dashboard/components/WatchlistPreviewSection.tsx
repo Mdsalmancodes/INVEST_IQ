@@ -15,6 +15,7 @@ import { useWatchlists, useWatchlist } from "../../../features/watchlist/hooks/u
 
 interface WatchlistPreviewSectionProps {
   activeSymbol: string;
+  stocks?: StockData[];
   onSelectStock: (stock: StockData) => void;
 }
 
@@ -28,58 +29,69 @@ interface WatchlistItemDisplay {
   sparkline: number[];
   sector: string;
   branding?: StockData["branding"];
+  logoUrl?: string | null;
+  logoBg?: string | null;
+  logoPadding?: string | null;
 }
-
-const DEFAULT_WATCHLIST_ITEMS: WatchlistItemDisplay[] = VERIFIED_STOCKS.map((s) => ({
-  symbol: s.symbol,
-  canonicalSymbol: s.canonicalSymbol,
-  name: s.name,
-  price: s.price,
-  change: s.change,
-  changePct: s.changePct,
-  sparkline: s.candles.slice(-7).map((c) => c.c),
-  sector: s.sector,
-  branding: s.branding,
-}));
 
 export const WatchlistPreviewSection: React.FC<WatchlistPreviewSectionProps> = ({
   activeSymbol,
+  stocks,
   onSelectStock,
 }) => {
+  const catalogStocks = stocks && stocks.length > 0 ? stocks : VERIFIED_STOCKS;
   const { data: watchlistsData } = useWatchlists();
   const firstWatchlist = watchlistsData?.items?.[0];
   const { data: watchlistDetail } = useWatchlist(firstWatchlist?.id);
 
-  // If live watchlist items exist with enriched quotes, map them, else fallback to verified list
+  // If live watchlist items exist with enriched quotes, map them, else fallback to dynamic catalog list
   const items = React.useMemo(() => {
     if (watchlistDetail?.items && watchlistDetail.items.length > 0) {
       return watchlistDetail.items.map((item) => {
-        const price = item.quote?.price ? parseFloat(item.quote.price) : 1000;
+        const price = item.quote?.price ? parseFloat(item.quote.price) : 0;
         const change = item.quote?.daily_change ? parseFloat(item.quote.daily_change) : 0;
         const changePct = item.quote?.daily_change_pct ? parseFloat(item.quote.daily_change_pct) : 0;
         const sym = item.symbol || "EQUITY";
-        const matched = VERIFIED_STOCKS.find(
-          (s) => s.symbol.toUpperCase() === sym.toUpperCase() || s.canonicalSymbol.toUpperCase() === sym.toUpperCase()
+        const matched = catalogStocks.find(
+          (s) =>
+            s.symbol.toUpperCase() === sym.replace(/\.(NS|BO)$/i, "").toUpperCase() ||
+            s.canonicalSymbol.toUpperCase() === sym.toUpperCase()
         );
         return {
-          symbol: sym.replace(".NS", ""),
-          canonicalSymbol: sym.includes(".NS") ? sym : `${sym}.NS`,
+          symbol: sym.replace(/\.(NS|BO)$/i, ""),
+          canonicalSymbol: sym.includes(".") ? sym : `${sym}.NS`,
           name: matched?.name || sym,
           price,
           change,
           changePct,
-          sparkline: [price - change, price - change * 0.5, price],
+          sparkline: price > 0 ? [price - change, price - change * 0.5, price] : [],
           sector: matched?.sector || "Equities",
           branding: matched?.branding,
+          logoUrl: matched?.logoUrl ?? null,
+          logoBg: matched?.logoBg ?? null,
+          logoPadding: matched?.logoPadding ?? null,
         };
       });
     }
-    return DEFAULT_WATCHLIST_ITEMS;
-  }, [watchlistDetail]);
+    return catalogStocks.map((s) => ({
+      symbol: s.symbol,
+      canonicalSymbol: s.canonicalSymbol,
+      name: s.name,
+      price: s.price,
+      change: s.change,
+      changePct: s.changePct,
+      sparkline: s.candles.slice(-7).map((c) => c.c),
+      sector: s.sector,
+      branding: s.branding,
+      logoUrl: s.logoUrl ?? null,
+      logoBg: s.logoBg ?? null,
+      logoPadding: s.logoPadding ?? null,
+    }));
+  }, [watchlistDetail, catalogStocks]);
 
   const handleInspect = (symbol: string) => {
-    const cleanSym = symbol.replace(".NS", "").toUpperCase();
-    const matched = VERIFIED_STOCKS.find((s) => s.symbol.toUpperCase() === cleanSym);
+    const cleanSym = symbol.replace(/\.(NS|BO)$/i, "").toUpperCase();
+    const matched = catalogStocks.find((s) => s.symbol.toUpperCase() === cleanSym);
     if (matched) {
       onSelectStock(matched);
     }
@@ -127,17 +139,20 @@ export const WatchlistPreviewSection: React.FC<WatchlistPreviewSectionProps> = (
             const isSelected = activeSymbol.toUpperCase() === item.symbol.toUpperCase();
             const isPositive = item.change >= 0;
 
-            // Sparkline points
-            const min = Math.min(...item.sparkline);
-            const max = Math.max(...item.sparkline);
+            // Sparkline points (require at least 2 observations to avoid NaN)
+            const hasSparkline = item.sparkline.length >= 2;
+            const min = hasSparkline ? Math.min(...item.sparkline) : 0;
+            const max = hasSparkline ? Math.max(...item.sparkline) : 1;
             const range = max - min || 1;
-            const points = item.sparkline
-              .map((val, idx) => {
-                const x = (idx / (item.sparkline.length - 1)) * 65;
-                const y = 20 - ((val - min) / range) * 16;
-                return `${x},${y}`;
-              })
-              .join(" ");
+            const points = hasSparkline
+              ? item.sparkline
+                  .map((val, idx) => {
+                    const x = (idx / (item.sparkline.length - 1)) * 65;
+                    const y = 20 - ((val - min) / range) * 16;
+                    return `${x},${y}`;
+                  })
+                  .join(" ")
+              : "";
 
             return (
               <div
@@ -158,6 +173,9 @@ export const WatchlistPreviewSection: React.FC<WatchlistPreviewSectionProps> = (
                     symbol={item.symbol}
                     name={item.name}
                     branding={item.branding}
+                    logoUrl={item.logoUrl}
+                    logoBg={item.logoBg}
+                    logoPadding={item.logoPadding}
                     size="sm"
                   />
                   <div>
@@ -193,7 +211,9 @@ export const WatchlistPreviewSection: React.FC<WatchlistPreviewSectionProps> = (
                 <div className="flex items-center gap-3">
                   <div className="text-right font-mono">
                     <div className="font-bold text-xs text-slate-900 dark:text-white">
-                      ₹{item.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {item.price > 0
+                        ? `₹${item.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                        : "—"}
                     </div>
                     <div
                       className={`text-[11px] font-semibold flex items-center justify-end gap-0.5 ${

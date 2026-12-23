@@ -87,7 +87,7 @@ const PRODUCTION_CONTENT_SECURITY_POLICY = [
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
   `connect-src 'self' ws: wss: http://localhost:8000 ws://localhost:8000 http://127.0.0.1:8000 ws://127.0.0.1:8000 https://api.investiq.app wss://api.investiq.app${DYNAMIC_ORIGINS}`,
   "worker-src 'self' blob:",
-  "img-src 'self' data: https://*.investiq-cdn.app",
+  `img-src 'self' data: http://localhost:8000 http://127.0.0.1:8000 https://*.investiq-cdn.app${DYNAMIC_ORIGINS}`,
   "style-src 'self' 'unsafe-inline'",
 ].join("; ");
 
@@ -102,7 +102,7 @@ const DEVELOPMENT_CONTENT_SECURITY_POLICY = [
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'",
   `connect-src 'self' http://localhost:8000 ws://localhost:8000 http://localhost:8005 ws://localhost:8005 http://127.0.0.1:8005 ws://127.0.0.1:8005 http://localhost:8001 ws://localhost:8001 https://api.investiq.app wss://api.investiq.app${DYNAMIC_ORIGINS}`,
   "worker-src 'self' blob:",
-  "img-src 'self' data: https://*.investiq-cdn.app",
+  `img-src 'self' data: http://localhost:8000 http://127.0.0.1:8000 http://localhost:8001 http://localhost:8005 http://127.0.0.1:8005 https://*.investiq-cdn.app${DYNAMIC_ORIGINS}`,
   "style-src 'self' 'unsafe-inline'",
 ].join("; ");
 

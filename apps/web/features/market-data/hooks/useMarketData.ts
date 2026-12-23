@@ -15,6 +15,8 @@ export const marketDataKeys = {
     ["market-data", "bars", symbol, params] as const,
   corporateActions: (symbol: string) => ["market-data", "corporate-actions", symbol] as const,
   marketStatus: () => ["market-data", "status"] as const,
+  catalog: (params: { ai_ready_only?: boolean; exchange?: string } = {}) =>
+    ["market-data", "catalog", params] as const,
 };
 
 /** Live quote — short staleTime + periodic refetch, matching the
@@ -73,6 +75,18 @@ export function useInstrumentSearch(query: string) {
     queryKey: ["market-data", "search", query],
     queryFn: () => marketDataApi.searchInstruments(query),
     enabled: query.trim().length > 0,
+  });
+}
+
+/** Dynamic catalog combining registered DB instruments with verified active model registry status. */
+export function useInstrumentCatalog(
+  params: { ai_ready_only?: boolean; exchange?: string } = {}
+) {
+  return useQuery({
+    queryKey: marketDataKeys.catalog(params),
+    queryFn: () => marketDataApi.getInstrumentCatalog(params),
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
   });
 }
 

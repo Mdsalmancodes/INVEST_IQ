@@ -1185,6 +1185,78 @@ async def get_prediction_history(
 
 
 # ============================================================================
+# ACTIVE SYMBOLS (PUBLIC CATALOG READ — VERIFIED REGISTRY STATE)
+# ============================================================================
+
+
+@router.get(
+    "/models/active-symbols",
+    response_model=dict[str, object],
+)
+async def get_active_symbols(
+    registry: Annotated[
+        ModelRegistryRepository,
+        Depends(get_model_registry_repository),
+    ],
+) -> dict[str, object]:
+    """Return every symbol that has at least one ACTIVE trained model in the registry.
+
+    Strictly read-only. Excludes candidate, archived, and retired entries so callers
+    can verify true AI readiness directly from the model registry rather than guessing
+    from database instrument rows.
+    """
+    trainable_families = ("lstm", "arima", "prophet", "random_forest", "xgboost")
+    price_consensus_order = ("xgboost", "random_forest", "lstm", "arima")
+
+    by_symbol: dict[str, dict[str, object]] = {}
+    for family in trainable_families:
+        versions = await registry.list_for_family(family)
+        for version in versions:
+            if _enum_value(version.status) != "active":
+                continue
+            sym = version.symbol.upper().strip()
+            if not sym:
+                continue
+            entry = by_symbol.setdefault(
+                sym,
+                {
+                    "families": set(),
+                    "latest_trained_at": None,
+                },
+            )
+            families_set: set[str] = entry["families"]  # type: ignore[assignment]
+            families_set.add(family)
+            trained_at_iso = (
+                version.trained_at.isoformat()
+                if hasattr(version.trained_at, "isoformat")
+                else str(version.trained_at)
+            )
+            current_latest = entry["latest_trained_at"]
+            if current_latest is None or trained_at_iso > str(current_latest):
+                entry["latest_trained_at"] = trained_at_iso
+
+    results: list[dict[str, object]] = []
+    for sym in sorted(by_symbol):
+        entry = by_symbol[sym]
+        families_set = entry["families"]  # type: ignore[assignment]
+        active_price_models = [m for m in price_consensus_order if m in families_set]
+        price_count = len(active_price_models)
+        results.append(
+            {
+                "symbol": sym,
+                "active_families": sorted(families_set),
+                "active_price_models": active_price_models,
+                "active_price_models_count": price_count,
+                "ensemble_status": "full" if price_count == 4 else "partial",
+                "is_ai_ready": price_count == 4,
+                "latest_trained_at": entry["latest_trained_at"],
+            }
+        )
+
+    return {"symbols": results}
+
+
+# ============================================================================
 # MODEL STATUS
 # ============================================================================
 

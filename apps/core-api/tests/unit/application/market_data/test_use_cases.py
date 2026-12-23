@@ -225,6 +225,7 @@ class TestGetCurrentPriceUseCase:
 
         assert result.price.amount == Decimal("160.00000000")
         assert result.is_stale_fallback is False
+        assert result.as_of == NOW
 
     async def test_fetches_from_provider_on_cache_miss(self) -> None:
         instrument_repo = FakeInstrumentRepository([make_instrument()])
@@ -238,6 +239,7 @@ class TestGetCurrentPriceUseCase:
         result = await use_case.execute("AAPL")
 
         assert result.price.amount == Decimal("150.00000000")
+        assert result.as_of == NOW
 
     async def test_falls_back_to_last_closed_bar_when_provider_fails(self) -> None:
         instrument_repo = FakeInstrumentRepository([make_instrument()])
@@ -267,6 +269,8 @@ class TestGetCurrentPriceUseCase:
 
         assert result.price.amount == Decimal("108.00000000")
         assert result.is_stale_fallback is True
+        assert result.as_of == NOW
+        assert result.currency == "USD"
 
     async def test_raises_when_instrument_not_found(self) -> None:
         instrument_repo = FakeInstrumentRepository([])
@@ -362,6 +366,188 @@ class TestGetOhlcvBarsUseCase:
 
         assert len(result.bars) == 0
         assert result.data_completeness == "partial"
+
+    async def test_case2_forward_sync_failure_returns_partial_and_preserves_existing(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        sleeps: list[float] = []
+
+        async def fake_sleep(delay: float) -> None:
+            sleeps.append(delay)
+
+        monkeypatch.setattr(
+            "src.application.market_data.get_ohlcv_bars_use_case.asyncio.sleep",
+            fake_sleep,
+        )
+
+        class AlwaysFailProvider:
+            name = "failing"
+            calls = 0
+
+            async def get_bars(
+                self, symbol: str, interval: Interval, start: date, end: date
+            ) -> tuple[BarResult, ...]:
+                self.calls += 1
+                raise RuntimeError("transient dns failure")
+
+        existing = OhlcvBar(
+            instrument_id=INSTRUMENT_ID,
+            interval=Interval.ONE_DAY,
+            bar_time=datetime(2026, 1, 2, tzinfo=UTC),
+            open=Price(Decimal("100")),
+            high=Price(Decimal("110")),
+            low=Price(Decimal("95")),
+            close=Price(Decimal("105")),
+            adjusted_close=Price(Decimal("105")),
+            volume=1000,
+            is_closed=True,
+            source="fake",
+            created_at=NOW,
+        )
+        provider = AlwaysFailProvider()
+        instrument_repo = FakeInstrumentRepository([make_instrument()])
+        ohlcv_repo = FakeOhlcvBarRepository([existing])
+        router = ProviderRouter(
+            quote_providers=(FakeQuoteProvider(),),
+            historical_providers=(provider,),
+        )
+        use_case = GetOhlcvBarsUseCase(
+            instrument_repo, ohlcv_repo, router, MarketDataValidationService()
+        )
+
+        result = await use_case.execute(
+            "AAPL", Interval.ONE_DAY, date(2026, 1, 2), date.today()
+        )
+
+        assert provider.calls == 3
+        assert sleeps == [0.75, 1.5]
+        assert result.data_completeness == "partial"
+        assert len(result.bars) == 1
+        assert result.bars[0].close.amount == Decimal("105.00000000")
+
+    async def test_case2_backward_sync_failure_returns_partial_and_preserves_existing(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def fake_sleep(delay: float) -> None:
+            return None
+
+        monkeypatch.setattr(
+            "src.application.market_data.get_ohlcv_bars_use_case.asyncio.sleep",
+            fake_sleep,
+        )
+
+        class AlwaysFailProvider:
+            name = "failing"
+            calls = 0
+
+            async def get_bars(
+                self, symbol: str, interval: Interval, start: date, end: date
+            ) -> tuple[BarResult, ...]:
+                self.calls += 1
+                raise RuntimeError("upstream timeout")
+
+        existing = OhlcvBar(
+            instrument_id=INSTRUMENT_ID,
+            interval=Interval.ONE_DAY,
+            bar_time=datetime(2026, 1, 10, tzinfo=UTC),
+            open=Price(Decimal("100")),
+            high=Price(Decimal("110")),
+            low=Price(Decimal("95")),
+            close=Price(Decimal("107")),
+            adjusted_close=Price(Decimal("107")),
+            volume=1000,
+            is_closed=True,
+            source="fake",
+            created_at=NOW,
+        )
+        provider = AlwaysFailProvider()
+        instrument_repo = FakeInstrumentRepository([make_instrument()])
+        ohlcv_repo = FakeOhlcvBarRepository([existing])
+        router = ProviderRouter(
+            quote_providers=(FakeQuoteProvider(),),
+            historical_providers=(provider,),
+        )
+        use_case = GetOhlcvBarsUseCase(
+            instrument_repo, ohlcv_repo, router, MarketDataValidationService()
+        )
+
+        result = await use_case.execute(
+            "AAPL", Interval.ONE_DAY, date(2026, 1, 1), date(2026, 1, 10)
+        )
+
+        assert provider.calls == 3
+        assert result.data_completeness == "partial"
+        assert len(result.bars) == 1
+        assert result.bars[0].close.amount == Decimal("107.00000000")
+
+    async def test_case2_forward_sync_succeeds_after_transient_retry(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def fake_sleep(delay: float) -> None:
+            return None
+
+        monkeypatch.setattr(
+            "src.application.market_data.get_ohlcv_bars_use_case.asyncio.sleep",
+            fake_sleep,
+        )
+
+        class FlakyProvider:
+            name = "flaky"
+            calls = 0
+
+            async def get_bars(
+                self, symbol: str, interval: Interval, start: date, end: date
+            ) -> tuple[BarResult, ...]:
+                self.calls += 1
+                if self.calls == 1:
+                    raise RuntimeError("transient error")
+                return (
+                    BarResult(
+                        symbol="AAPL",
+                        interval=Interval.ONE_DAY,
+                        bar_time=datetime(2026, 1, 3, tzinfo=UTC),
+                        open=Price(Decimal("106")),
+                        high=Price(Decimal("112")),
+                        low=Price(Decimal("104")),
+                        close=Price(Decimal("110")),
+                        volume=1200,
+                        is_closed=True,
+                        source="flaky",
+                    ),
+                )
+
+        existing = OhlcvBar(
+            instrument_id=INSTRUMENT_ID,
+            interval=Interval.ONE_DAY,
+            bar_time=datetime(2026, 1, 2, tzinfo=UTC),
+            open=Price(Decimal("100")),
+            high=Price(Decimal("110")),
+            low=Price(Decimal("95")),
+            close=Price(Decimal("105")),
+            adjusted_close=Price(Decimal("105")),
+            volume=1000,
+            is_closed=True,
+            source="fake",
+            created_at=NOW,
+        )
+        provider = FlakyProvider()
+        instrument_repo = FakeInstrumentRepository([make_instrument()])
+        ohlcv_repo = FakeOhlcvBarRepository([existing])
+        router = ProviderRouter(
+            quote_providers=(FakeQuoteProvider(),),
+            historical_providers=(provider,),
+        )
+        use_case = GetOhlcvBarsUseCase(
+            instrument_repo, ohlcv_repo, router, MarketDataValidationService()
+        )
+
+        result = await use_case.execute(
+            "AAPL", Interval.ONE_DAY, date(2026, 1, 2), date.today()
+        )
+
+        assert provider.calls == 2
+        assert result.data_completeness == "complete"
+        assert len(result.bars) == 2
 
 
 @pytest.mark.asyncio

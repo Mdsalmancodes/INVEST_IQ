@@ -1,3 +1,5 @@
+import type { InstrumentCatalogItem } from "../../../lib/market-data-api";
+
 export interface StockCandle {
   o: number;
   h: number;
@@ -45,6 +47,13 @@ export interface StockData {
   news: StockNewsItem[];
   branding: BrandStyling;
   dataSourceLabel: string;
+  isAiReady?: boolean;
+  activePriceModelsCount?: number;
+  ensembleStatus?: string;
+  logoUrl?: string | null;
+  logoStatus?: string;
+  logoBg?: string | null;
+  logoPadding?: string | null;
 }
 
 export interface MarketIndex {
@@ -453,4 +462,155 @@ export const VERIFIED_STOCKS: StockData[] = [
       },
     ],
   },
+  {
+    symbol: "WIPRO",
+    canonicalSymbol: "WIPRO.NS",
+    name: "Wipro Limited",
+    sector: "Information Technology",
+    price: 189.35,
+    previousClose: 189.35,
+    change: 0,
+    changePct: 0,
+    volume: "—",
+    marketCap: "—",
+    peRatio: 0,
+    dayHigh: 189.35,
+    dayLow: 189.35,
+    high52w: 189.35,
+    low52w: 189.35,
+    currency: "INR",
+    exchange: "NSE",
+    dataSourceLabel: "National Stock Exchange of India (NSE)",
+    branding: {
+      primaryColor: "#1E1B4B",
+      secondaryColor: "#38BDF8",
+      monogramBg: "bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#0F172A]",
+      monogramText: "text-[#38BDF8]",
+      accentBorder: "border-[#38BDF8]/40",
+    },
+    candles: [],
+    news: [],
+  },
 ];
+
+const DEFAULT_DYNAMIC_BRANDING: BrandStyling = {
+  primaryColor: "#062134",
+  secondaryColor: "#00E5F0",
+  monogramBg: "bg-gradient-to-br from-[#062134] via-[#0B3554] to-[#020B12]",
+  monogramText: "text-cyan-300",
+  accentBorder: "border-cyan-500/35",
+};
+
+/**
+ * Converts a live backend catalog entry into StockData without fabricating prices or metrics.
+ * Existing verified baseline metadata (original 5 stocks + WIPRO.NS) is preserved as fallback
+ * while live quotes, candles, and verified AI readiness come from backend APIs.
+ */
+export function toStockData(item: InstrumentCatalogItem): StockData {
+  const canonical = item.symbol.toUpperCase().trim();
+  const baseSymbol = canonical.replace(/\.(NS|BO)$/i, "");
+  const matched = VERIFIED_STOCKS.find(
+    (s) =>
+      s.canonicalSymbol.toUpperCase() === canonical ||
+      s.symbol.toUpperCase() === baseSymbol
+  );
+
+  const normalizedExchange = (
+    item.exchange === "NSE" ||
+    item.exchange === "BSE" ||
+    item.exchange === "NASDAQ" ||
+    item.exchange === "NYSE"
+      ? item.exchange
+      : canonical.endsWith(".BO")
+      ? "BSE"
+      : canonical.endsWith(".NS")
+      ? "NSE"
+      : "NASDAQ"
+  ) as StockData["exchange"];
+
+  if (matched) {
+    return {
+      ...matched,
+      name: item.name || matched.name,
+      exchange: normalizedExchange,
+      currency: item.currency || matched.currency,
+      isAiReady: item.is_ai_ready,
+      activePriceModelsCount: item.active_price_models_count,
+      ensembleStatus: item.ensemble_status,
+      logoUrl: item.logo_url ?? matched.logoUrl ?? null,
+      logoStatus: item.logo_status ?? matched.logoStatus,
+      logoBg: item.logo_bg ?? matched.logoBg ?? null,
+      logoPadding: item.logo_padding ?? matched.logoPadding ?? null,
+    };
+  }
+
+  return {
+    symbol: baseSymbol,
+    canonicalSymbol: canonical,
+    name: item.name || canonical,
+    sector: normalizedExchange === "NSE" || normalizedExchange === "BSE" ? "Indian Equity" : "Global Equity",
+    price: 0,
+    previousClose: 0,
+    change: 0,
+    changePct: 0,
+    volume: "—",
+    marketCap: "—",
+    peRatio: 0,
+    dayHigh: 0,
+    dayLow: 0,
+    high52w: 0,
+    low52w: 0,
+    currency: item.currency || (canonical.endsWith(".NS") || canonical.endsWith(".BO") ? "INR" : "USD"),
+    exchange: normalizedExchange,
+    dataSourceLabel:
+      normalizedExchange === "NSE"
+        ? "National Stock Exchange of India (NSE)"
+        : normalizedExchange === "BSE"
+        ? "Bombay Stock Exchange (BSE)"
+        : `${normalizedExchange} Market Feed`,
+    branding: DEFAULT_DYNAMIC_BRANDING,
+    candles: [],
+    news: [],
+    isAiReady: item.is_ai_ready,
+    activePriceModelsCount: item.active_price_models_count,
+    ensembleStatus: item.ensemble_status,
+    logoUrl: item.logo_url ?? null,
+    logoStatus: item.logo_status,
+    logoBg: item.logo_bg ?? null,
+    logoPadding: item.logo_padding ?? null,
+  };
+}
+
+/**
+ * Merges live AI-ready catalog items with existing VERIFIED_STOCKS so:
+ * - Newly trained stocks (e.g., SBIN.NS, LT.NS, or any future symbol) appear automatically.
+ * - Existing baseline stocks remain preserved if the catalog API is still loading or offline.
+ * - Zero unverified AI-ready badges are added when backend registry data is absent.
+ */
+export function mergeCatalogStocks(catalogItems?: InstrumentCatalogItem[]): StockData[] {
+  if (!catalogItems || catalogItems.length === 0) {
+    return VERIFIED_STOCKS;
+  }
+
+  const merged: StockData[] = [];
+  const seen = new Set<string>();
+
+  for (const item of catalogItems) {
+    const converted = toStockData(item);
+    const key = converted.canonicalSymbol.toUpperCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(converted);
+    }
+  }
+
+  for (const baseStock of VERIFIED_STOCKS) {
+    const key = baseStock.canonicalSymbol.toUpperCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(baseStock);
+    }
+  }
+
+  return merged;
+}

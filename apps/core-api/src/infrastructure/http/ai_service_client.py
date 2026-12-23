@@ -430,6 +430,12 @@ class HttpAiServiceClient:
             params=params,
         )
 
+    async def get_active_symbols(self) -> AiServiceResponse:
+        return await self._request(
+            "GET",
+            "/api/v1/ml/models/active-symbols",
+        )
+
     # ============================================================
     # ML — METRICS
     # ============================================================

@@ -3,15 +3,16 @@
 import { Search, Sparkles, Building2 } from "lucide-react";
 import { useState } from "react";
 
+import { CompanyLogo } from "../../../app/dashboard/components/CompanyLogo";
+import { useInstrumentCatalog } from "../../market-data/hooks/useMarketData";
+
 export const SUPPORTED_INDIAN_STOCKS = [
   { symbol: "RELIANCE.NS", name: "Reliance Industries Limited", exchange: "NSE", currency: "INR" },
   { symbol: "TCS.NS", name: "Tata Consultancy Services", exchange: "NSE", currency: "INR" },
   { symbol: "INFY.NS", name: "Infosys Limited", exchange: "NSE", currency: "INR" },
   { symbol: "HDFCBANK.NS", name: "HDFC Bank Limited", exchange: "NSE", currency: "INR" },
   { symbol: "ICICIBANK.NS", name: "ICICI Bank Limited", exchange: "NSE", currency: "INR" },
-  { symbol: "AAPL", name: "Apple Inc.", exchange: "NASDAQ", currency: "USD" },
-  { symbol: "NVDA", name: "NVIDIA Corporation", exchange: "NASDAQ", currency: "USD" },
-  { symbol: "MSFT", name: "Microsoft Corporation", exchange: "NASDAQ", currency: "USD" },
+  { symbol: "WIPRO.NS", name: "Wipro Limited", exchange: "NSE", currency: "INR" },
 ];
 
 export interface AIHeroSectionProps {
@@ -22,9 +23,35 @@ export interface AIHeroSectionProps {
 export function AIHeroSection({ activeSymbol, onSelectSymbol }: AIHeroSectionProps) {
   const [query, setQuery] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
+  const { data: catalogData } = useInstrumentCatalog({ exchange: "NSE" });
+
+  const allOptions =
+    catalogData?.items && catalogData.items.length > 0
+      ? catalogData.items.map((item) => ({
+          symbol: item.symbol,
+          name: item.name,
+          exchange: item.exchange,
+          currency: item.currency,
+          isAiReady: item.is_ai_ready === true,
+          logoUrl: item.logo_url ?? null,
+          logoBg: item.logo_bg ?? null,
+          logoPadding: item.logo_padding ?? null,
+        }))
+      : SUPPORTED_INDIAN_STOCKS.map((s) => ({
+          ...s,
+          isAiReady: false,
+          logoUrl: null as string | null,
+          logoBg: null as string | null,
+          logoPadding: null as string | null,
+        }));
+
+  const chipEquities =
+    catalogData?.items && catalogData.items.length > 0
+      ? allOptions.filter((s) => s.isAiReady)
+      : allOptions;
 
   const filtered = query.trim()
-    ? SUPPORTED_INDIAN_STOCKS.filter(
+    ? allOptions.filter(
         (s) =>
           s.symbol.toLowerCase().includes(query.toLowerCase()) ||
           s.name.toLowerCase().includes(query.toLowerCase())
@@ -104,13 +131,30 @@ export function AIHeroSection({ activeSymbol, onSelectSymbol }: AIHeroSectionPro
                   }}
                   className="flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm hover:bg-cyan-950/60 transition-colors"
                 >
-                  <div>
-                    <span className="font-mono font-bold text-cyan-300">{stock.symbol}</span>
-                    <span className="ml-2.5 text-xs text-[#91AFC0]">{stock.name}</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <CompanyLogo
+                      symbol={stock.symbol}
+                      name={stock.name}
+                      logoUrl={stock.logoUrl}
+                      logoBg={stock.logoBg}
+                      logoPadding={stock.logoPadding}
+                      size="sm"
+                    />
+                    <div className="truncate">
+                      <span className="font-mono font-bold text-cyan-300">{stock.symbol}</span>
+                      <span className="ml-2.5 text-xs text-[#91AFC0]">{stock.name}</span>
+                    </div>
                   </div>
-                  <span className="text-[10px] font-mono rounded bg-[#020B12] px-2 py-0.5 text-cyan-400 border border-cyan-500/20">
-                    {stock.exchange} · {stock.currency}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {stock.isAiReady && (
+                      <span className="text-[9px] font-mono rounded bg-emerald-950/60 px-1.5 py-0.5 text-emerald-400 border border-emerald-500/30">
+                        AI READY
+                      </span>
+                    )}
+                    <span className="text-[10px] font-mono rounded bg-[#020B12] px-2 py-0.5 text-cyan-400 border border-cyan-500/20">
+                      {stock.exchange} · {stock.currency}
+                    </span>
+                  </div>
                 </button>
               ))}
             </div>
@@ -123,7 +167,7 @@ export function AIHeroSection({ activeSymbol, onSelectSymbol }: AIHeroSectionPro
             <Building2 className="h-3.5 w-3.5 text-cyan-400" />
             Supported Equities:
           </span>
-          {SUPPORTED_INDIAN_STOCKS.map((stock) => {
+          {chipEquities.map((stock) => {
             const isSelected = activeSymbol === stock.symbol;
             return (
               <button
@@ -136,6 +180,15 @@ export function AIHeroSection({ activeSymbol, onSelectSymbol }: AIHeroSectionPro
                     : "bg-[#071824]/80 border border-cyan-500/20 text-[#91AFC0] hover:text-[#F3F8FC] hover:border-cyan-500/40 hover:bg-cyan-950/30"
                 }`}
               >
+                <CompanyLogo
+                  symbol={stock.symbol}
+                  name={stock.name}
+                  logoUrl={stock.logoUrl}
+                  logoBg={stock.logoBg}
+                  logoPadding={stock.logoPadding}
+                  size="sm"
+                  className="!h-5 !w-5 !rounded-md"
+                />
                 <span>{stock.symbol.split(".")[0]}</span>
                 <span
                   className={`text-[10px] ${

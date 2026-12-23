@@ -103,6 +103,16 @@ class SqlAlchemyInstrumentRepository:
         await self.save(instrument)
         return instrument
 
+    async def list_active(self) -> tuple[Instrument, ...]:
+        stmt = (
+            select(InstrumentModel)
+            .where(InstrumentModel.is_active.is_(True))
+            .order_by(InstrumentModel.symbol)
+        )
+        result = await self._session.execute(stmt)
+        models = result.scalars().all()
+        return tuple(instrument_to_domain(model) for model in models)
+
     async def search(self, query: str, limit: int = 20) -> tuple[Instrument, ...]:
         clean_q = query.strip()
         pattern = f"%{clean_q}%"

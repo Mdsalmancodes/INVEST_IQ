@@ -9,6 +9,7 @@ import { StockSearch } from "./StockSearch";
 vi.mock("../../../lib/market-data-api", () => ({
   marketDataApi: {
     searchInstruments: vi.fn(),
+    getInstrumentCatalog: vi.fn().mockResolvedValue({ items: [], ai_registry_available: true }),
   },
 }));
 
@@ -32,6 +33,7 @@ describe("StockSearch", () => {
   it("does not search until the user types something", () => {
     renderWithQueryClient(<StockSearch onSelect={vi.fn()} />);
     expect(marketDataApi.searchInstruments).not.toHaveBeenCalled();
+    expect(marketDataApi.getInstrumentCatalog).toHaveBeenCalledWith({ exchange: "NSE" });
   });
 
   it("debounces input and calls the search API, then invokes onSelect", async () => {
@@ -63,7 +65,7 @@ describe("StockSearch", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("AAPL")).toBeInTheDocument();
+      expect(screen.getAllByText("AAPL").length).toBeGreaterThan(0);
     });
 
     fireEvent.click(screen.getByRole("button", { name: /aapl/i }));
@@ -85,5 +87,49 @@ describe("StockSearch", () => {
     await waitFor(() => {
       expect(screen.getByText(/no matching instruments found/i)).toBeInTheDocument();
     });
+  });
+
+  it("shows AI READY badge strictly when backend reports is_ai_ready true", async () => {
+    vi.mocked(marketDataApi.searchInstruments).mockResolvedValue({
+      items: [
+        {
+          id: "inst-sbin",
+          symbol: "SBIN.NS",
+          exchange: "NSE",
+          name: "State Bank of India",
+          asset_type: "equity",
+          currency: "INR",
+          is_ai_ready: true,
+          active_price_models_count: 4,
+          ensemble_status: "full",
+        },
+        {
+          id: "inst-db-only",
+          symbol: "MARUTI.NS",
+          exchange: "NSE",
+          name: "Maruti Suzuki India Limited",
+          asset_type: "equity",
+          currency: "INR",
+          is_ai_ready: false,
+          active_price_models_count: 0,
+          ensemble_status: "none",
+        },
+      ],
+    });
+
+    renderWithQueryClient(<StockSearch onSelect={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText(/search for a stock/i), {
+      target: { value: "NS" },
+    });
+
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText("SBIN.NS")).toBeInTheDocument();
+      expect(screen.getByText("MARUTI.NS")).toBeInTheDocument();
+    });
+    expect(screen.getAllByText("AI READY")).toHaveLength(1);
   });
 });

@@ -10,6 +10,7 @@ so subsequent requests are served from Postgres.
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
@@ -50,6 +51,69 @@ class GetOhlcvBarsUseCase:
         self._provider_router = provider_router
         self._validation_service = validation_service
 
+    _MAX_FETCH_ATTEMPTS = 3
+    _RETRY_BASE_DELAY_SECONDS = 0.75
+
+    async def _fetch_validated_bars_with_retry(
+        self,
+        instrument: object,
+        symbol: str,
+        interval: Interval,
+        start: date,
+        end: date,
+        log_event: str,
+    ) -> tuple[tuple[OhlcvBar, ...], bool, bool, bool]:
+        """Fetch, validate, and dedupe bars with bounded exponential-backoff retries.
+
+        Returns ``(domain_bars, fetch_succeeded, raw_non_empty, all_raw_valid)``.
+        """
+        last_error: Exception | None = None
+        raw_bars = ()
+        for attempt in range(1, self._MAX_FETCH_ATTEMPTS + 1):
+            try:
+                raw_bars = await self._provider_router.resolve_bars(
+                    instrument.symbol, interval, start, end  # type: ignore[attr-defined]
+                )
+                last_error = None
+                break
+            except Exception as exc:
+                last_error = exc
+                logger.warning(
+                    log_event,
+                    symbol=symbol,
+                    attempt=attempt,
+                    error=str(exc),
+                )
+                if attempt < self._MAX_FETCH_ATTEMPTS:
+                    await asyncio.sleep(self._RETRY_BASE_DELAY_SECONDS * (2 ** (attempt - 1)))
+
+        if last_error is not None:
+            return (), False, False, False
+
+        valid_bars = tuple(
+            bar for bar in raw_bars if self._validation_service.validate_bar(bar).is_valid
+        )
+        deduped_bars = self._validation_service.dedupe_bars(valid_bars)
+        all_raw_valid = len(deduped_bars) == len(raw_bars)
+        domain_bars = tuple(
+            OhlcvBar(
+                instrument_id=instrument.id,  # type: ignore[attr-defined]
+                interval=bar.interval,
+                bar_time=bar.bar_time,
+                open=bar.open,
+                high=bar.high,
+                low=bar.low,
+                close=bar.close,
+                adjusted_close=bar.adjusted_close if bar.adjusted_close is not None else bar.close,
+                volume=bar.volume,
+                is_closed=bar.is_closed,
+                source=bar.source,
+                created_at=bar.bar_time,
+            )
+            for bar in deduped_bars
+        )
+        return domain_bars, True, bool(raw_bars), all_raw_valid
+
     async def execute(
         self, symbol: str, interval: Interval, start: date, end: date
     ) -> OhlcvBarsResult:
@@ -66,45 +130,27 @@ class GetOhlcvBarsUseCase:
 
         # Case 1: No bars at all exist in the requested range
         if not existing_bars:
-            try:
-                raw_bars = await self._provider_router.resolve_bars(instrument.symbol, interval, start, end)
-                valid_bars = tuple(
-                    bar for bar in raw_bars if self._validation_service.validate_bar(bar).is_valid
+            domain_bars, fetch_succeeded, raw_non_empty, all_raw_valid = (
+                await self._fetch_validated_bars_with_retry(
+                    instrument, symbol, interval, start, end, "market_data.fetch_failed"
                 )
-                deduped_bars = self._validation_service.dedupe_bars(valid_bars)
-
-                domain_bars = tuple(
-                    OhlcvBar(
-                        instrument_id=instrument.id,
-                        interval=bar.interval,
-                        bar_time=bar.bar_time,
-                        open=bar.open,
-                        high=bar.high,
-                        low=bar.low,
-                        close=bar.close,
-                        adjusted_close=bar.adjusted_close if bar.adjusted_close is not None else bar.close,
-                        volume=bar.volume,
-                        is_closed=bar.is_closed,
-                        source=bar.source,
-                        created_at=bar.bar_time,
-                    )
-                    for bar in deduped_bars
-                )
-                if domain_bars:
-                    await self._ohlcv_bar_repository.save_many(domain_bars)
-
-                completeness = "complete" if len(domain_bars) == len(raw_bars) else "partial"
-                return OhlcvBarsResult(
-                    symbol=symbol, interval=interval, bars=domain_bars, data_completeness=completeness
-                )
-            except Exception as exc:
-                logger.warning("market_data.fetch_failed", symbol=symbol, error=str(exc))
+            )
+            if not fetch_succeeded:
                 return OhlcvBarsResult(
                     symbol=symbol, interval=interval, bars=(), data_completeness="partial"
                 )
 
+            if domain_bars:
+                await self._ohlcv_bar_repository.save_many(domain_bars)
+
+            completeness = "complete" if (raw_non_empty and all_raw_valid) else "partial"
+            return OhlcvBarsResult(
+                symbol=symbol, interval=interval, bars=domain_bars, data_completeness=completeness
+            )
+
         # Case 2: Existing bars exist in range. Check for incremental gaps.
         new_bars_added = False
+        sync_complete = True
         latest_bar_date = existing_bars[-1].bar_time.date()
         today = date.today()
 
@@ -112,78 +158,45 @@ class GetOhlcvBarsUseCase:
         if end >= today and latest_bar_date < today:
             missing_start = latest_bar_date + timedelta(days=1)
             if missing_start <= end:
-                try:
-                    inc_raw = await self._provider_router.resolve_bars(
-                        instrument.symbol, interval, missing_start, end
-                    )
-                    if inc_raw:
-                        valid_inc = tuple(
-                            bar for bar in inc_raw if self._validation_service.validate_bar(bar).is_valid
-                        )
-                        deduped_inc = self._validation_service.dedupe_bars(valid_inc)
-                        domain_inc = tuple(
-                            OhlcvBar(
-                                instrument_id=instrument.id,
-                                interval=bar.interval,
-                                bar_time=bar.bar_time,
-                                open=bar.open,
-                                high=bar.high,
-                                low=bar.low,
-                                close=bar.close,
-                                adjusted_close=bar.adjusted_close if bar.adjusted_close is not None else bar.close,
-                                volume=bar.volume,
-                                is_closed=bar.is_closed,
-                                source=bar.source,
-                                created_at=bar.bar_time,
-                            )
-                            for bar in deduped_inc
-                        )
-                        if domain_inc:
-                            await self._ohlcv_bar_repository.save_many(domain_inc)
-                            new_bars_added = True
-                except Exception as exc:
-                    logger.warning("market_data.incremental_sync_failed", symbol=symbol, error=str(exc))
+                domain_inc, fetch_ok, _, all_valid = await self._fetch_validated_bars_with_retry(
+                    instrument,
+                    symbol,
+                    interval,
+                    missing_start,
+                    end,
+                    "market_data.incremental_sync_failed",
+                )
+                if not fetch_ok or not all_valid:
+                    sync_complete = False
+                if domain_inc:
+                    await self._ohlcv_bar_repository.save_many(domain_inc)
+                    new_bars_added = True
 
         # Backward backfill: fetch missing earlier history before `start`
         first_bar_date = existing_bars[0].bar_time.date()
         if first_bar_date > start:
             earlier_end = first_bar_date - timedelta(days=1)
             if start <= earlier_end:
-                try:
-                    earlier_raw = await self._provider_router.resolve_bars(
-                        instrument.symbol, interval, start, earlier_end
-                    )
-                    if earlier_raw:
-                        valid_earlier = tuple(
-                            bar for bar in earlier_raw if self._validation_service.validate_bar(bar).is_valid
-                        )
-                        deduped_earlier = self._validation_service.dedupe_bars(valid_earlier)
-                        domain_earlier = tuple(
-                            OhlcvBar(
-                                instrument_id=instrument.id,
-                                interval=bar.interval,
-                                bar_time=bar.bar_time,
-                                open=bar.open,
-                                high=bar.high,
-                                low=bar.low,
-                                close=bar.close,
-                                adjusted_close=bar.adjusted_close if bar.adjusted_close is not None else bar.close,
-                                volume=bar.volume,
-                                is_closed=bar.is_closed,
-                                source=bar.source,
-                                created_at=bar.bar_time,
-                            )
-                            for bar in deduped_earlier
-                        )
-                        if domain_earlier:
-                            await self._ohlcv_bar_repository.save_many(domain_earlier)
-                            new_bars_added = True
-                except Exception as exc:
-                    logger.warning("market_data.backfill_sync_failed", symbol=symbol, error=str(exc))
+                domain_earlier, fetch_ok, _, all_valid = await self._fetch_validated_bars_with_retry(
+                    instrument,
+                    symbol,
+                    interval,
+                    start,
+                    earlier_end,
+                    "market_data.backfill_sync_failed",
+                )
+                if not fetch_ok or not all_valid:
+                    sync_complete = False
+                if domain_earlier:
+                    await self._ohlcv_bar_repository.save_many(domain_earlier)
+                    new_bars_added = True
 
         if new_bars_added:
             existing_bars = await self._ohlcv_bar_repository.query(query)
 
         return OhlcvBarsResult(
-            symbol=symbol, interval=interval, bars=existing_bars, data_completeness="complete"
+            symbol=symbol,
+            interval=interval,
+            bars=existing_bars,
+            data_completeness="complete" if sync_complete else "partial",
         )

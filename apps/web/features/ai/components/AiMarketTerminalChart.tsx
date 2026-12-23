@@ -9,7 +9,11 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-import { useCurrentPrice, useOhlcvBars } from "../../market-data/hooks/useMarketData";
+import {
+  useCurrentPrice,
+  useInstrumentCatalog,
+  useOhlcvBars,
+} from "../../market-data/hooks/useMarketData";
 import { formatCurrency, resolveCurrency } from "../../../lib/currency";
 import { VERIFIED_STOCKS, type StockData } from "../../../app/dashboard/components/types";
 import {
@@ -77,6 +81,7 @@ export function AiMarketTerminalChart({ symbol }: AiMarketTerminalChartProps) {
 
   // Real backend market data hooks
   const { data: liveQuote } = useCurrentPrice(symbol);
+  const { data: catalogData } = useInstrumentCatalog();
 
   const {
     data: ohlcvData,
@@ -87,30 +92,45 @@ export function AiMarketTerminalChart({ symbol }: AiMarketTerminalChartProps) {
     end: endStr,
   });
 
-  // Stock metadata lookup from verified list
+  // Stock metadata lookup from live catalog first, then verified baseline list
   const verifiedStock: StockData | undefined = useMemo(() => {
-    const cleanSym = symbol.replace(".NS", "").toUpperCase();
-    return (
-      VERIFIED_STOCKS.find(
-        (s) => s.symbol.toUpperCase() === cleanSym || s.canonicalSymbol.toUpperCase() === symbol.toUpperCase()
-      ) ?? {
+    const cleanSym = symbol.replace(/\.(NS|BO)$/i, "").toUpperCase();
+    const catalogMatch = catalogData?.items?.find(
+      (s) => s.symbol.toUpperCase() === symbol.toUpperCase()
+    );
+    const baseMatch = VERIFIED_STOCKS.find(
+      (s) => s.symbol.toUpperCase() === cleanSym || s.canonicalSymbol.toUpperCase() === symbol.toUpperCase()
+    );
+    if (baseMatch) {
+      return catalogMatch
+        ? {
+            ...baseMatch,
+            name: catalogMatch.name || baseMatch.name,
+            exchange: (catalogMatch.exchange as StockData["exchange"]) || baseMatch.exchange,
+            currency: catalogMatch.currency || baseMatch.currency,
+          }
+        : baseMatch;
+    }
+    return {
         symbol: cleanSym,
         canonicalSymbol: symbol,
-        name: `${cleanSym} Equity`,
+        name: catalogMatch?.name ?? `${cleanSym} Equity`,
         sector: "Market Equity",
-        price: liveQuote?.price ? parseFloat(liveQuote.price) : 1000,
-        previousClose: liveQuote?.previous_close ? parseFloat(liveQuote.previous_close) : 990,
-        change: liveQuote?.daily_change ? parseFloat(liveQuote.daily_change) : 10,
-        changePct: liveQuote?.daily_change_pct ? parseFloat(liveQuote.daily_change_pct) : 1.0,
-        volume: "10.5M",
+        price: liveQuote?.price ? parseFloat(liveQuote.price) : 0,
+        previousClose: liveQuote?.previous_close ? parseFloat(liveQuote.previous_close) : 0,
+        change: liveQuote?.daily_change ? parseFloat(liveQuote.daily_change) : 0,
+        changePct: liveQuote?.daily_change_pct ? parseFloat(liveQuote.daily_change_pct) : 0,
+        volume: "—",
         marketCap: "—",
-        peRatio: 20,
-        dayHigh: 1015,
-        dayLow: 985,
-        high52w: 1200,
-        low52w: 800,
-        currency: resolveCurrency(symbol),
-        exchange: symbol.endsWith(".NS") ? "NSE" : "NASDAQ",
+        peRatio: 0,
+        dayHigh: 0,
+        dayLow: 0,
+        high52w: 0,
+        low52w: 0,
+        currency: catalogMatch?.currency ?? resolveCurrency(symbol),
+        exchange:
+          (catalogMatch?.exchange as StockData["exchange"]) ??
+          (symbol.endsWith(".NS") ? "NSE" : symbol.endsWith(".BO") ? "BSE" : "NASDAQ"),
         dataSourceLabel: "Live Market Intelligence Feed",
         branding: {
           primaryColor: "#020B12",
@@ -121,9 +141,8 @@ export function AiMarketTerminalChart({ symbol }: AiMarketTerminalChartProps) {
         },
         candles: [],
         news: [],
-      }
-    );
-  }, [symbol, liveQuote]);
+      };
+  }, [symbol, liveQuote, catalogData]);
 
   // Current price calculations
   const displayPrice = liveQuote?.price ? parseFloat(liveQuote.price) : verifiedStock.price;

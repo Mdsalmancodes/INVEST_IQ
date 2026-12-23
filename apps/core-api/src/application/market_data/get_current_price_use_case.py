@@ -9,7 +9,7 @@ back further to the latest closed OHLCV bar if every live provider fails
 from __future__ import annotations
 
 from dataclasses import dataclass
-
+from datetime import datetime
 from decimal import Decimal
 
 from src.application.market_data.instrument_resolution import get_instrument_by_symbol_or_raise
@@ -34,6 +34,7 @@ class CurrentPriceResult:
     daily_change: Price | None = None
     daily_change_pct: Decimal | None = None
     currency: str = "USD"
+    as_of: datetime | None = None
 
 
 class GetCurrentPriceUseCase:
@@ -71,6 +72,7 @@ class GetCurrentPriceUseCase:
                 daily_change=cached.daily_change,
                 daily_change_pct=cached.daily_change_pct,
                 currency=currency,
+                as_of=cached.as_of,
             )
 
         try:
@@ -89,6 +91,7 @@ class GetCurrentPriceUseCase:
                 daily_change=quote.daily_change,
                 daily_change_pct=quote.daily_change_pct,
                 currency=instrument.currency or quote.currency,
+                as_of=quote.as_of,
             )
         except Exception:  # noqa: BLE001 - deliberately broad: any provider
             # failure (including AllProvidersFailedError) falls back to the
@@ -107,4 +110,6 @@ class GetCurrentPriceUseCase:
                 previous_close=None,
                 source=f"{latest_bar.source}(stale)",
                 is_stale_fallback=True,
+                currency=instrument.currency,
+                as_of=latest_bar.bar_time,
             )

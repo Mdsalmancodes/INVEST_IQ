@@ -82,6 +82,117 @@ vi.mock("../../features/market-data/hooks/useMarketData", () => ({
     },
     isLoading: false,
   }),
+  useInstrumentCatalog: () => ({
+    data: {
+      ai_registry_available: true,
+      items: [
+        {
+          symbol: "RELIANCE.NS",
+          name: "Reliance Industries Limited",
+          exchange: "NSE",
+          currency: "INR",
+          asset_type: "equity",
+          is_ai_ready: true,
+          active_families: ["arima", "lstm", "prophet", "random_forest", "xgboost"],
+          active_price_models_count: 4,
+          ensemble_status: "full",
+        },
+        {
+          symbol: "TCS.NS",
+          name: "Tata Consultancy Services Limited",
+          exchange: "NSE",
+          currency: "INR",
+          asset_type: "equity",
+          is_ai_ready: true,
+          active_families: ["arima", "lstm", "prophet", "random_forest", "xgboost"],
+          active_price_models_count: 4,
+          ensemble_status: "full",
+        },
+        {
+          symbol: "HDFCBANK.NS",
+          name: "HDFC Bank Limited",
+          exchange: "NSE",
+          currency: "INR",
+          asset_type: "equity",
+          is_ai_ready: true,
+          active_families: ["arima", "lstm", "prophet", "random_forest", "xgboost"],
+          active_price_models_count: 4,
+          ensemble_status: "full",
+        },
+        {
+          symbol: "INFY.NS",
+          name: "Infosys Limited",
+          exchange: "NSE",
+          currency: "INR",
+          asset_type: "equity",
+          is_ai_ready: true,
+          active_families: ["arima", "lstm", "prophet", "random_forest", "xgboost"],
+          active_price_models_count: 4,
+          ensemble_status: "full",
+        },
+        {
+          symbol: "ICICIBANK.NS",
+          name: "ICICI Bank Limited",
+          exchange: "NSE",
+          currency: "INR",
+          asset_type: "equity",
+          is_ai_ready: true,
+          active_families: ["arima", "lstm", "prophet", "random_forest", "xgboost"],
+          active_price_models_count: 4,
+          ensemble_status: "full",
+        },
+        {
+          symbol: "LT.NS",
+          name: "Larsen & Toubro Limited",
+          exchange: "NSE",
+          currency: "INR",
+          asset_type: "equity",
+          is_ai_ready: true,
+          active_families: ["arima", "lstm", "prophet", "random_forest", "xgboost"],
+          active_price_models_count: 4,
+          ensemble_status: "full",
+        },
+        {
+          symbol: "SBIN.NS",
+          name: "State Bank of India",
+          exchange: "NSE",
+          currency: "INR",
+          asset_type: "equity",
+          is_ai_ready: true,
+          active_families: ["arima", "lstm", "prophet", "random_forest", "xgboost"],
+          active_price_models_count: 4,
+          ensemble_status: "full",
+        },
+        {
+          symbol: "WIPRO.NS",
+          name: "Wipro Limited",
+          exchange: "NSE",
+          currency: "INR",
+          asset_type: "equity",
+          is_ai_ready: true,
+          active_families: ["arima", "lstm", "prophet", "random_forest", "xgboost"],
+          active_price_models_count: 4,
+          ensemble_status: "full",
+        },
+        {
+          symbol: "ITC.NS",
+          name: "ITC Limited",
+          exchange: "NSE",
+          currency: "INR",
+          asset_type: "equity",
+          is_ai_ready: true,
+          active_families: ["arima", "lstm", "prophet", "random_forest", "xgboost"],
+          active_price_models_count: 4,
+          ensemble_status: "full",
+          logo_url: "/api/v1/instruments/symbols/itc-logo.svg",
+          logo_status: "verified",
+          logo_bg: "bg-white",
+          logo_padding: "p-1",
+        },
+      ],
+    },
+    isLoading: false,
+  }),
 }));
 
 // Mock AI recommendation hook
@@ -298,7 +409,7 @@ describe("INVEST IQ Ultimate Premium Dashboard Page V2", () => {
     expect(screen.getAllByText(/₹1,320.00/i).length).toBeGreaterThan(0);
 
     // Switch to TCS via stock pill button
-    const tcsButton = screen.getByRole("button", { name: /Select Tata Consultancy Services Ltd/i });
+    const tcsButton = screen.getByRole("button", { name: /Select Tata Consultancy Services/i });
     fireEvent.click(tcsButton);
 
     await waitFor(() => {
@@ -306,16 +417,82 @@ describe("INVEST IQ Ultimate Premium Dashboard Page V2", () => {
     });
   });
 
-  it("renders genuine corporate logos for all 6 blue-chip equities", () => {
+  it("displays WIPRO (Wipro Limited, NSE, INR) and links directly to its analysis pages", async () => {
     renderWithQueryClient(<DashboardPage />);
 
-    // Check accessible labels on genuine company logo vectors
+    const wiproButton = screen.getByRole("button", { name: /Select Wipro Limited/i });
+    expect(wiproButton).toBeInTheDocument();
+    fireEvent.click(wiproButton);
+
+    await waitFor(() => {
+      expect(screen.getByText("NSE: WIPRO · INR")).toBeInTheDocument();
+    });
+    expect(screen.getByRole("link", { name: /Full Analysis/i })).toHaveAttribute(
+      "href",
+      "/markets/WIPRO.NS"
+    );
+    expect(screen.getByRole("link", { name: /Deep Dive/i })).toHaveAttribute(
+      "href",
+      "/dashboard/ai?symbol=WIPRO.NS"
+    );
+  });
+
+  it("dynamically renders newly trained SBIN.NS and LT.NS from the catalog API with links to live analysis", async () => {
+    renderWithQueryClient(<DashboardPage />);
+
+    const sbinButton = screen.getByRole("button", { name: /Select State Bank of India/i });
+    expect(sbinButton).toBeInTheDocument();
+    fireEvent.click(sbinButton);
+
+    await waitFor(() => {
+      expect(screen.getByText("NSE: SBIN · INR")).toBeInTheDocument();
+    });
+    expect(screen.getByRole("link", { name: /Full Analysis/i })).toHaveAttribute(
+      "href",
+      "/markets/SBIN.NS"
+    );
+    expect(screen.getByRole("link", { name: /Deep Dive/i })).toHaveAttribute(
+      "href",
+      "/dashboard/ai?symbol=SBIN.NS"
+    );
+
+    const ltButton = screen.getByRole("button", { name: /Select Larsen & Toubro Limited/i });
+    expect(ltButton).toBeInTheDocument();
+    fireEvent.click(ltButton);
+
+    await waitFor(() => {
+      expect(screen.getByText("NSE: LT · INR")).toBeInTheDocument();
+    });
+    expect(screen.getByRole("link", { name: /Full Analysis/i })).toHaveAttribute(
+      "href",
+      "/markets/LT.NS"
+    );
+  });
+
+  it("renders genuine corporate logos for all 9 NSE equities", () => {
+    renderWithQueryClient(<DashboardPage />);
+
+    // Check accessible labels on genuine company logo assets
     expect(screen.getAllByLabelText(/Reliance Industries Limited Official Logo/i).length).toBeGreaterThan(0);
     expect(screen.getAllByLabelText(/Tata Consultancy Services Official Logo/i).length).toBeGreaterThan(0);
     expect(screen.getAllByLabelText(/HDFC Bank Official Logo/i).length).toBeGreaterThan(0);
     expect(screen.getAllByLabelText(/Infosys Limited Official Logo/i).length).toBeGreaterThan(0);
     expect(screen.getAllByLabelText(/ICICI Bank Official Logo/i).length).toBeGreaterThan(0);
     expect(screen.getAllByLabelText(/Hindustan Unilever Limited Official Logo/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText(/State Bank of India Official Logo/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText(/Larsen & Toubro Limited Official Logo/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText(/Wipro Limited Official Logo/i).length).toBeGreaterThan(0);
+  });
+
+  it("renders dynamic backend-resolved ITC.NS logo without static manifest edits and falls back to monogram on load error", () => {
+    renderWithQueryClient(<DashboardPage />);
+
+    const itcImg = screen.getAllByAltText("ITC Limited Official Logo")[0] as HTMLImageElement;
+    expect(itcImg).toBeInTheDocument();
+    expect(itcImg.getAttribute("src")).toContain("/api/v1/instruments/symbols/itc-logo.svg");
+
+    fireEvent.error(itcImg);
+    expect(screen.getByLabelText("ITC company badge")).toBeInTheDocument();
   });
 
   it("supports switching through all 5 timeframe horizons (1D, 1W, 1M, 1Y, ALL)", () => {

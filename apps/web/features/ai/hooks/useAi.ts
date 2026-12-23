@@ -110,6 +110,8 @@ export function useEnqueueJob() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ai", "training-jobs"] });
       queryClient.invalidateQueries({ queryKey: ["ai", "model-status"] });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "catalog"] });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "search"] });
     },
   });
 }
@@ -130,6 +132,8 @@ export function usePromoteModel() {
     mutationFn: (versionId: string) => aiApi.promoteModel(versionId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ai", "model-status"] });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "catalog"] });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "search"] });
     },
   });
 }
@@ -141,6 +145,8 @@ export function useRollbackModel() {
       aiApi.rollbackModel(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ai", "model-status"] });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "catalog"] });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "search"] });
     },
   });
 }
@@ -151,6 +157,8 @@ export function useTrainModel() {
     mutationFn: (payload: TrainModelPayload) => aiApi.trainModel(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: aiKeys.modelStatus() });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "catalog"] });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "search"] });
     },
   });
 }
@@ -161,6 +169,8 @@ export function useRetrainModel() {
     mutationFn: (payload: TrainModelPayload) => aiApi.retrainModel(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: aiKeys.modelStatus() });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "catalog"] });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "search"] });
     },
   });
 }
@@ -172,6 +182,8 @@ export function useDeleteModel() {
     mutationFn: (modelVersionId: string) => aiApi.deleteModel(modelVersionId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: aiKeys.modelStatus() });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "catalog"] });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "search"] });
     },
   });
 }

@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import { getClientApiBaseUrl } from "../../../lib/api-client-helpers";
+import verifiedLogoManifest from "../../../public/symbols/manifest.json";
 import type { StockData } from "./types";
 
 export interface CompanyLogoProps {
@@ -11,6 +13,8 @@ export interface CompanyLogoProps {
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
   logoUrl?: string | null;
+  logoBg?: string | null;
+  logoPadding?: string | null;
 }
 
 interface CorporateLogoConfig {
@@ -20,48 +24,47 @@ interface CorporateLogoConfig {
   padding?: string;
 }
 
+interface ManifestLogoEntry {
+  symbol: string;
+  company_name?: string;
+  logo_url: string;
+  bg?: string;
+  padding?: string;
+  label?: string;
+  verified?: boolean;
+}
+
 /**
- * Genuine corporate logo registry mapped to authentic static assets in /symbols/.
- * Matches official Indian blue-chip equities verified in apps/web/public/symbols/.
+ * Manifest-backed verified corporate logo registry loaded from /symbols/manifest.json.
+ * Future stocks with backend-resolved `logo_url` render automatically without editing this file.
  */
-const VERIFIED_COMPANY_LOGOS: Record<string, CorporateLogoConfig> = {
-  RELIANCE: {
-    src: "/symbols/Screenshot 2026-11-08 103328.png",
-    label: "Reliance Industries Limited Official Logo",
-    bg: "bg-[#0b1626]",
-    padding: "p-0.5",
-  },
-  TCS: {
-    src: "/symbols/Screenshot 2026-11-08 103552.png",
-    label: "Tata Consultancy Services Official Logo",
-    bg: "bg-[#050f1d]",
-    padding: "p-1",
-  },
-  HDFCBANK: {
-    src: "/symbols/hdfc.jpeg",
-    label: "HDFC Bank Official Logo",
-    bg: "bg-[#004C8F]",
-    padding: "p-0.5",
-  },
-  INFY: {
-    src: "/symbols/Screenshot 2026-11-08 105137.png",
-    label: "Infosys Limited Official Logo",
-    bg: "bg-[#002244]",
-    padding: "p-0.5",
-  },
-  ICICIBANK: {
-    src: "/symbols/icicibank-com-logo.png",
-    label: "ICICI Bank Official Logo",
-    bg: "bg-[#081a2e]",
-    padding: "p-0.5",
-  },
-  HINDUNILVR: {
-    src: "/symbols/Hindustan_Unilever_Logo.svg",
-    label: "Hindustan Unilever Limited Official Logo",
-    bg: "bg-[#001744]",
-    padding: "p-0.5",
-  },
-};
+const VERIFIED_COMPANY_LOGOS: Record<string, CorporateLogoConfig> = Object.entries(
+  verifiedLogoManifest as Record<string, ManifestLogoEntry>
+).reduce<Record<string, CorporateLogoConfig>>((acc, [canonicalSymbol, entry]) => {
+  if (entry?.verified && entry.logo_url) {
+    const baseKey = canonicalSymbol
+      .replace(".NS", "")
+      .replace(".BO", "")
+      .toUpperCase()
+      .trim();
+    const config: CorporateLogoConfig = {
+      src: entry.logo_url,
+      label: entry.label || `${entry.company_name || baseKey} Official Logo`,
+      bg: entry.bg || "bg-white",
+      padding: entry.padding || "p-0.5",
+    };
+    acc[canonicalSymbol.toUpperCase().trim()] = config;
+    acc[baseKey] = config;
+  }
+  return acc;
+}, {});
+
+function resolveLogoSrc(rawUrl: string): string {
+  if (rawUrl.startsWith("/api/")) {
+    return `${getClientApiBaseUrl()}${rawUrl}`;
+  }
+  return rawUrl;
+}
 
 /**
  * Proprietary INVEST IQ Neural Composite Vector Badge
@@ -100,14 +103,20 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
   size = "md",
   className = "",
   logoUrl = null,
+  logoBg = null,
+  logoPadding = null,
 }) => {
   const [imageError, setImageError] = useState(false);
 
-  const cleanSymbol = symbol
+  const canonicalKey = symbol.toUpperCase().trim();
+  const cleanSymbol = canonicalKey
     .replace(".NS", "")
     .replace(".BO", "")
-    .toUpperCase()
     .trim();
+
+  useEffect(() => {
+    setImageError(false);
+  }, [canonicalKey, logoUrl]);
 
   // Dimensions
   const sizeClasses = {
@@ -119,19 +128,44 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
 
   const dim = size === "sm" ? 28 : size === "md" ? 40 : size === "lg" ? 48 : 56;
 
-  // 1. If a verified genuine company logo exists in /symbols/
-  const verifiedLogo = VERIFIED_COMPANY_LOGOS[cleanSymbol];
+  // 1. Dynamic backend-verified logo URL (supports future stocks with zero code changes)
+  const verifiedLogo = VERIFIED_COMPANY_LOGOS[canonicalKey] ?? VERIFIED_COMPANY_LOGOS[cleanSymbol];
+  const resolvedDynamicSrc = logoUrl ? resolveLogoSrc(logoUrl) : null;
+  if (resolvedDynamicSrc && !imageError) {
+    const label = verifiedLogo?.label || `${name || cleanSymbol} Official Logo`;
+    const bgClass = logoBg ?? verifiedLogo?.bg ?? "bg-white";
+    const padClass = logoPadding ?? verifiedLogo?.padding ?? "p-0.5";
+    return (
+      <div
+        className={`relative overflow-hidden border border-slate-200 dark:border-cyan-500/25 flex items-center justify-center shadow-md select-none shrink-0 ${bgClass} ${sizeClasses} ${className}`}
+        title={name || `${cleanSymbol} (${symbol})`}
+        aria-label={label}
+      >
+        <Image
+          src={resolvedDynamicSrc}
+          alt={label}
+          width={dim}
+          height={dim}
+          unoptimized
+          className={`h-full w-full object-contain ${padClass}`}
+          onError={() => setImageError(true)}
+        />
+      </div>
+    );
+  }
+
+  // 2. If a verified genuine company logo exists in /symbols/manifest.json
   if (verifiedLogo && !imageError) {
     return (
       <div
         className={`relative overflow-hidden border border-slate-200 dark:border-cyan-500/25 flex items-center justify-center shadow-md select-none shrink-0 ${
-          verifiedLogo.bg ?? "bg-[#04121d]"
+          verifiedLogo.bg ?? "bg-white"
         } ${sizeClasses} ${className}`}
         title={name || `${cleanSymbol} (${symbol})`}
         aria-label={verifiedLogo.label}
       >
         <Image
-          src={verifiedLogo.src}
+          src={resolveLogoSrc(verifiedLogo.src)}
           alt={verifiedLogo.label}
           width={dim}
           height={dim}
@@ -143,7 +177,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
     );
   }
 
-  // 2. Proprietary Invest IQ neural composite branding
+  // 3. Proprietary Invest IQ neural composite branding
   if (cleanSymbol === "IIQ" || cleanSymbol === "IIQ-AI" || cleanSymbol === "IIQ COMPOSITE") {
     return (
       <div
@@ -152,27 +186,6 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
         aria-label="Invest IQ Neural Composite Engine Official Logo"
       >
         <InvestIqNeuralLogo className="h-full w-full object-contain" />
-      </div>
-    );
-  }
-
-  // 3. Remote or custom logo URL if provided and not failed
-  if (logoUrl && !imageError) {
-    return (
-      <div
-        className={`relative overflow-hidden border border-cyan-500/30 bg-[#04121d] flex items-center justify-center shadow-lg select-none shrink-0 ${sizeClasses} ${className}`}
-        title={name || `${cleanSymbol} (${symbol})`}
-        aria-label={name || `${cleanSymbol} official company logo`}
-      >
-        <Image
-          src={logoUrl}
-          alt={name || `${cleanSymbol} official company logo`}
-          width={dim}
-          height={dim}
-          unoptimized
-          className="h-full w-full object-contain p-1"
-          onError={() => setImageError(true)}
-        />
       </div>
     );
   }

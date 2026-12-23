@@ -90,7 +90,7 @@ describe("WatchlistTable", () => {
     renderWithQueryClient(<WatchlistTable watchlistId="w1" />);
 
     await waitFor(() => {
-      expect(screen.getByText("AAPL")).toBeInTheDocument();
+      expect(screen.getAllByText("AAPL").length).toBeGreaterThanOrEqual(1);
     });
     expect(screen.getByText("$150.00")).toBeInTheDocument();
     expect(screen.getByText("Live")).toBeInTheDocument();

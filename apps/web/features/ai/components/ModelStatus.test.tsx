@@ -13,6 +13,12 @@ vi.mock("../../../lib/ai-api", () => ({
     trainModel: vi.fn(),
     retrainModel: vi.fn(),
     deleteModel: vi.fn(),
+    enqueueJob: vi.fn(),
+    listJobs: vi.fn().mockResolvedValue({ jobs: [] }),
+    getWorkerStatus: vi.fn().mockResolvedValue({ status: "online", alive: true }),
+    rollbackModel: vi.fn(),
+    promoteModel: vi.fn(),
+    cancelJob: vi.fn(),
   },
 }));
 
@@ -137,6 +143,65 @@ describe("ModelStatus", () => {
 
       await waitFor(() => {
         expect(aiApi.deleteModel).toHaveBeenCalledWith("11111111-1111-1111-1111-111111111111");
+      });
+    });
+
+    it("disables synchronous Train and Retrain when family='all' to prevent HTTP 422 and allows Enqueue Background Job", async () => {
+      useAuthStore.getState().setAccessToken(makeToken("admin"));
+      vi.mocked(aiApi.getModelStatus).mockResolvedValue(statusResponse);
+      vi.mocked(aiApi.enqueueJob).mockResolvedValue({
+        job_id: "job-all-1",
+        symbol: "BAJFINANCE.NS",
+        family: "all",
+        status: "queued",
+        progress: 0,
+        message: "Queued",
+        created_at: "2026-12-23T05:00:00Z",
+        updated_at: "2026-12-23T05:00:00Z",
+      } as never);
+      renderWithQueryClient(<ModelStatus />);
+
+      await waitFor(() => expect(screen.getByText("Model Administration")).toBeInTheDocument());
+
+      await userEvent.selectOptions(screen.getByLabelText("Family"), "all");
+      await userEvent.type(screen.getByLabelText("Symbol"), "BAJFINANCE.NS");
+
+      expect(screen.getByRole("button", { name: "Train" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Retrain" })).toBeDisabled();
+      expect(screen.getByText(/FinBERT is pretrained-only/i)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole("button", { name: "Enqueue Background Job" }));
+      await waitFor(() => {
+        expect(aiApi.enqueueJob).toHaveBeenCalledWith({
+          symbol: "BAJFINANCE.NS",
+          family: "all",
+          lookback_days: 400,
+        });
+      });
+      expect(aiApi.retrainModel).not.toHaveBeenCalled();
+      expect(aiApi.trainModel).not.toHaveBeenCalled();
+    });
+
+    it("keeps individual family Retrain working when a single trainable family is selected", async () => {
+      useAuthStore.getState().setAccessToken(makeToken("admin"));
+      vi.mocked(aiApi.getModelStatus).mockResolvedValue(statusResponse);
+      vi.mocked(aiApi.retrainModel).mockResolvedValue({
+        model_version: statusResponse.families[0]?.active_version as never,
+        validation_metrics: { rmse: 1.0 },
+      });
+      renderWithQueryClient(<ModelStatus />);
+
+      await waitFor(() => expect(screen.getByText("Model Administration")).toBeInTheDocument());
+
+      await userEvent.selectOptions(screen.getByLabelText("Family"), "lstm");
+      await userEvent.type(screen.getByLabelText("Symbol"), "BAJFINANCE.NS");
+      await userEvent.click(screen.getByRole("button", { name: "Retrain" }));
+
+      await waitFor(() => {
+        expect(aiApi.retrainModel).toHaveBeenCalledWith({
+          family: "lstm",
+          symbol: "BAJFINANCE.NS",
+        });
       });
     });
   });

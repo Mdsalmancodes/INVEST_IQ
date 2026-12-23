@@ -6,7 +6,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect } from "react";
 
+import { CompanyLogo } from "../../../app/dashboard/components/CompanyLogo";
 import type { WatchlistResponse } from "../../../lib/watchlist-api";
+import { useInstrumentCatalog } from "../../market-data/hooks/useMarketData";
 import { useRealtimeConnection } from "../../realtime/hooks/useRealtimeConnection";
 import { useRemoveWatchlistItem, useUpdateWatchlistItem, useWatchlist, watchlistKeys } from "../hooks/useWatchlists";
 
@@ -54,6 +56,7 @@ function gainColorClass(value: string | null): string {
  */
 export function WatchlistTable({ watchlistId }: WatchlistTableProps) {
   const { data: watchlist, isLoading, isError, error } = useWatchlist(watchlistId);
+  const { data: catalogData } = useInstrumentCatalog();
   const updateItem = useUpdateWatchlistItem(watchlistId);
   const removeItem = useRemoveWatchlistItem(watchlistId);
   const queryClient = useQueryClient();
@@ -147,12 +150,25 @@ export function WatchlistTable({ watchlistId }: WatchlistTableProps) {
             const quote = item.quote;
             const displaySymbol = item.symbol || null;
             const itemCurrency = resolveCurrency(displaySymbol);
+            const catalogMatch = displaySymbol
+              ? catalogData?.items?.find(
+                  (c) => c.symbol.toUpperCase() === displaySymbol.toUpperCase()
+                )
+              : undefined;
 
             return (
               <tr key={item.id} className="border-b border-primary-50 last:border-0 hover:bg-surface-elevated/40 transition-colors">
                 <td className="px-4 py-3 font-medium text-text-primary">
                   {displaySymbol ? (
-                    <Link href={`/markets/${displaySymbol}`} className="hover:underline inline-flex items-center gap-1.5">
+                    <Link href={`/markets/${displaySymbol}`} className="hover:underline inline-flex items-center gap-2">
+                      <CompanyLogo
+                        symbol={displaySymbol}
+                        name={catalogMatch?.name}
+                        logoUrl={catalogMatch?.logo_url}
+                        logoBg={catalogMatch?.logo_bg}
+                        logoPadding={catalogMatch?.logo_padding}
+                        size="sm"
+                      />
                       <span className="font-semibold">{displaySymbol}</span>
                       <span className="text-[10px] font-sans px-1.5 py-0.5 rounded bg-primary-50 text-text-secondary border border-primary-100/50">
                         {itemCurrency}

@@ -6,8 +6,8 @@ import { quoteTickSchema } from "@investiq/validation";
 import { useEffect } from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 
-import { marketDataKeys } from "../hooks/useMarketData";
-import { useCurrentPrice } from "../hooks/useMarketData";
+import { CompanyLogo } from "../../../app/dashboard/components/CompanyLogo";
+import { marketDataKeys, useCurrentPrice, useInstrumentCatalog } from "../hooks/useMarketData";
 import { AnimatedNumber } from "../../realtime/components/AnimatedNumber";
 import { useRealtimeConnection } from "../../realtime/hooks/useRealtimeConnection";
 import type { CurrentPriceResponse } from "../../../lib/market-data-api";
@@ -32,8 +32,12 @@ function gainColorClass(price: string, previousClose: string | null): string {
  */
 export function LiveQuote({ symbol }: LiveQuoteProps) {
   const { data, isLoading, isError, error } = useCurrentPrice(symbol);
+  const { data: catalogData } = useInstrumentCatalog();
   const queryClient = useQueryClient();
   const { subscribe } = useRealtimeConnection();
+  const catalogMatch = catalogData?.items?.find(
+    (item) => item.symbol.toUpperCase() === symbol.toUpperCase()
+  );
 
   useEffect(() => {
     return subscribe(`quote:${symbol}`, (envelope) => {
@@ -89,14 +93,44 @@ export function LiveQuote({ symbol }: LiveQuoteProps) {
     ? (delta! / Number.parseFloat(data.previous_close)) * 100
     : null;
 
+  const quoteTimestamp = data.timestamp ?? data.quoted_at ?? null;
+  const formattedQuoteTime = quoteTimestamp
+    ? new Date(quoteTimestamp).toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }) + " IST"
+    : null;
+
   return (
     <Card className="rounded-2xl border border-cyan-500/25 bg-[#030C16]/90 p-5 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex items-center gap-2.5 mb-1">
+            <CompanyLogo
+              symbol={data.symbol}
+              name={catalogMatch?.name}
+              logoUrl={catalogMatch?.logo_url}
+              logoBg={catalogMatch?.logo_bg}
+              logoPadding={catalogMatch?.logo_padding}
+              size="md"
+            />
             <p className="text-base font-bold text-text-primary tracking-wide">{data.symbol}</p>
             <span className="rounded bg-cyan-950/80 px-2 py-0.5 text-[10px] font-mono text-cyan-300 border border-cyan-500/30">
               {currency}
+            </span>
+            <span
+              className={`rounded px-2 py-0.5 text-[10px] font-mono border ${
+                data.is_stale_fallback
+                  ? "bg-amber-950/50 text-amber-300 border-amber-500/30"
+                  : "bg-emerald-950/50 text-emerald-300 border-emerald-500/30"
+              }`}
+            >
+              {data.is_stale_fallback ? "Last Session Close" : "Latest Market Price"}
             </span>
           </div>
 
@@ -134,7 +168,8 @@ export function LiveQuote({ symbol }: LiveQuoteProps) {
           </div>
           <p className="text-[10px] font-mono text-text-secondary/60">
             Source: {data.source}
-            {data.is_stale_fallback && " (delayed)"}
+            {formattedQuoteTime ? ` · ${formattedQuoteTime}` : ""}
+            {data.is_stale_fallback && " (last session close fallback)"}
           </p>
         </div>
       </div>

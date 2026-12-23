@@ -14,9 +14,14 @@ import { usePortfolios } from "../../../features/portfolio/hooks/usePortfolios";
 import { portfolioApi, type PortfolioSummaryResponse } from "../../../lib/portfolio-api";
 import { useQuery } from "@tanstack/react-query";
 import { CompanyLogo } from "./CompanyLogo";
-import { VERIFIED_STOCKS } from "./types";
+import { type StockData, VERIFIED_STOCKS } from "./types";
 
-export const PortfolioIntelligenceSnapshot: React.FC = () => {
+interface PortfolioIntelligenceSnapshotProps {
+  stocks?: StockData[];
+}
+
+export const PortfolioIntelligenceSnapshot: React.FC<PortfolioIntelligenceSnapshotProps> = ({ stocks }) => {
+  const catalogStocks = stocks && stocks.length > 0 ? stocks : VERIFIED_STOCKS;
   const { data: portfoliosData } = usePortfolios();
   const firstPortfolio = portfoliosData?.items?.[0];
 
@@ -39,15 +44,21 @@ export const PortfolioIntelligenceSnapshot: React.FC = () => {
 
       const holdings = (summary.holdings || []).map((h) => {
         const sym = h.symbol || "UNKNOWN";
-        const matched = VERIFIED_STOCKS.find((s) => s.symbol === sym || s.canonicalSymbol === sym);
+        const clean = sym.replace(/\.(NS|BO)$/i, "").toUpperCase();
+        const matched = catalogStocks.find(
+          (s) => s.symbol.toUpperCase() === clean || s.canonicalSymbol.toUpperCase() === sym.toUpperCase()
+        );
         return {
-          symbol: sym.replace(".NS", ""),
+          symbol: clean,
           name: matched?.name || h.name || sym,
           shares: parseFloat(h.quantity || "0"),
           currentValue: parseFloat(h.market_value || "0"),
           allocationPct: parseFloat(h.allocation_pct || "0"),
           pnlPct: parseFloat(h.unrealized_gain || "0"),
           branding: matched?.branding,
+          logoUrl: matched?.logoUrl ?? null,
+          logoBg: matched?.logoBg ?? null,
+          logoPadding: matched?.logoPadding ?? null,
         };
       });
 
@@ -107,7 +118,7 @@ export const PortfolioIntelligenceSnapshot: React.FC = () => {
         etf: 0.0,
       },
     };
-  }, [summary, portfoliosData]);
+  }, [summary, portfoliosData, catalogStocks]);
 
   return (
     <div
@@ -248,6 +259,9 @@ export const PortfolioIntelligenceSnapshot: React.FC = () => {
                       symbol={holding.symbol}
                       name={holding.name}
                       branding={holding.branding}
+                      logoUrl={holding.logoUrl}
+                      logoBg={holding.logoBg}
+                      logoPadding={holding.logoPadding}
                       size="sm"
                     />
                     <div>

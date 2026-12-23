@@ -13,10 +13,19 @@ import {
 } from "lucide-react";
 
 import { StockSearch } from "../../features/market-data/components/StockSearch";
-import { useCurrentPrice, useMarketStatus } from "../../features/market-data/hooks/useMarketData";
+import {
+  useCurrentPrice,
+  useInstrumentCatalog,
+  useMarketStatus,
+} from "../../features/market-data/hooks/useMarketData";
 import { ThemeToggle } from "../../features/theme";
 import { APP_TERMINAL_LABEL } from "../../lib/app-version";
-import { VERIFIED_INDICES, VERIFIED_STOCKS, type StockData } from "../dashboard/components/types";
+import { formatCurrency } from "../../lib/currency";
+import {
+  VERIFIED_INDICES,
+  mergeCatalogStocks,
+  type StockData,
+} from "../dashboard/components/types";
 import { CompanyLogo } from "../dashboard/components/CompanyLogo";
 
 function MarketStockCard({
@@ -30,11 +39,20 @@ function MarketStockCard({
   const { data: live } = useCurrentPrice(canonical);
   const livePrice = live?.price ? parseFloat(live.price) : NaN;
   const hasLive = Number.isFinite(livePrice) && livePrice > 0;
+  const isStaleFallback = hasLive && live?.is_stale_fallback === true;
   const price = hasLive ? livePrice : stock.price;
+  const hasDisplayPrice = hasLive || stock.price > 0;
   const change = hasLive && live?.daily_change ? parseFloat(live.daily_change) : stock.change;
   const changePct =
     hasLive && live?.daily_change_pct ? parseFloat(live.daily_change_pct) : stock.changePct;
+  const hasDelta = hasLive || stock.change !== 0 || stock.volume !== "—";
   const isPos = change >= 0;
+  const quoteDateLabel = live?.timestamp
+    ? new Date(live.timestamp).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+      })
+    : null;
 
   return (
     <button
@@ -43,31 +61,56 @@ function MarketStockCard({
       className="group rounded-2xl border border-slate-200/90 dark:border-cyan-500/20 bg-white dark:bg-[#071824]/90 p-4 text-left shadow-sm backdrop-blur-xl transition-all hover:border-cyan-500/50 hover:shadow-md cursor-pointer"
     >
       <div className="flex items-center justify-between mb-2">
-        <CompanyLogo symbol={stock.symbol} branding={stock.branding} size="sm" />
-        <span className="rounded px-1.5 py-0.5 text-[10px] font-mono bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-500/20 text-cyan-800 dark:text-cyan-300">
-          {stock.exchange}
-        </span>
+        <CompanyLogo
+          symbol={stock.symbol}
+          name={stock.name}
+          branding={stock.branding}
+          logoUrl={stock.logoUrl}
+          logoBg={stock.logoBg}
+          logoPadding={stock.logoPadding}
+          size="sm"
+        />
+        <div className="flex items-center gap-1.5">
+          {stock.isAiReady === true && (
+            <span className="rounded bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 text-[9px] font-mono font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
+              AI READY
+            </span>
+          )}
+          <span className="rounded px-1.5 py-0.5 text-[10px] font-mono bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-500/20 text-cyan-800 dark:text-cyan-300">
+            {stock.exchange} · {stock.currency}
+          </span>
+        </div>
       </div>
       <div className="font-bold text-sm text-text-primary group-hover:text-primary transition-colors">
         {stock.symbol}
       </div>
       <div className="text-[11px] text-text-secondary truncate mt-0.5">{stock.name}</div>
       <div className="mt-3 text-lg font-black font-mono text-text-primary">
-        ₹{price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        {hasDisplayPrice ? formatCurrency(price, stock.currency || stock.canonicalSymbol) : "—"}
       </div>
       <div
         className={`flex items-center text-xs font-mono font-bold mt-0.5 ${
-          isPos ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+          !hasDelta
+            ? "text-text-secondary"
+            : isPos
+            ? "text-emerald-600 dark:text-emerald-400"
+            : "text-rose-600 dark:text-rose-400"
         }`}
       >
         <span>
-          {isPos ? "+" : ""}
-          {change.toFixed(2)} ({isPos ? "+" : ""}
-          {changePct.toFixed(2)}%)
+          {!hasDelta
+            ? "Awaiting live quote"
+            : `${isPos ? "+" : ""}${change.toFixed(2)} (${isPos ? "+" : ""}${changePct.toFixed(2)}%)`}
         </span>
       </div>
       <div className="mt-2 flex items-center justify-between text-[10px] font-mono text-text-secondary">
-        <span>{hasLive ? "Quoted Feed" : "Reference Snapshot"}</span>
+        <span>
+          {isStaleFallback
+            ? `Last Close${quoteDateLabel ? ` · ${quoteDateLabel}` : ""}`
+            : hasLive
+            ? `Latest Price${quoteDateLabel ? ` · ${quoteDateLabel}` : ""}`
+            : "Reference Snapshot"}
+        </span>
         <span className="inline-flex items-center gap-1 text-cyan-600 dark:text-cyan-400 font-semibold group-hover:underline">
           <span>Inspect</span>
           <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
@@ -80,6 +123,11 @@ function MarketStockCard({
 export default function MarketsPage() {
   const router = useRouter();
   const { data: marketStatus } = useMarketStatus();
+  const { data: catalogData } = useInstrumentCatalog({
+    ai_ready_only: true,
+    exchange: "NSE",
+  });
+  const displayStocks = mergeCatalogStocks(catalogData?.items);
 
   return (
     <div className="min-h-screen bg-background cyber-grid">
@@ -155,7 +203,7 @@ export default function MarketsPage() {
               Equity Markets &amp; Indices
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-text-secondary">
-              Delayed/quoted market benchmarks, interactive OHLCV charts, and FinBERT company news analysis for Indian &amp; Global Equities.
+              Delayed/quoted market benchmarks, interactive OHLCV charts, and FinBERT company news analysis for NSE-listed Indian equities.
             </p>
           </div>
 
@@ -224,10 +272,10 @@ export default function MarketsPage() {
             <span className="text-[11px] font-mono text-text-secondary">Click any stock to inspect details</span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {VERIFIED_STOCKS.map((stock) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {displayStocks.map((stock) => (
               <MarketStockCard
-                key={stock.symbol}
+                key={stock.canonicalSymbol || stock.symbol}
                 stock={stock}
                 onClick={() => router.push(`/markets/${stock.canonicalSymbol || stock.symbol}`)}
               />

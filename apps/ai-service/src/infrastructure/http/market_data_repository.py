@@ -839,66 +839,73 @@ class HttpMarketDataRepository:
         }
 
         # --------------------------------------------------------------------
-        # HTTP REQUEST
+        # HTTP REQUEST (WITH BOUNDED RETRY FOR TRANSIENT FAILURES)
         # --------------------------------------------------------------------
 
-        try:
+        payload: dict[str, Any] | None = None
+        last_error: str | None = None
 
-            response = await self._client.get(
-                url,
-                params=params,
-            )
+        for attempt in range(1, DEFAULT_RETRIES + 1):
+            try:
+                response = await self._client.get(
+                    url,
+                    params=params,
+                )
+                response.raise_for_status()
+            except httpx.HTTPStatusError as exc:
+                status_code = exc.response.status_code
+                last_error = f"core-api returned HTTP {status_code}."
+                if status_code >= 500 and attempt < DEFAULT_RETRIES:
+                    await asyncio.sleep(RETRY_DELAY_SECONDS * attempt)
+                    continue
+                raise MarketDataUnavailableError(
+                    f"Failed to fetch market data for {symbol}: {last_error}"
+                ) from exc
+            except httpx.HTTPError as exc:
+                last_error = str(exc)
+                if attempt < DEFAULT_RETRIES:
+                    await asyncio.sleep(RETRY_DELAY_SECONDS * attempt)
+                    continue
+                raise MarketDataUnavailableError(
+                    f"Failed to fetch market data for {symbol}: {last_error}"
+                ) from exc
+            except Exception as exc:
+                raise MarketDataUnavailableError(
+                    f"Failed to fetch market data for {symbol}: {exc}"
+                ) from exc
 
-            response.raise_for_status()
+            try:
+                decoded = response.json()
+            except ValueError as exc:
+                raise MarketDataUnavailableError(
+                    f"Failed to fetch market data for {symbol}: core-api returned invalid JSON."
+                ) from exc
 
-        except httpx.HTTPStatusError as exc:
+            if not isinstance(decoded, dict):
+                raise MarketDataUnavailableError(
+                    f"Failed to fetch market data for {symbol}: core-api response must be a JSON object."
+                )
 
-            status_code = exc.response.status_code
+            raw_bars_check = decoded.get("bars")
+            completeness = str(decoded.get("data_completeness", "complete")).lower()
+            if isinstance(raw_bars_check, list) and len(raw_bars_check) == 0 and completeness == "partial":
+                last_error = (
+                    "core-api returned empty bars with data_completeness='partial' "
+                    "(upstream market-data provider fetch may have failed transiently)."
+                )
+                if attempt < DEFAULT_RETRIES:
+                    await asyncio.sleep(RETRY_DELAY_SECONDS * attempt)
+                    continue
+                raise MarketDataUnavailableError(
+                    f"Failed to fetch market data for {symbol}: {last_error}"
+                )
 
+            payload = decoded
+            break
+
+        if payload is None:
             raise MarketDataUnavailableError(
-                f"Failed to fetch market data for "
-                f"{symbol}: core-api returned HTTP "
-                f"{status_code}."
-            ) from exc
-
-        except httpx.HTTPError as exc:
-
-            raise MarketDataUnavailableError(
-                f"Failed to fetch market data for "
-                f"{symbol}: {exc}"
-            ) from exc
-
-        except Exception as exc:
-
-            raise MarketDataUnavailableError(
-                f"Failed to fetch market data for "
-                f"{symbol}: {exc}"
-            ) from exc
-
-        # --------------------------------------------------------------------
-        # JSON RESPONSE
-        # --------------------------------------------------------------------
-
-        try:
-
-            payload = response.json()
-
-        except ValueError as exc:
-
-            raise MarketDataUnavailableError(
-                f"Failed to fetch market data for "
-                f"{symbol}: core-api returned invalid JSON."
-            ) from exc
-
-        if not isinstance(
-            payload,
-            dict,
-        ):
-
-            raise MarketDataUnavailableError(
-                f"Failed to fetch market data for "
-                f"{symbol}: core-api response must be "
-                f"a JSON object."
+                f"Failed to fetch market data for {symbol}: {last_error or 'unknown fetch error'}"
             )
 
         # --------------------------------------------------------------------

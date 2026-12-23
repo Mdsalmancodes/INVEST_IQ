@@ -12,9 +12,14 @@ import {
 import { useAlerts } from "../../../features/alerts/hooks/useAlerts";
 import { useNotifications } from "../../../features/notifications/hooks/useNotifications";
 import { CompanyLogo } from "./CompanyLogo";
-import { VERIFIED_STOCKS } from "./types";
+import { type StockData, VERIFIED_STOCKS } from "./types";
 
-export const AlertsAndActivitySection: React.FC = () => {
+interface AlertsAndActivitySectionProps {
+  stocks?: StockData[];
+}
+
+export const AlertsAndActivitySection: React.FC<AlertsAndActivitySectionProps> = ({ stocks }) => {
+  const catalogStocks = stocks && stocks.length > 0 ? stocks : VERIFIED_STOCKS;
   const { data: alertsData } = useAlerts();
   const { data: notificationsData } = useNotifications();
 
@@ -26,17 +31,24 @@ export const AlertsAndActivitySection: React.FC = () => {
 
     return alertsData.items.slice(0, 3).map((a) => {
       const sym = a.symbol || "EQUITY";
-      const matched = VERIFIED_STOCKS.find((s) => s.symbol === sym || s.canonicalSymbol === sym);
+      const clean = sym.replace(/\.(NS|BO)$/i, "").toUpperCase();
+      const matched = catalogStocks.find(
+        (s) => s.symbol.toUpperCase() === clean || s.canonicalSymbol.toUpperCase() === sym.toUpperCase()
+      );
       return {
         id: a.id,
-        symbol: sym.replace(".NS", ""),
+        symbol: clean,
+        name: matched?.name,
         condition: `${a.condition_type.toUpperCase()} ₹${Number(a.threshold).toLocaleString("en-IN")}`,
         status: a.is_active ? "ARMED" : "TRIGGERED",
         created: a.is_active ? "Active Monitor" : "Triggered",
         branding: matched?.branding,
+        logoUrl: matched?.logoUrl ?? null,
+        logoBg: matched?.logoBg ?? null,
+        logoPadding: matched?.logoPadding ?? null,
       };
     });
-  }, [alertsData]);
+  }, [alertsData, catalogStocks]);
 
   // Real notifications from API — no misleading mock data
   const recentNotifications = React.useMemo(() => {
@@ -118,7 +130,11 @@ export const AlertsAndActivitySection: React.FC = () => {
                   <div className="flex items-center gap-2.5">
                     <CompanyLogo
                       symbol={alert.symbol}
+                      name={alert.name}
                       branding={alert.branding}
+                      logoUrl={alert.logoUrl}
+                      logoBg={alert.logoBg}
+                      logoPadding={alert.logoPadding}
                       size="sm"
                     />
                     <div>

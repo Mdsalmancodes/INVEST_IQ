@@ -155,34 +155,14 @@ const VERIFIED_AI_REGISTRY: Record<string, PrecomputedAiData> = {
 
 export const AiIntelligenceSnapshot: React.FC<AiIntelligenceSnapshotProps> = ({ activeStock }) => {
   // Query core-api / AI service proxy
-  const { data: liveRec, isError: isLiveError } = useRecommendation(
+  const { data: liveRec, isError: isLiveError, isLoading: isLiveLoading } = useRecommendation(
     activeStock.canonicalSymbol || `${activeStock.symbol}.NS`
   );
 
-  const defaultSnapshot = VERIFIED_AI_REGISTRY["RELIANCE"] as (typeof VERIFIED_AI_REGISTRY)["RELIANCE"];
-  const fallback = VERIFIED_AI_REGISTRY[activeStock.symbol] ?? defaultSnapshot;
+  const registeredFallback = VERIFIED_AI_REGISTRY[activeStock.symbol];
 
   // Dynamic values
   const isApiLive = Boolean(liveRec && !isLiveError);
-  const verdict = (isApiLive && liveRec?.verdict ? liveRec.verdict.toUpperCase() : fallback.verdict) as
-    | "BUY"
-    | "SELL"
-    | "HOLD";
-
-  const consensusProb =
-    isApiLive && liveRec?.consensus_probability !== undefined && liveRec.consensus_probability !== null
-      ? liveRec.consensus_probability
-      : fallback.consensusProb;
-  const consensusDelta =
-    isApiLive && liveRec?.delta !== undefined && liveRec.delta !== null
-      ? liveRec.delta
-      : consensusProb - 0.5;
-
-  const dispersionConfidence =
-    isApiLive && liveRec?.confidence !== undefined
-      ? liveRec.confidence * 100
-      : fallback.confidence;
-
   const activeModelSignals: ModelSignalSummary[] = React.useMemo(() => {
     if (isApiLive && liveRec?.member_signals && liveRec.member_signals.length > 0) {
       const familyLabels: Record<string, string> = {
@@ -206,13 +186,82 @@ export const AiIntelligenceSnapshot: React.FC<AiIntelligenceSnapshotProps> = ({ 
         };
       });
     }
-    return fallback.modelSignals;
-  }, [isApiLive, liveRec, fallback.modelSignals]);
+    return registeredFallback?.modelSignals ?? [];
+  }, [isApiLive, liveRec, registeredFallback]);
+
+  // Never display another stock's cached fallback data when live AI output is unavailable
+  if (!isApiLive && !registeredFallback) {
+    return (
+      <div
+        className="relative rounded-2xl border border-slate-200 dark:border-cyan-500/20 bg-white dark:bg-gradient-to-b dark:from-[#03111e]/90 dark:via-[#020b14]/95 dark:to-[#01080e]/95 p-6 backdrop-blur-2xl shadow-[0_4px_20px_-2px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.6),0_0_24px_rgba(0,240,255,0.06)] flex flex-col justify-between overflow-hidden transition-all"
+        data-testid="ai-intelligence-snapshot"
+      >
+        <div>
+          <div className="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-cyan-500/15">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400">
+                <Brain className="h-5 w-5 animate-pulse" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold tracking-wide text-slate-900 dark:text-text-primary uppercase">
+                  AI Decision Engine
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-text-secondary mt-0.5">
+                  {activeStock.name} ({activeStock.exchange} · {activeStock.currency})
+                </p>
+              </div>
+            </div>
+            <Link
+              href={`/dashboard/ai?symbol=${activeStock.canonicalSymbol || activeStock.symbol}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-cyan-800 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/30 hover:bg-cyan-100 dark:hover:bg-cyan-900/40 border border-cyan-200 dark:border-cyan-500/30 transition-all group"
+            >
+              <span>Deep Dive</span>
+              <ArrowRight className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
+          </div>
+          <div className="mt-6 rounded-xl border border-slate-200 dark:border-cyan-500/15 bg-slate-50 dark:bg-[#041624]/60 p-5 text-center">
+            <p className="text-xs font-mono text-slate-600 dark:text-text-secondary">
+              {isLiveLoading
+                ? `Loading live AI recommendation for ${activeStock.canonicalSymbol}…`
+                : `Live AI recommendation unavailable for ${activeStock.canonicalSymbol}. Open Deep Dive to inspect full analysis.`}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const fallback = registeredFallback;
+  const verdict = (
+    isApiLive && liveRec?.verdict ? liveRec.verdict.toUpperCase() : fallback?.verdict ?? "HOLD"
+  ) as "BUY" | "SELL" | "HOLD";
+
+  const consensusProb =
+    isApiLive && liveRec?.consensus_probability !== undefined && liveRec.consensus_probability !== null
+      ? liveRec.consensus_probability
+      : fallback?.consensusProb ?? 0.5;
+  const consensusDelta =
+    isApiLive && liveRec?.delta !== undefined && liveRec.delta !== null
+      ? liveRec.delta
+      : consensusProb - 0.5;
+
+  const dispersionConfidence =
+    isApiLive && liveRec?.confidence !== undefined
+      ? liveRec.confidence * 100
+      : fallback?.confidence ?? 0;
 
   const sentimentScore =
     isApiLive && liveRec?.sentiment_score !== undefined
       ? liveRec.sentiment_score
-      : fallback.sentimentScore;
+      : fallback?.sentimentScore ?? 0;
+
+  const sentimentPolarityLabel = isApiLive
+    ? sentimentScore >= 0.2
+      ? "Bullish"
+      : sentimentScore <= -0.2
+      ? "Bearish"
+      : "Neutral"
+    : fallback?.sentimentLabel.split(" ")[0] ?? "Neutral";
 
   const verdictStyles = {
     BUY: {
@@ -291,6 +340,9 @@ export const AiIntelligenceSnapshot: React.FC<AiIntelligenceSnapshotProps> = ({ 
               symbol={activeStock.symbol}
               name={activeStock.name}
               branding={activeStock.branding}
+              logoUrl={activeStock.logoUrl}
+              logoBg={activeStock.logoBg}
+              logoPadding={activeStock.logoPadding}
               size="md"
             />
             <div>
@@ -427,7 +479,7 @@ export const AiIntelligenceSnapshot: React.FC<AiIntelligenceSnapshotProps> = ({ 
             }`}
           >
             {sentimentScore > 0 ? `+${sentimentScore.toFixed(2)}` : sentimentScore.toFixed(2)}{" "}
-            ({fallback.sentimentLabel.split(" ")[0]})
+            ({sentimentPolarityLabel})
           </span>
         </div>
       </div>

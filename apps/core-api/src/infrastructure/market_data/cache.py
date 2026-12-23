@@ -26,7 +26,7 @@ from observability import get_logger
 from redis.asyncio import Redis
 
 from src.application.market_data.provider import QuoteResult
-from src.domain.market_data.value_objects import Price
+from src.domain.market_data.value_objects import Price, PriceDelta
 
 logger = get_logger(__name__)
 
@@ -55,6 +55,17 @@ class MarketDataCache:
                 ),
                 as_of=datetime.fromisoformat(raw["as_of"]),
                 source=raw["source"],
+                open_price=Price(Decimal(raw["open_price"])) if raw.get("open_price") else None,
+                high_price=Price(Decimal(raw["high_price"])) if raw.get("high_price") else None,
+                low_price=Price(Decimal(raw["low_price"])) if raw.get("low_price") else None,
+                volume=int(raw["volume"]) if raw.get("volume") else None,
+                daily_change=(
+                    PriceDelta(Decimal(raw["daily_change"])) if raw.get("daily_change") else None
+                ),
+                daily_change_pct=(
+                    Decimal(raw["daily_change_pct"]) if raw.get("daily_change_pct") else None
+                ),
+                currency=raw.get("currency", "USD"),
             )
         except Exception as exc:
             logger.warning("market_data.cache.get_quote_failed", symbol=symbol, error=str(exc))
@@ -68,9 +79,22 @@ class MarketDataCache:
                 "price": str(quote.price.amount),
                 "as_of": quote.as_of.isoformat(),
                 "source": quote.source,
+                "currency": quote.currency,
             }
             if quote.previous_close is not None:
                 mapping["previous_close"] = str(quote.previous_close.amount)
+            if quote.open_price is not None:
+                mapping["open_price"] = str(quote.open_price.amount)
+            if quote.high_price is not None:
+                mapping["high_price"] = str(quote.high_price.amount)
+            if quote.low_price is not None:
+                mapping["low_price"] = str(quote.low_price.amount)
+            if quote.volume is not None:
+                mapping["volume"] = str(quote.volume)
+            if quote.daily_change is not None:
+                mapping["daily_change"] = str(quote.daily_change.amount)
+            if quote.daily_change_pct is not None:
+                mapping["daily_change_pct"] = str(quote.daily_change_pct)
             await cast(Awaitable[int], self._redis.hset(key, mapping=mapping))
             await cast(Awaitable[bool], self._redis.expire(key, _QUOTE_TTL_SECONDS))
         except Exception as exc:

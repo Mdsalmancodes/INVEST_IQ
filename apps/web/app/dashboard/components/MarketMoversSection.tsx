@@ -78,12 +78,13 @@ const GAINERS: MarketMoverItem[] = [
 const LOSERS: MarketMoverItem[] = [
   {
     symbol: "WIPRO",
-    name: "Wipro Ltd",
+    name: "Wipro Limited",
     price: 542.1,
     change: -11.9,
     changePct: -2.15,
     volume: "14.1M",
     sector: "Information Tech",
+    branding: VERIFIED_STOCKS.find((s) => s.symbol === "WIPRO")?.branding,
   },
   {
     symbol: "TATAMOTORS",
@@ -177,17 +178,19 @@ const MOST_ACTIVE: MarketMoverItem[] = [
 ];
 
 interface MarketMoversSectionProps {
+  stocks?: StockData[];
   onSelectStock?: (stock: StockData) => void;
 }
 
-export const MarketMoversSection: React.FC<MarketMoversSectionProps> = ({ onSelectStock }) => {
+export const MarketMoversSection: React.FC<MarketMoversSectionProps> = ({ stocks, onSelectStock }) => {
   const [tab, setTab] = useState<"gainers" | "losers" | "active">("gainers");
+  const catalogStocks = stocks && stocks.length > 0 ? stocks : VERIFIED_STOCKS;
 
   const currentList = tab === "gainers" ? GAINERS : tab === "losers" ? LOSERS : MOST_ACTIVE;
 
   const handleClickItem = (item: MarketMoverItem) => {
     if (!onSelectStock) return;
-    const matched = VERIFIED_STOCKS.find((s) => s.symbol === item.symbol);
+    const matched = catalogStocks.find((s) => s.symbol === item.symbol);
     if (matched) {
       onSelectStock(matched);
     }
@@ -209,7 +212,7 @@ export const MarketMoversSection: React.FC<MarketMoversSectionProps> = ({ onSele
               Market Movers &amp; Momentum
             </h3>
             <p className="text-xs text-slate-500 dark:text-text-secondary mt-0.5">
-              Live NSE breadth, liquidity leaders &amp; momentum shifts
+              NSE reference snapshot — breadth, liquidity leaders &amp; momentum shifts
             </p>
           </div>
         </div>
@@ -276,6 +279,9 @@ export const MarketMoversSection: React.FC<MarketMoversSectionProps> = ({ onSele
                   symbol={item.symbol}
                   name={item.name}
                   branding={item.branding}
+                  logoUrl={catalogStocks.find((s) => s.symbol === item.symbol)?.logoUrl}
+                  logoBg={catalogStocks.find((s) => s.symbol === item.symbol)?.logoBg}
+                  logoPadding={catalogStocks.find((s) => s.symbol === item.symbol)?.logoPadding}
                   size="sm"
                 />
                 <div>

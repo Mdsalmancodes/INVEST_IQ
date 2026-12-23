@@ -132,9 +132,13 @@ export async function authorizedRequest<TResponse>(
  * authentication (market data only, per its backend router's disclosed
  * design decision).
  */
-export async function publicRequest<TResponse>(path: string): Promise<TResponse> {
+export async function publicRequest<TResponse>(
+  path: string,
+  options: RequestInit = {}
+): Promise<TResponse> {
   const response = await fetch(`${getClientApiBaseUrl()}${path}`, {
-    headers: { "Content-Type": "application/json" },
+    ...options,
+    headers: { "Content-Type": "application/json", ...options.headers },
   });
 
   if (!response.ok) {

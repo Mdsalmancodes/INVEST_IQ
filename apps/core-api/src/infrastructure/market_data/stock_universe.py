@@ -84,6 +84,7 @@ STOCK_UNIVERSE: tuple[StockDefinition, ...] = (
     StockDefinition("ITC.NS", "ITC Limited", "NSE", "INR"),
     StockDefinition("KOTAKBANK.NS", "Kotak Mahindra Bank Limited", "NSE", "INR"),
     StockDefinition("LT.NS", "Larsen & Toubro Limited", "NSE", "INR"),
+    StockDefinition("HINDUNILVR.NS", "Hindustan Unilever Limited", "NSE", "INR"),
     StockDefinition("TATAMOTORS.NS", "Tata Motors Limited", "NSE", "INR"),
     StockDefinition("WIPRO.NS", "Wipro Limited", "NSE", "INR"),
     StockDefinition("MARUTI.NS", "Maruti Suzuki India Limited", "NSE", "INR"),

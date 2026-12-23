@@ -12,10 +12,15 @@ import {
   Brain,
 } from "lucide-react";
 
-import { useCurrentPrice, useNewsSentiment } from "../../market-data/hooks/useMarketData";
+import {
+  useCurrentPrice,
+  useInstrumentCatalog,
+  useNewsSentiment,
+} from "../../market-data/hooks/useMarketData";
 import { useRecommendation } from "../hooks/useAi";
 import { formatCurrency, resolveCurrency } from "../../../lib/currency";
 import { VERIFIED_STOCKS } from "../../../app/dashboard/components/types";
+import { CompanyLogo } from "../../../app/dashboard/components/CompanyLogo";
 
 export interface StockOverviewKpisProps {
   symbol: string;
@@ -98,17 +103,23 @@ export function StockOverviewKpis({ symbol }: StockOverviewKpisProps) {
   const { data: quote } = useCurrentPrice(symbol);
   const { data: rec } = useRecommendation(symbol);
   const { data: newsSentiment } = useNewsSentiment(symbol);
+  const { data: catalogData } = useInstrumentCatalog();
 
-  const cleanSym = symbol.replace(".NS", "").toUpperCase();
+  const cleanSym = symbol.replace(/\.(NS|BO)$/i, "").toUpperCase();
+  const catalogMatch = catalogData?.items?.find(
+    (s) => s.symbol.toUpperCase() === symbol.toUpperCase()
+  );
   const matched = VERIFIED_STOCKS.find(
     (s) =>
       s.symbol.toUpperCase() === cleanSym ||
       s.canonicalSymbol.toUpperCase() === symbol.toUpperCase()
   );
 
-  const companyName = matched?.name ?? `${cleanSym} Equity`;
-  const exchange = symbol.endsWith(".NS") ? "NSE" : "NASDAQ";
-  const currency = resolveCurrency(symbol);
+  const companyName = catalogMatch?.name ?? matched?.name ?? `${cleanSym} Equity`;
+  const exchange =
+    catalogMatch?.exchange ??
+    (symbol.endsWith(".NS") ? "NSE" : symbol.endsWith(".BO") ? "BSE" : "NASDAQ");
+  const currency = catalogMatch?.currency ?? resolveCurrency(symbol);
 
   const price = quote?.price ? parseFloat(quote.price) : rec?.explainability?.base_value ?? null;
   const prevClose = quote?.previous_close ? parseFloat(quote.previous_close) : null;
@@ -191,9 +202,14 @@ export function StockOverviewKpis({ symbol }: StockOverviewKpisProps) {
       {/* Top Banner: Canonical Market Overview & Freshness Telemetry */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl border border-cyan-500/20 bg-[#071824]/90 p-4 sm:p-5 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.6)]">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-950/60 font-mono text-xs font-black text-cyan-300 shadow-[0_0_12px_rgba(0,229,240,0.25)]">
-            {cleanSym.slice(0, 3)}
-          </div>
+          <CompanyLogo
+            symbol={symbol}
+            name={companyName}
+            logoUrl={catalogMatch?.logo_url}
+            logoBg={catalogMatch?.logo_bg}
+            logoPadding={catalogMatch?.logo_padding}
+            size="md"
+          />
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-sm font-black text-cyan-400">{symbol}</span>

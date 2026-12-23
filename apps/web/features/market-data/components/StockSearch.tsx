@@ -2,28 +2,30 @@
 
 import { Card } from "@investiq/ui";
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Search, Sparkles, TrendingUp } from "lucide-react";
+import { Loader2, Search, Sparkles } from "lucide-react";
 
-import { useInstrumentSearch } from "../hooks/useMarketData";
+import { CompanyLogo } from "../../../app/dashboard/components/CompanyLogo";
+import { useInstrumentCatalog, useInstrumentSearch } from "../hooks/useMarketData";
 
 export interface StockSearchProps {
   onSelect: (symbolOrInstrument: string | { symbol?: string; [key: string]: unknown }) => void;
 }
 
-const POPULAR_SUGGESTIONS = [
-  { symbol: "AAPL", name: "Apple Inc.", exchange: "NASDAQ", isAiReady: true },
-  { symbol: "MSFT", name: "Microsoft Corporation", exchange: "NASDAQ", isAiReady: false },
-  { symbol: "NVDA", name: "NVIDIA Corporation", exchange: "NASDAQ", isAiReady: false },
-  { symbol: "AMZN", name: "Amazon.com Inc.", exchange: "NASDAQ", isAiReady: false },
-  { symbol: "GOOGL", name: "Alphabet Inc.", exchange: "NASDAQ", isAiReady: false },
-  { symbol: "TSLA", name: "Tesla Inc.", exchange: "NASDAQ", isAiReady: false },
-  { symbol: "JPM", name: "JPMorgan Chase & Co.", exchange: "NYSE", isAiReady: false },
-  { symbol: "RELIANCE.NS", name: "Reliance Industries", exchange: "NSE", isAiReady: true },
-  { symbol: "TCS.NS", name: "Tata Consultancy Services", exchange: "NSE", isAiReady: true },
-  { symbol: "INFY.NS", name: "Infosys Limited", exchange: "NSE", isAiReady: true },
-  { symbol: "HDFCBANK.NS", name: "HDFC Bank", exchange: "NSE", isAiReady: true },
-  { symbol: "ICICIBANK.NS", name: "ICICI Bank", exchange: "NSE", isAiReady: true },
+const FALLBACK_POPULAR_SUGGESTIONS: Array<{
+  symbol: string;
+  name: string;
+  exchange: string;
+  isAiReady: boolean;
+}> = [
+  { symbol: "RELIANCE.NS", name: "Reliance Industries Limited", exchange: "NSE", isAiReady: false },
+  { symbol: "TCS.NS", name: "Tata Consultancy Services Limited", exchange: "NSE", isAiReady: false },
+  { symbol: "HDFCBANK.NS", name: "HDFC Bank Limited", exchange: "NSE", isAiReady: false },
+  { symbol: "INFY.NS", name: "Infosys Limited", exchange: "NSE", isAiReady: false },
+  { symbol: "ICICIBANK.NS", name: "ICICI Bank Limited", exchange: "NSE", isAiReady: false },
+  { symbol: "WIPRO.NS", name: "Wipro Limited", exchange: "NSE", isAiReady: false },
   { symbol: "SBIN.NS", name: "State Bank of India", exchange: "NSE", isAiReady: false },
+  { symbol: "LT.NS", name: "Larsen & Toubro Limited", exchange: "NSE", isAiReady: false },
+  { symbol: "HINDUNILVR.NS", name: "Hindustan Unilever Limited", exchange: "NSE", isAiReady: false },
 ];
 
 /**
@@ -54,6 +56,27 @@ export function StockSearch({ onSelect }: StockSearchProps) {
   }, []);
 
   const { data, isLoading, isError } = useInstrumentSearch(debouncedQuery);
+  const { data: catalogData } = useInstrumentCatalog({ exchange: "NSE" });
+
+  const popularSuggestions =
+    catalogData?.items && catalogData.items.length > 0
+      ? catalogData.items.map((item) => ({
+          symbol: item.symbol,
+          name: item.name,
+          exchange: item.exchange,
+          currency: item.currency,
+          isAiReady: item.is_ai_ready === true,
+          logoUrl: item.logo_url ?? null,
+          logoBg: item.logo_bg ?? null,
+          logoPadding: item.logo_padding ?? null,
+        }))
+      : FALLBACK_POPULAR_SUGGESTIONS.map((s) => ({
+          ...s,
+          currency: s.symbol.endsWith(".NS") || s.symbol.endsWith(".BO") ? "INR" : "USD",
+          logoUrl: null,
+          logoBg: null,
+          logoPadding: null,
+        }));
 
   const instrumentsToShow =
     debouncedQuery.length > 0
@@ -73,7 +96,7 @@ export function StockSearch({ onSelect }: StockSearchProps) {
           id="stock-search"
           aria-label="Search for a stock"
           type="text"
-          placeholder="Search by symbol or name (e.g. AAPL, NVDA, RELIANCE.NS)"
+          placeholder="Search by symbol or name (e.g. RELIANCE.NS, TCS.NS, HINDUNILVR.NS)"
           value={inputValue}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setTimeout(() => setIsFocused(false), 200)}
@@ -134,7 +157,14 @@ export function StockSearch({ onSelect }: StockSearchProps) {
                           className="flex w-full items-center justify-between px-3.5 py-2.5 hover:bg-cyan-500/10 transition-colors text-left group"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <TrendingUp className="h-4 w-4 text-cyan-400/70 group-hover:text-cyan-300 flex-shrink-0" />
+                            <CompanyLogo
+                              symbol={instrument.symbol}
+                              name={instrument.name}
+                              logoUrl={instrument.logo_url}
+                              logoBg={instrument.logo_bg}
+                              logoPadding={instrument.logo_padding}
+                              size="sm"
+                            />
                             <div className="truncate">
                               <div className="flex items-center gap-1.5">
                                 <span className="font-semibold text-cyan-300 group-hover:text-cyan-200">
@@ -143,6 +173,11 @@ export function StockSearch({ onSelect }: StockSearchProps) {
                                 <span className="rounded bg-cyan-950/60 px-1.5 py-0.2 text-[9px] font-mono text-cyan-400 border border-cyan-500/20">
                                   {instrument.exchange}
                                 </span>
+                                {instrument.is_ai_ready === true && (
+                                  <span className="rounded bg-emerald-950/60 px-1 py-0.2 text-[8px] font-mono text-emerald-400 border border-emerald-500/30">
+                                    AI READY
+                                  </span>
+                                )}
                               </div>
                               <span className="text-[11px] text-text-secondary truncate block">
                                 {instrument.name}
@@ -165,10 +200,10 @@ export function StockSearch({ onSelect }: StockSearchProps) {
                 <span className="flex items-center gap-1">
                   <Sparkles className="h-3 w-3 text-cyan-400" /> Popular Stocks
                 </span>
-                <span>US & Indian Markets</span>
+                <span>NSE Equities</span>
               </div>
               <ul className="max-h-64 overflow-y-auto divide-y divide-cyan-500/10">
-                {POPULAR_SUGGESTIONS.map((stock) => (
+                {popularSuggestions.map((stock) => (
                   <li key={stock.symbol}>
                     <button
                       type="button"
@@ -182,7 +217,15 @@ export function StockSearch({ onSelect }: StockSearchProps) {
                       }}
                       className="flex w-full items-center justify-between px-3.5 py-2 hover:bg-cyan-500/10 transition-colors text-left group"
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <CompanyLogo
+                          symbol={stock.symbol}
+                          name={stock.name}
+                          logoUrl={stock.logoUrl}
+                          logoBg={stock.logoBg}
+                          logoPadding={stock.logoPadding}
+                          size="sm"
+                        />
                         <span className="font-medium text-xs text-cyan-300 group-hover:text-cyan-200">
                           {stock.symbol}
                         </span>
@@ -197,7 +240,7 @@ export function StockSearch({ onSelect }: StockSearchProps) {
                           </span>
                         )}
                         <span className="rounded bg-cyan-950/60 px-1.5 py-0.2 text-[9px] font-mono text-cyan-400 border border-cyan-500/20">
-                          {stock.exchange}
+                          {stock.exchange} · {stock.currency}
                         </span>
                       </div>
                     </button>

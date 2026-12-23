@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from src.application.ml.training_job_queue import TrainingJobQueue
@@ -25,6 +25,7 @@ from src.application.ml.train_model_use_case import (
     TrainModelUseCase,
     _TRAINABLE_FAMILIES,
 )
+from src.domain.ml.exceptions import InsufficientDataError
 from src.domain.ml.repositories import (
     MarketDataRepository,
     ModelRegistryRepository,
@@ -32,6 +33,7 @@ from src.domain.ml.repositories import (
 from src.domain.ml.value_objects import ModelFamily
 
 logger = logging.getLogger(__name__)
+_MIN_TRAINING_BARS = 50
 
 
 class TrainingWorker:
@@ -156,27 +158,75 @@ class TrainingWorker:
             return
 
         now_iso = datetime.now(UTC).isoformat()
+        current_stage = "validate_symbol"
         await self._queue.update_job(
             job_id,
             status="running",
-            progress=10,
-            message="Training worker acquired job; initializing pipeline",
+            progress=5,
+            message="[Stage: validate_symbol] Validating symbol and requested model families",
             started_at=now_iso,
         )
 
         try:
+            clean_symbol = symbol.strip().upper()
+            if not clean_symbol or " " in clean_symbol:
+                raise ValueError(f"Invalid symbol format: {symbol!r}")
+
+            normalized_family = family.strip().lower()
+            if normalized_family == "finbert":
+                raise ValueError(
+                    "FinBERT is pretrained-only and cannot be trained as a price-prediction model."
+                )
+
+            # Check if this is an ensemble/all-models request
+            families_to_train: list[ModelFamily] = []
+            if normalized_family in ("all", "ensemble"):
+                families_to_train = list(_TRAINABLE_FAMILIES)
+            elif normalized_family in _TRAINABLE_FAMILIES:
+                families_to_train = [normalized_family]  # type: ignore[list-item]
+            else:
+                raise ValueError(
+                    f"Unsupported trainable family {family!r}. "
+                    f"Allowed: {', '.join(_TRAINABLE_FAMILIES)}, all."
+                )
+
+            # Preflight Stage 2: Fetch historical OHLCV (bounded retries inside HttpMarketDataRepository)
+            current_stage = "fetch_market_data"
+            await self._queue.update_job(
+                job_id,
+                progress=8,
+                message=f"[Stage: fetch_market_data] Fetching {lookback_days}d OHLCV history for {clean_symbol}",
+            )
+            end_dt = date.today()
+            start_dt = end_dt - timedelta(days=lookback_days)
+            preflight_bars = await self._market_data_repo.get_ohlcv_bars(
+                clean_symbol,
+                start_dt,
+                end_dt,
+            )
+
+            # Preflight Stage 3: Verify sufficient training observations
+            current_stage = "validate_history"
+            if len(preflight_bars) < _MIN_TRAINING_BARS:
+                raise InsufficientDataError(
+                    f"Insufficient OHLCV history for {clean_symbol!r}: received {len(preflight_bars)} "
+                    f"bar(s), minimum {_MIN_TRAINING_BARS} required."
+                )
+
+            await self._queue.update_job(
+                job_id,
+                progress=12,
+                message=(
+                    f"[Stage: validate_history] Verified {len(preflight_bars)} daily OHLCV bars "
+                    f"for {clean_symbol}; starting training"
+                ),
+            )
+
             train_use_case = TrainModelUseCase(
                 market_data_repository=self._market_data_repo,
                 model_registry_repository=self._model_registry_repo,
                 artifact_storage_root=self._artifact_storage_root,
             )
-
-            # Check if this is an ensemble/all-models request
-            families_to_train: list[ModelFamily] = []
-            if family in ("all", "ensemble"):
-                families_to_train = list(_TRAINABLE_FAMILIES)
-            else:
-                families_to_train = [family]  # type: ignore[list-item]
 
             total_families = len(families_to_train)
             combined_metrics: dict[str, Any] = {}
@@ -189,22 +239,23 @@ class TrainingWorker:
                     await self._queue.update_job(
                         job_id,
                         status="cancelled",
-                        progress=int((idx / total_families) * 100),
+                        progress=int(12 + (idx / total_families) * 78),
                         message=f"Training cancelled by user during {fam} stage",
                         completed_at=datetime.now(UTC).isoformat(),
                     )
                     return
 
-                pct_start = int(10 + (idx / total_families) * 80)
+                current_stage = f"train:{fam}"
+                pct_start = int(12 + (idx / total_families) * 78)
                 await self._queue.update_job(
                     job_id,
                     progress=pct_start,
-                    message=f"Training {fam.upper()} model for {symbol} (lookback={lookback_days}d)",
+                    message=f"[Stage: {current_stage}] Training {fam.upper()} model for {clean_symbol} (lookback={lookback_days}d)",
                 )
 
                 command = TrainModelCommand(
                     family=fam,
-                    symbol=symbol,
+                    symbol=clean_symbol,
                     lookback_days=lookback_days,
                 )
 
@@ -212,20 +263,32 @@ class TrainingWorker:
                 last_version_id = str(result.model_version_id)
                 combined_metrics[fam] = result.validation_metrics
 
-                pct_end = int(10 + ((idx + 1) / total_families) * 80)
+                pct_end = int(12 + ((idx + 1) / total_families) * 78)
                 await self._queue.update_job(
                     job_id,
                     progress=pct_end,
                     message=f"Completed {fam.upper()} training. Validation RMSE: {result.validation_metrics.get('rmse', 'N/A')}",
                 )
 
-            # Validation stage
+            # Stage 5: Verify active model registry entries exist for every trained family
+            current_stage = "verify_registry"
             await self._queue.update_job(
                 job_id,
                 status="validating",
                 progress=95,
-                message="Verifying model version registration and metrics",
+                message=f"[Stage: verify_registry] Verifying active registry entries for {clean_symbol}",
             )
+            missing_registry: list[str] = []
+            for fam in families_to_train:
+                active = await self._model_registry_repo.get_active_for_family_and_symbol(
+                    fam, clean_symbol
+                )
+                if active is None:
+                    missing_registry.append(str(fam))
+            if missing_registry:
+                raise RuntimeError(
+                    f"Missing active model registry entries after training: {', '.join(missing_registry)}"
+                )
 
             # Successfully completed
             completed_iso = datetime.now(UTC).isoformat()
@@ -233,21 +296,29 @@ class TrainingWorker:
                 job_id,
                 status="completed",
                 progress=100,
-                message=f"Successfully trained and registered model(s) for {symbol}",
+                message=f"Successfully trained and verified {len(families_to_train)} model(s) for {clean_symbol}",
                 completed_at=completed_iso,
                 model_version_id=last_version_id,
                 metrics=combined_metrics,
             )
-            logger.info("training_worker.job_success | job_id=%s symbol=%s families=%s", job_id, symbol, families_to_train)
+            logger.info("training_worker.job_success | job_id=%s symbol=%s families=%s", job_id, clean_symbol, families_to_train)
 
         except Exception as e:
-            logger.error("training_worker.job_failed | job_id=%s symbol=%s error=%s", job_id, symbol, e, exc_info=True)
+            staged_error = f"[Stage: {current_stage}] {e}"
+            logger.error(
+                "training_worker.job_failed | job_id=%s symbol=%s stage=%s error=%s",
+                job_id,
+                symbol,
+                current_stage,
+                e,
+                exc_info=True,
+            )
             completed_iso = datetime.now(UTC).isoformat()
             await self._queue.update_job(
                 job_id,
                 status="failed",
-                error=str(e),
-                message=f"Training failed: {e}",
+                error=staged_error,
+                message=f"Training failed at {current_stage}: {e}",
                 completed_at=completed_iso,
             )
 

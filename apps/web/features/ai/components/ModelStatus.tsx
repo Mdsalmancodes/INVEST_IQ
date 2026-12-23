@@ -1,9 +1,12 @@
 "use client";
 
 import { Card } from "@investiq/ui";
-import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 
 import { ADMIN_ROLES, RequireRole } from "../../auth/components/RequireRole";
+import { marketDataApi, type InstrumentOnboardingResponse } from "../../../lib/market-data-api";
+import { useInstrumentCatalog } from "../../market-data/hooks/useMarketData";
 import {
   useCancelJob,
   useDeleteModel,
@@ -35,6 +38,7 @@ const CORE_STOCK_PRESETS = [
   "INFY.NS",
   "HDFCBANK.NS",
   "ICICIBANK.NS",
+  "WIPRO.NS",
 ];
 
 function ModelAdminPanel({
@@ -47,6 +51,9 @@ function ModelAdminPanel({
   const [family, setFamily] = useState(TRAINABLE_FAMILIES[0] ?? "lstm");
   const [symbol, setSymbol] = useState(selectedStock ?? "");
   const [lookbackDays, setLookbackDays] = useState(400);
+  const [onboardingResult, setOnboardingResult] = useState<InstrumentOnboardingResponse | null>(null);
+  const [onboardingError, setOnboardingError] = useState<string | null>(null);
+  const [isOnboarding, setIsOnboarding] = useState(false);
 
   const trainModel = useTrainModel();
   const retrainModel = useRetrainModel();
@@ -56,23 +63,76 @@ function ModelAdminPanel({
   const rollbackModel = useRollbackModel();
   const promoteModel = usePromoteModel();
 
+  const queryClient = useQueryClient();
+  const completedJobIdsRef = useRef<Set<string>>(new Set());
   const { data: workerStatus } = useWorkerStatus();
   const { data: jobsData } = useTrainingJobs(symbol.trim() || undefined);
+  const { data: catalogData } = useInstrumentCatalog({
+    ai_ready_only: true,
+    exchange: "NSE",
+  });
 
+  const presetStocks =
+    catalogData?.items && catalogData.items.length > 0
+      ? catalogData.items.map((item) => ({
+          symbol: item.symbol,
+          count: item.active_price_models_count,
+          isAiReady: item.is_ai_ready,
+        }))
+      : CORE_STOCK_PRESETS.map((s) => ({ symbol: s, count: 0, isAiReady: false }));
+
+  // Automatically refresh catalog & model status when any background training job completes
+  useEffect(() => {
+    const jobs = jobsData?.jobs ?? [];
+    let hasNewlyCompleted = false;
+    for (const job of jobs) {
+      if (job.status === "completed" && !completedJobIdsRef.current.has(job.job_id)) {
+        completedJobIdsRef.current.add(job.job_id);
+        hasNewlyCompleted = true;
+      }
+    }
+    if (hasNewlyCompleted) {
+      queryClient.invalidateQueries({ queryKey: ["market-data", "catalog"] });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "search"] });
+      queryClient.invalidateQueries({ queryKey: ["ai", "model-status"] });
+    }
+  }, [jobsData?.jobs, queryClient]);
+
+  const isAllSelected = family === "all";
   const isBusy =
     trainModel.isPending ||
     retrainModel.isPending ||
     deleteModel.isPending ||
-    enqueueJob.isPending;
+    enqueueJob.isPending ||
+    isOnboarding;
   const canSubmit = symbol.trim().length > 0 && !isBusy;
+  const canSingleFamilySync = canSubmit && !isAllSelected;
+
+  const handlePrepareData = async () => {
+    const clean = symbol.trim().toUpperCase();
+    if (!clean || isBusy) return;
+    setIsOnboarding(true);
+    setOnboardingError(null);
+    setOnboardingResult(null);
+    try {
+      const res = await marketDataApi.onboardInstrument(clean, { lookback_days: lookbackDays });
+      setOnboardingResult(res);
+      queryClient.invalidateQueries({ queryKey: ["market-data", "catalog"] });
+      queryClient.invalidateQueries({ queryKey: ["market-data", "search"] });
+    } catch (err) {
+      setOnboardingError(err instanceof Error ? err.message : "Failed to prepare instrument data.");
+    } finally {
+      setIsOnboarding(false);
+    }
+  };
 
   const handleTrain = () => {
-    if (!canSubmit) return;
+    if (!canSingleFamilySync) return;
     trainModel.mutate({ family, symbol: symbol.trim().toUpperCase() });
   };
 
   const handleRetrain = () => {
-    if (!canSubmit) return;
+    if (!canSingleFamilySync) return;
     retrainModel.mutate({ family, symbol: symbol.trim().toUpperCase() });
   };
 
@@ -135,21 +195,24 @@ function ModelAdminPanel({
           Core Universe Quick Select
         </label>
         <div className="flex flex-wrap gap-1.5">
-          {CORE_STOCK_PRESETS.map((stock) => (
+          {presetStocks.map((stock) => (
             <button
-              key={stock}
+              key={stock.symbol}
               type="button"
               onClick={() => {
-                setSymbol(stock);
-                onSelectStock?.(stock);
+                setSymbol(stock.symbol);
+                onSelectStock?.(stock.symbol);
               }}
-              className={`rounded px-2.5 py-1 text-xs font-mono transition-colors ${
-                symbol === stock
+              className={`rounded px-2.5 py-1 text-xs font-mono transition-colors inline-flex items-center gap-1.5 ${
+                symbol === stock.symbol
                   ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
                   : "bg-[#0A1824] text-text-secondary hover:text-text-primary border border-transparent hover:border-[#1E435E]"
               }`}
             >
-              {stock}
+              <span>{stock.symbol}</span>
+              {stock.isAiReady && (
+                <span className="text-[9px] text-emerald-400">{stock.count}/4</span>
+              )}
             </button>
           ))}
         </div>
@@ -207,6 +270,16 @@ function ModelAdminPanel({
 
         <button
           type="button"
+          onClick={handlePrepareData}
+          disabled={!canSubmit}
+          className="h-9 rounded-md border border-cyan-500/50 hover:bg-cyan-500/10 px-3 text-sm font-medium text-cyan-300 transition-colors disabled:opacity-50"
+          title="Validate NSE symbol, register instrument, backfill OHLCV history, and resolve verified logo without starting training"
+        >
+          {isOnboarding ? "Preparing…" : "Prepare & Verify Data"}
+        </button>
+
+        <button
+          type="button"
           onClick={handleEnqueueBackground}
           disabled={!canSubmit}
           className="h-9 rounded-md bg-cyan-600 hover:bg-cyan-500 px-3.5 text-sm font-semibold text-white transition-colors disabled:opacity-50 shadow-md shadow-cyan-900/40"
@@ -217,7 +290,12 @@ function ModelAdminPanel({
         <button
           type="button"
           onClick={handleTrain}
-          disabled={!canSubmit}
+          disabled={!canSingleFamilySync}
+          title={
+            isAllSelected
+              ? "Single-family synchronous endpoint does not accept family='all'. Use 'Enqueue Background Job' for all 5 trainable families."
+              : "Train selected model family synchronously"
+          }
           className="h-9 rounded-md bg-primary hover:bg-primary-600 px-3 text-sm font-medium text-white disabled:opacity-50"
         >
           {trainModel.isPending ? "Training…" : "Train"}
@@ -226,7 +304,12 @@ function ModelAdminPanel({
         <button
           type="button"
           onClick={handleRetrain}
-          disabled={!canSubmit}
+          disabled={!canSingleFamilySync}
+          title={
+            isAllSelected
+              ? "Single-family synchronous endpoint does not accept family='all'. Use 'Enqueue Background Job' for all 5 trainable families."
+              : "Retrain selected model family synchronously"
+          }
           className="h-9 rounded-md border border-primary px-3 text-sm font-medium text-primary hover:bg-primary/10 disabled:opacity-50"
         >
           {retrainModel.isPending ? "Retraining…" : "Retrain"}
@@ -249,6 +332,38 @@ function ModelAdminPanel({
           </button>
         )}
       </div>
+
+      {isAllSelected && (
+        <p className="rounded-md border border-cyan-500/25 bg-cyan-950/30 px-3 py-2 text-xs text-cyan-200">
+          Synchronous <strong>Train</strong> and <strong>Retrain</strong> require a single family
+          (<code>lstm</code>, <code>arima</code>, <code>prophet</code>, <code>random_forest</code>, or{" "}
+          <code>xgboost</code>). Use <strong>Enqueue Background Job</strong> to safely queue all 5 trainable families
+          (FinBERT is pretrained-only and never trained as a price-prediction model).
+        </p>
+      )}
+
+      {onboardingError && (
+        <p role="alert" className="rounded-md bg-danger/10 px-3 py-2 text-xs text-danger border border-danger/20">
+          {onboardingError}
+        </p>
+      )}
+      {onboardingResult && (
+        <div
+          role="status"
+          className={`rounded-md px-3 py-2 text-xs border ${
+            onboardingResult.ready_for_training
+              ? "border-emerald-500/30 bg-emerald-950/30 text-emerald-300"
+              : "border-amber-500/30 bg-amber-950/30 text-amber-300"
+          }`}
+        >
+          <p className="font-medium">{onboardingResult.message}</p>
+          <p className="mt-1 font-mono text-[11px] opacity-90">
+            {onboardingResult.symbol} · {onboardingResult.name} · {onboardingResult.exchange} ·{" "}
+            {onboardingResult.currency} · Bars: {onboardingResult.bars_count} · Logo:{" "}
+            {onboardingResult.logo_status === "verified" ? "Verified" : "Needs verification (monogram fallback)"}
+          </p>
+        </div>
+      )}
 
       {/* Real-time Background Training Jobs Monitor */}
       {jobsData && jobsData.jobs.length > 0 && (
@@ -297,6 +412,21 @@ function ModelAdminPanel({
                       className="rounded border border-rose-500/40 px-2 py-0.5 text-[10px] text-rose-400 hover:bg-rose-500/10"
                     >
                       Cancel
+                    </button>
+                  )}
+                  {job.status === "failed" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        enqueueJob.mutate({
+                          symbol: job.symbol,
+                          family: job.family,
+                          lookback_days: job.lookback_days ?? lookbackDays,
+                        })
+                      }
+                      className="rounded border border-cyan-500/40 px-2 py-0.5 text-[10px] text-cyan-300 hover:bg-cyan-500/10"
+                    >
+                      Retry
                     </button>
                   )}
                 </div>

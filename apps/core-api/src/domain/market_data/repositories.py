@@ -31,6 +31,10 @@ class InstrumentRepository(Protocol):
         """Case-insensitive prefix/substring match on symbol or name."""
         ...
 
+    async def list_active(self) -> tuple[Instrument, ...]:
+        """Return all active registered instruments ordered by symbol."""
+        ...
+
 
 @dataclass(frozen=True, slots=True)
 class OhlcvBarQuery:

@@ -93,6 +93,9 @@ class MockAiServiceClient:
     async def get_model_status(self, symbol: str | None = None) -> AiServiceResponse:
         return AiServiceResponse(status_code=200, body=_MOCK_MODEL_STATUS)
 
+    async def get_active_symbols(self) -> AiServiceResponse:
+        return AiServiceResponse(status_code=200, body={"symbols": []})
+
     async def get_metrics(self) -> AiServiceResponse:
         return AiServiceResponse(
             status_code=200,

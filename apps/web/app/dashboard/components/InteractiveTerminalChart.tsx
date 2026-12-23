@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Radio,
   TrendingDown,
@@ -23,6 +24,7 @@ import { useTheme } from "../../../features/theme";
 
 export interface InteractiveTerminalChartProps {
   activeStock: StockData;
+  stocks?: StockData[];
   onSelectStock: (stock: StockData) => void;
 }
 
@@ -48,8 +50,10 @@ function buildSplinePath(points: { x: number; y: number }[]): string {
 
 export function InteractiveTerminalChart({
   activeStock,
+  stocks,
   onSelectStock,
 }: InteractiveTerminalChartProps) {
+  const stockList = stocks && stocks.length > 0 ? stocks : VERIFIED_STOCKS;
   const { isDark } = useTheme();
   const [timeframe, setTimeframe] = useState<Timeframe>("1D");
   const [chartMode, setChartMode] = useState<ChartMode>("candles");
@@ -64,12 +68,41 @@ export function InteractiveTerminalChart({
   // Live market quote hook for the canonical symbol
   const canonicalSymbol = activeStock.canonicalSymbol || `${activeStock.symbol}.NS`;
   const { data: liveQuote } = useCurrentPrice(canonicalSymbol);
+  const { startStr, endStr } = useMemo(() => {
+    const end = new Date();
+    const daysByTimeframe: Record<Timeframe, number> = {
+      "1D": 3,
+      "1W": 10,
+      "1M": 35,
+      "1Y": 365,
+      ALL: 1825,
+    };
+    const start = new Date(end.getTime() - daysByTimeframe[timeframe] * 24 * 3600 * 1000);
+    return {
+      startStr: start.toISOString().slice(0, 10),
+      endStr: end.toISOString().slice(0, 10),
+    };
+  }, [timeframe]);
   const { data: ohlcvData } = useOhlcvBars(canonicalSymbol, {
-    interval: timeframe === "1D" ? "30m" : "1d",
+    interval: timeframe === "1D" ? "15min" : "1d",
+    start: startStr,
+    end: endStr,
   });
 
   // Calculate live or baseline price & change
   const isLive = Boolean(liveQuote && liveQuote.price);
+  const isStaleFallback = Boolean(isLive && liveQuote?.is_stale_fallback === true);
+  const quoteTimestamp = liveQuote?.timestamp ?? liveQuote?.quoted_at ?? null;
+  const quoteTimestampLabel = quoteTimestamp
+    ? new Date(quoteTimestamp).toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }) + " IST"
+    : null;
   const displayPrice = isLive && liveQuote?.price ? parseFloat(liveQuote.price) : activeStock.price;
   const displayPreviousClose = isLive && liveQuote?.previous_close
     ? parseFloat(liveQuote.previous_close)
@@ -85,15 +118,28 @@ export function InteractiveTerminalChart({
 
   const isPositive = displayChange >= 0;
 
+  const hasLiveBars = Boolean(ohlcvData && ohlcvData.bars && ohlcvData.bars.length > 0);
+
   // Retrieve candle dataset for the active stock and timeframe
   const candles: ExtendedCandleData[] = useMemo(() => {
     if (ohlcvData && ohlcvData.bars && ohlcvData.bars.length > 0) {
-      return ohlcvData.bars.map((b) => {
+      let sourceBars = ohlcvData.bars;
+      if (timeframe === "1D") {
+        // Keep only the latest trading session date when multi-day window is returned
+        const latestDay = sourceBars[sourceBars.length - 1]?.bar_time.slice(0, 10);
+        if (latestDay) {
+          const sameDay = sourceBars.filter((b) => b.bar_time.slice(0, 10) === latestDay);
+          if (sameDay.length > 0) {
+            sourceBars = sameDay;
+          }
+        }
+      }
+      return sourceBars.map((b) => {
         const o = parseFloat(b.open);
         const h = parseFloat(b.high);
         const l = parseFloat(b.low);
         const c = parseFloat(b.close);
-        const v = b.volume || 1000000;
+        const v = b.volume || 0;
         const timeVal = timeframe === "1D"
           ? Math.floor(new Date(b.bar_time).getTime() / 1000)
           : b.bar_time.slice(0, 10);
@@ -227,10 +273,9 @@ export function InteractiveTerminalChart({
     ? (activeCandleChange / activeCandle.open) * 100
     : 0;
 
-  const { dateStr: activeDateStr, timeStr: activeTimeStr } = formatChartDate(
-    activeCandle.time,
-    timeframe === "1D"
-  );
+  const { dateStr: activeDateStr, timeStr: activeTimeStr } = activeCandle.time
+    ? formatChartDate(activeCandle.time, timeframe === "1D")
+    : { dateStr: "—", timeStr: null };
 
   // Time Ticks along the bottom axis
   const timeTicks = useMemo(() => {
@@ -297,14 +342,14 @@ export function InteractiveTerminalChart({
       {/* Top Header: Stock Selector Pills with Genuine Company Logos */}
       <div className={`flex flex-col gap-4 border-b pb-5 ${isDark ? "border-cyan-500/15" : "border-slate-100"}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* 6 Blue-Chip Equities Strip */}
+          {/* Dynamic AI-Ready Equities Strip */}
           <div className="flex flex-wrap items-center gap-2">
-            {VERIFIED_STOCKS.map((stock) => {
+            {stockList.map((stock) => {
               const isSelected = activeStock.symbol === stock.symbol;
               const isStockPos = stock.change >= 0;
               return (
                 <button
-                  key={stock.symbol}
+                  key={stock.canonicalSymbol || stock.symbol}
                   type="button"
                   onClick={() => {
                     setHoverIndex(null);
@@ -325,19 +370,36 @@ export function InteractiveTerminalChart({
                     symbol={stock.symbol}
                     name={stock.name}
                     branding={stock.branding}
+                    logoUrl={stock.logoUrl}
+                    logoBg={stock.logoBg}
+                    logoPadding={stock.logoPadding}
                     size="sm"
                   />
                   <span className="font-bold">{stock.symbol}</span>
-                  <span
-                    className={`text-[10px] font-bold ${
-                      isStockPos
-                        ? isDark ? "text-emerald-400" : "text-emerald-600"
-                        : isDark ? "text-rose-400" : "text-rose-600"
-                    }`}
-                  >
-                    {isStockPos ? "+" : ""}
-                    {stock.changePct.toFixed(1)}%
-                  </span>
+                  {stock.isAiReady === true ? (
+                    <span className="rounded bg-emerald-50 dark:bg-emerald-950/60 px-1 py-0.2 text-[9px] font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
+                      AI
+                    </span>
+                  ) : stock.volume === "—" && stock.changePct === 0 ? (
+                    <span
+                      className={`text-[10px] font-bold ${
+                        isDark ? "text-cyan-400/80" : "text-cyan-700"
+                      }`}
+                    >
+                      {stock.exchange}
+                    </span>
+                  ) : (
+                    <span
+                      className={`text-[10px] font-bold ${
+                        isStockPos
+                          ? isDark ? "text-emerald-400" : "text-emerald-600"
+                          : isDark ? "text-rose-400" : "text-rose-600"
+                      }`}
+                    >
+                      {isStockPos ? "+" : ""}
+                      {stock.changePct.toFixed(1)}%
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -380,6 +442,9 @@ export function InteractiveTerminalChart({
               symbol={activeStock.symbol}
               name={activeStock.name}
               branding={activeStock.branding}
+              logoUrl={activeStock.logoUrl}
+              logoBg={activeStock.logoBg}
+              logoPadding={activeStock.logoPadding}
               size="lg"
             />
             <div>
@@ -394,22 +459,43 @@ export function InteractiveTerminalChart({
                       : "bg-cyan-50 text-cyan-800 border-cyan-200"
                   }`}
                 >
-                  {activeStock.exchange}: {activeStock.symbol}
+                  {activeStock.exchange}: {activeStock.symbol} · {activeStock.currency}
                 </span>
                 <span className="text-[11px] font-mono text-slate-500 dark:text-text-secondary/70">
                   (Provider: {canonicalSymbol})
                 </span>
+                <Link
+                  href={`/markets/${canonicalSymbol}`}
+                  className={`rounded px-2 py-0.5 text-[11px] font-mono font-semibold border transition-colors ${
+                    isDark
+                      ? "border-cyan-500/30 bg-cyan-950/40 text-cyan-300 hover:bg-cyan-500/20"
+                      : "border-cyan-200 bg-cyan-50 text-cyan-800 hover:bg-cyan-100"
+                  }`}
+                >
+                  Full Analysis →
+                </Link>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-text-secondary mt-1">
-                <span className={`flex items-center gap-1 font-semibold ${isDark ? "text-cyan-400" : "text-cyan-700"}`}>
-                  <Radio className="h-3 w-3 animate-pulse" />
-                  {isLive ? "Live Quote Stream" : "Latest Session Close"}
+                <span className={`flex items-center gap-1 font-semibold ${isLive && !isStaleFallback ? (isDark ? "text-cyan-400" : "text-cyan-700") : "text-amber-600 dark:text-amber-400"}`}>
+                  <Radio className={`h-3 w-3 ${isLive && !isStaleFallback ? "animate-pulse" : ""}`} />
+                  {isStaleFallback
+                    ? "Last Session Close"
+                    : isLive
+                    ? "Latest Market Price"
+                    : "Offline Reference Snapshot"}
+                  {quoteTimestampLabel ? ` (${quoteTimestampLabel})` : ""}
                 </span>
+                {isLive && liveQuote?.source && (
+                  <>
+                    <span>•</span>
+                    <span>Feed: {liveQuote.source}</span>
+                  </>
+                )}
                 <span>•</span>
                 <span>Market Cap: {activeStock.marketCap}</span>
                 <span>•</span>
-                <span>P/E: {activeStock.peRatio}</span>
+                <span>P/E: {activeStock.peRatio > 0 ? activeStock.peRatio : "—"}</span>
                 <span>•</span>
                 <span>Vol: {activeStock.volume}</span>
               </div>
@@ -423,7 +509,9 @@ export function InteractiveTerminalChart({
                 isDark ? "drop-shadow-[0_0_12px_rgba(0,240,255,0.4)]" : ""
               }`}
             >
-              ₹{displayPrice.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              {displayPrice > 0
+                ? `₹${displayPrice.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                : "—"}
             </div>
             <div
               className={`flex items-center gap-1.5 font-mono text-xs font-bold mt-0.5 ${
@@ -432,13 +520,21 @@ export function InteractiveTerminalChart({
                   : isDark ? "text-[#FF3366]" : "text-rose-600"
               }`}
             >
-              {isPositive ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
-              <span>
-                {isPositive ? "+" : ""}
-                {displayChange.toFixed(2)} ({isPositive ? "+" : ""}
-                {displayChangePct.toFixed(2)}%)
-              </span>
-              <span className="text-slate-500 dark:text-text-secondary/80 font-normal ml-1">Today</span>
+              {displayPrice > 0 ? (
+                <>
+                  {isPositive ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
+                  <span>
+                    {isPositive ? "+" : ""}
+                    {displayChange.toFixed(2)} ({isPositive ? "+" : ""}
+                    {displayChangePct.toFixed(2)}%)
+                  </span>
+                  <span className="text-slate-500 dark:text-text-secondary/80 font-normal ml-1">Today</span>
+                </>
+              ) : (
+                <span className="text-slate-500 dark:text-text-secondary/80 font-normal">
+                  Awaiting live quote
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -462,6 +558,11 @@ export function InteractiveTerminalChart({
               <span className={isDark ? "text-cyan-500/40 select-none" : "text-slate-300 select-none"}>|</span>
               <span className={`font-semibold ${isDark ? "text-cyan-300" : "text-cyan-800"}`}>{activeTimeStr}</span>
             </>
+          )}
+          {!hasLiveBars && (
+            <span className="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+              Reference Snapshot
+            </span>
           )}
           <span className={isDark ? "text-cyan-500/40 select-none" : "text-slate-300 select-none"}>|</span>
           <span>O <strong className={`font-bold ${isDark ? "text-white" : "text-slate-900"}`}>₹{activeCandle.open.toFixed(2)}</strong></span>
