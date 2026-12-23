@@ -86,6 +86,7 @@ _EXCHANGE_TO_WIKIDATA_QIDS: dict[str, frozenset[str]] = {
     "BSE": frozenset({"Q638398"}),  # Bombay Stock Exchange
 }
 _INDIAN_EXCHANGE_QIDS = frozenset({"Q638740", "Q638398"})
+_INDIAN_ISIN_RE = re.compile(r"^INE[A-Z0-9]{9}$")
 _ALLOWED_ASSET_FILENAME_RE = re.compile(r"^[A-Za-z0-9&._-]+\.(svg|png|jpg|jpeg)$", re.IGNORECASE)
 _ALLOWED_REMOTE_LOGO_EXT_RE = re.compile(r"\.(svg|png|jpg|jpeg)$", re.IGNORECASE)
 _UNSAFE_SVG_RE = re.compile(
@@ -133,6 +134,7 @@ class LogoMetadata:
     logo_bg: str | None = None
     logo_padding: str | None = None
     source: str | None = None
+    failure_reason: str | None = None
 
 
 def get_symbols_asset_dir() -> Path:
@@ -292,6 +294,18 @@ def _extract_wikidata_exchange_tickers(entity: dict[str, Any]) -> list[tuple[str
     return results
 
 
+def _has_indian_equity_isin(entity: dict[str, Any]) -> bool:
+    """Return True if Wikidata entity carries a valid Indian equity ISIN (P946 ``INE...``)."""
+    claims = entity.get("claims") or {}
+    for stmt in claims.get("P946") or []:
+        if not isinstance(stmt, dict):
+            continue
+        val = str(((stmt.get("mainsnak") or {}).get("datavalue") or {}).get("value") or "").strip().upper()
+        if _INDIAN_ISIN_RE.match(val):
+            return True
+    return False
+
+
 def _matches_wikidata_entity(
     symbol: str,
     exchange: str,
@@ -314,12 +328,15 @@ def _matches_wikidata_entity(
         if any(tk is not None and tk != base_symbol for _, tk in expected_entries):
             return False
 
-    # Rule B: entity is listed on the relevant exchange (or Indian exchange for NSE/BSE)
-    # and its English label matches all significant company-name tokens with no extras.
+    # Rule B: entity is listed on the relevant exchange (or Indian exchange / valid INE ISIN
+    # for NSE/BSE when Wikidata leaves P414 empty, e.g. NTPC.NS & ASIANPAINT.NS) AND its
+    # English label matches all significant company-name tokens with no extras.
     allowed_exchange_qids = (
         _INDIAN_EXCHANGE_QIDS if exch_upper in {"NSE", "BSE"} else expected_qids
     )
-    if allowed_exchange_qids and not any(qid in allowed_exchange_qids for qid, _ in exchange_tickers):
+    has_exchange_listing = any(qid in allowed_exchange_qids for qid, _ in exchange_tickers)
+    has_indian_isin = exch_upper in {"NSE", "BSE"} and _has_indian_equity_isin(entity)
+    if allowed_exchange_qids and not (has_exchange_listing or has_indian_isin):
         return False
 
     label = str(((entity.get("labels") or {}).get("en") or {}).get("value") or "").strip()
@@ -451,8 +468,17 @@ async def _enwiki_description_targets_article(
     client: httpx.AsyncClient,
     extmeta: dict[str, Any],
     target_article_title: str,
+    *,
+    company_name: str = "",
+    chosen_title: str = "",
 ) -> bool:
-    """Verify a Wikipedia file's ImageDescription links to (or redirects to) ``target_article_title``."""
+    """Verify a Wikipedia file's ImageDescription links to (or redirects to) ``target_article_title``.
+
+    When ``ImageDescription`` is plain text without an HTML anchor (common on PD-textlogo
+    uploads such as ``"Logo of Asian Paints"``), accept only when the file title passes the
+    strict exact-match guard (no extra/subsidiary words) and the description contains all
+    significant tokens of the verified article title.
+    """
     desc_html = str((extmeta.get("ImageDescription") or {}).get("value") or "").strip()
     linked_titles = [
         t.strip()
@@ -460,7 +486,14 @@ async def _enwiki_description_targets_article(
         if t.strip() and not t.strip().lower().startswith(("file:", "category:", "wikipedia:", "template:"))
     ]
     if not linked_titles:
-        return False
+        if not company_name or not chosen_title:
+            return False
+        if not _is_unambiguous_match(company_name, chosen_title):
+            return False
+        plain_text = re.sub(r"<[^>]+>", " ", desc_html).lower()
+        plain_words = set(re.findall(r"[a-z0-9]+", plain_text))
+        target_tokens = _significant_tokens(target_article_title)
+        return bool(target_tokens) and all(tok in plain_words for tok in target_tokens)
     target_norm = target_article_title.strip().lower().replace("_", " ")
     for linked in linked_titles[:3]:
         if linked.lower().replace("_", " ") == target_norm:
@@ -527,7 +560,13 @@ async def _fetch_and_store_media_file(
         return None
 
     if verify_enwiki_owner:
-        owned = await _enwiki_description_targets_article(client, extmeta, verify_enwiki_owner)
+        owned = await _enwiki_description_targets_article(
+            client,
+            extmeta,
+            verify_enwiki_owner,
+            company_name=clean_name,
+            chosen_title=chosen_title,
+        )
         if not owned:
             logger.info(
                 "market_data.logo_skipped_ownership",
@@ -695,7 +734,11 @@ async def resolve_and_store_logo(
         f"{base_sym} EQUITY",
     }
     if not clean_name or is_placeholder or len(_significant_tokens(clean_name)) == 0:
-        return LogoMetadata(logo_url=None, logo_status="needs_verification")
+        return LogoMetadata(
+            logo_url=None,
+            logo_status="needs_verification",
+            failure_reason="invalid_identity",
+        )
 
     headers = {"User-Agent": _USER_AGENT}
     search_query = f'"{clean_name}" logo filetype:bitmap|drawing'
@@ -779,12 +822,25 @@ async def resolve_and_store_logo(
                 company_name=clean_name,
                 reason="no_unambiguous_match",
             )
-            return LogoMetadata(logo_url=None, logo_status="needs_verification")
+            return LogoMetadata(
+                logo_url=None,
+                logo_status="needs_verification",
+                failure_reason="no_unambiguous_match",
+            )
     except Exception as exc:  # noqa: BLE001 — logo lookup must never block onboarding
+        is_temp = isinstance(exc, (httpx.TransportError, httpx.TimeoutException)) or (
+            isinstance(exc, httpx.HTTPStatusError)
+            and exc.response.status_code in _RETRYABLE_HTTP_STATUSES
+        )
         logger.warning(
             "market_data.logo_resolution_failed",
             symbol=canonical,
             company_name=clean_name,
+            temporary=is_temp,
             error=str(exc),
         )
-        return LogoMetadata(logo_url=None, logo_status="needs_verification")
+        return LogoMetadata(
+            logo_url=None,
+            logo_status="needs_verification",
+            failure_reason="temporary_failure" if is_temp else "no_unambiguous_match",
+        )

@@ -232,5 +232,44 @@
     "source": "Wikidata P154 / Wikimedia Commons File:ONGC Logo.svg",
     "license": "Public domain",
     "verified": true
+  },
+  "NTPC.NS": {
+    "symbol": "NTPC.NS",
+    "company_name": "NTPC Limited",
+    "exchange": "NSE",
+    "currency": "INR",
+    "logo_url": "/api/v1/instruments/symbols/ntpc-logo.svg",
+    "bg": "bg-white",
+    "padding": "p-1",
+    "label": "NTPC Limited Official Logo",
+    "source": "Wikidata P154 / Wikimedia Commons File:National Thermal Power logo.svg",
+    "license": "Public domain",
+    "verified": true
+  },
+  "TATASTEEL.NS": {
+    "symbol": "TATASTEEL.NS",
+    "company_name": "Tata Steel Limited",
+    "exchange": "NSE",
+    "currency": "INR",
+    "logo_url": "/api/v1/instruments/symbols/tatasteel-logo.svg",
+    "bg": "bg-white",
+    "padding": "p-1",
+    "label": "Tata Steel Limited Official Logo",
+    "source": "Wikidata P154 / Wikimedia Commons File:Tata Steel Logo.svg",
+    "license": "Public domain",
+    "verified": true
+  },
+  "ASIANPAINT.NS": {
+    "symbol": "ASIANPAINT.NS",
+    "company_name": "Asian Paints Limited",
+    "exchange": "NSE",
+    "currency": "INR",
+    "logo_url": "/api/v1/instruments/symbols/asianpaint-logo.svg",
+    "bg": "bg-white",
+    "padding": "p-1",
+    "label": "Asian Paints Limited Official Logo",
+    "source": "English Wikipedia File:Asian Paints Logo.svg (verified via Asian Paints)",
+    "license": "Public domain",
+    "verified": true
   }
 }

@@ -16,6 +16,7 @@ its own ADR — not silently added here.
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import replace as dc_replace
 from datetime import date, timedelta
 from typing import Annotated
@@ -346,25 +347,33 @@ async def onboard_instrument(
                     currency=identity.currency,
                 )
 
-    # Stage 3: Backfill historical OHLCV
+    # Stage 3: Mandatory automatic logo resolution right after verified identity & registration.
+    # Safe bounded second pass runs ONLY when attempt 1 failed due to a temporary network/HTTP error.
+    if resolve_logo:
+        logo = await resolve_and_store_logo(
+            symbol=canonical,
+            company_name=instrument.name,
+            exchange=instrument.exchange,
+            currency=instrument.currency,
+        )
+        if logo.logo_status != "verified" and logo.failure_reason == "temporary_failure":
+            await asyncio.sleep(1.0)
+            logo = await resolve_and_store_logo(
+                symbol=canonical,
+                company_name=instrument.name,
+                exchange=instrument.exchange,
+                currency=instrument.currency,
+            )
+    else:
+        logo = get_logo_metadata(canonical)
+
+    # Stage 4: Backfill historical OHLCV
     end_dt = date.today()
     start_dt = end_dt - timedelta(days=lookback_days)
     bars_result = await ohlcv_use_case.execute(canonical, Interval.ONE_DAY, start_dt, end_dt)
     bars_count = len(bars_result.bars)
     earliest_bar = bars_result.bars[0].bar_time.isoformat() if bars_result.bars else None
     latest_bar = bars_result.bars[-1].bar_time.isoformat() if bars_result.bars else None
-
-    # Stage 4: Resolve verified logo (never blocks data onboarding; fails closed to needs_verification)
-    logo = (
-        await resolve_and_store_logo(
-            symbol=canonical,
-            company_name=instrument.name,
-            exchange=instrument.exchange,
-            currency=instrument.currency,
-        )
-        if resolve_logo
-        else get_logo_metadata(canonical)
-    )
 
     if bars_count == 0:
         return InstrumentOnboardingResponse(
@@ -396,13 +405,20 @@ async def onboard_instrument(
         if bars_result.data_completeness != "complete"
         else ""
     )
+    logo_note = ""
+    if logo.logo_status != "verified":
+        if logo.failure_reason == "temporary_failure":
+            logo_note = " Logo status: needs_verification (temporary failure after retry; monogram fallback retained)."
+        else:
+            logo_note = " Logo status: needs_verification (no verified free/PD parent logo found; monogram fallback retained)."
+
     msg = (
         f"Instrument {canonical} registered with {bars_count} daily OHLCV bars "
-        f"and verified ready for training.{completeness_note}"
+        f"and verified ready for training.{completeness_note}{logo_note}"
         if ready
         else (
             f"[Stage: validate_history] Insufficient history for {canonical}: "
-            f"{bars_count} bars (< {min_bars} required).{completeness_note}"
+            f"{bars_count} bars (< {min_bars} required).{completeness_note}{logo_note}"
         )
     )
     return InstrumentOnboardingResponse(

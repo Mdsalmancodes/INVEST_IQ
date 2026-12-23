@@ -12,10 +12,12 @@ from src.infrastructure.market_data.identity_resolver import (
     resolve_nse_company_identity,
 )
 from src.infrastructure.market_data.logo_resolver import (
+    _enwiki_description_targets_article,
     _http_get_with_retry,
     _is_license_permitted,
     _is_safe_enwiki_logo_title,
     _is_unambiguous_match,
+    _matches_wikidata_entity,
 )
 
 
@@ -149,3 +151,57 @@ class TestLogoResolverRetriesAndGuards:
         assert not _is_safe_enwiki_logo_title("Kotak Mahindra Bank Limited", "Kotak Mahindra Bank", "File:Kotak Securities logo.svg")
         assert not _is_license_permitted({"LicenseShortName": {"value": "Fair use"}, "NonFree": {"value": "true"}})[0]
         assert _is_license_permitted({"LicenseShortName": {"value": "PD"}}) == (True, "PD")
+
+    def test_wikidata_indian_isin_fallback_and_rejection(self) -> None:
+        ntpc_entity = {
+            "labels": {"en": {"value": "NTPC Limited"}},
+            "claims": {"P946": [{"mainsnak": {"datavalue": {"value": "INE733E01010"}}}]},
+        }
+        asian_paints_entity = {
+            "labels": {"en": {"value": "Asian Paints"}},
+            "claims": {"P946": [{"mainsnak": {"datavalue": {"value": "INE021A01026"}}}]},
+        }
+        ntpc_subsidiary = {
+            "labels": {"en": {"value": "NTPC Green Energy Limited"}},
+            "claims": {"P946": [{"mainsnak": {"datavalue": {"value": "INE0ONG01011"}}}]},
+        }
+        new_taipei_city = {
+            "labels": {"en": {"value": "NTPC"}},
+            "claims": {},
+        }
+        assert _matches_wikidata_entity("NTPC.NS", "NSE", "NTPC Limited", ntpc_entity)
+        assert _matches_wikidata_entity("ASIANPAINT.NS", "NSE", "Asian Paints Limited", asian_paints_entity)
+        assert not _matches_wikidata_entity("NTPC.NS", "NSE", "NTPC Limited", ntpc_subsidiary)
+        assert not _matches_wikidata_entity("NTPC.NS", "NSE", "NTPC Limited", new_taipei_city)
+
+    @pytest.mark.asyncio
+    async def test_enwiki_plaintext_description_fallback_and_rejection(self) -> None:
+        async with httpx.AsyncClient() as client:
+            assert await _enwiki_description_targets_article(
+                client,
+                {"ImageDescription": {"value": "Logo of Asian Paints"}},
+                "Asian Paints",
+                company_name="Asian Paints Limited",
+                chosen_title="File:Asian Paints Logo.svg",
+            )
+            assert not await _enwiki_description_targets_article(
+                client,
+                {"ImageDescription": {"value": "Logo of Asian Paints Beautiful Homes"}},
+                "Asian Paints",
+                company_name="Asian Paints Limited",
+                chosen_title="File:Asian Paints Beautiful Homes Logo.svg",
+            )
+            assert not await _enwiki_description_targets_article(
+                client,
+                {"ImageDescription": {"value": "Logo of Kotak Mahindra Group"}},
+                "Kotak Mahindra Bank",
+                company_name="Kotak Mahindra Bank Limited",
+                chosen_title="File:Kotak Mahindra Group logo.svg",
+            )
+            assert not await _enwiki_description_targets_article(
+                client,
+                {"ImageDescription": {"value": "Logo of unrelated entity"}},
+                "Asian Paints",
+                company_name="Asian Paints Limited",
+                chosen_title="File:Asian Paints Logo.svg",
+            )
